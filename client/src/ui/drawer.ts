@@ -562,8 +562,11 @@ class AgentView {
     setHidden(this.title, !a.title);
     setTitle(this.title, a.title ?? '');
     updateAccountChip(this.accChip, account, a.account, a.provider);
-    setText(this.accName, account?.name ?? a.account);
+    // (Mundo dos Robôs) Robô de bot: no lugar da conta, o nome do bot (família).
+    const familia = a.familia ? this.ctx.store.snapshot?.familias?.find((f) => f.id === a.familia) : undefined;
+    setText(this.accName, a.familia ? (familia?.nome ?? a.familia) : (account?.name ?? a.account));
     updateProviderTag(this.accProv, provider, account?.name ?? '');
+    if (a.familia) setHidden(this.accProv, true);
     // E-mail (Claude Code) ou, no Codex (sem e-mail), o plano.
     const accSub = account?.email ?? (codex && account?.plan ? tr('plano {0}', [account.plan]) : '');
     setText(this.accEmail, accSub);
@@ -588,6 +591,12 @@ class AgentView {
     // Dispensar: só um principal que esteja no escritório (o subagente vai junto com o principal dele).
     setHidden(this.dismissBtn, !live || !canDismiss(a, this.ctx.dismissed));
     this.renderTerminalButton(!!live);
+    // (Mundo dos Robôs) Robô de bot: sem terminal, sem mensagem e sem subagentes (é uma parte do bot).
+    const doBot = !!a.familia;
+    if (doBot) {
+      setHidden(this.termBtn, true);
+      setHidden(this.termWhy, true);
+    } else setHidden(this.termBtn, false);
 
     // Alerta.
     const waiting = a.status === 'waiting' && !!live;
@@ -651,7 +660,7 @@ class AgentView {
     setText(this.actDetail, detail);
 
     // Mandar mensagem: só para principais presentes (com o recurso ligado e a página local; sem o plugin, a dica).
-    setHidden(this.msgSec.el, this.composer.render(live, this.id) === 'off');
+    setHidden(this.msgSec.el, doBot || this.composer.render(live, this.id) === 'off');
     // Depois da caixa: os botões só valem quando ela está pronta para mandar.
     this.reply.render(live ? a : undefined);
 
@@ -686,6 +695,11 @@ class AgentView {
       setText(this.childSec.extra, subs.length ? String(subs.length) : '');
       this.children.sync(subs);
     }
+
+    if (doBot) {
+      setHidden(this.teamSec.el, true);
+      setHidden(this.childSec.el, true);
+    } else setHidden(this.teamSec.el, false);
 
     // Linha do tempo (mais recente primeiro). No replay, nada depois do instante reproduzido.
     const until = this.historyUntil();

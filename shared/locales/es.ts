@@ -3986,4 +3986,16 @@ export const ES: Readonly<Record<string, string>> = {
   "{0}\nClique para ver o prédio": "{0}\nHaz clic para ver el edificio",
   "Só a família escolhida na barra do topo": "Solo la familia elegida en la barra superior",
   "Nenhum evento desta família ainda.": "Aún no hay eventos de esta familia.",
+  // (Mundo dos Robôs) client/src/ui/tour.ts, index.ts
+  "Robô de bot não tem terminal.": "Los robots de bot no tienen terminal.",
+  "Tour: a câmera passeia pelos robôs": "Tour: la cámara recorre los robots",
+  "Nomes": "Nombres",
+  "Nenhum robô para visitar agora.": "No hay robots para visitar ahora.",
+  "Tour começou": "Tour iniciado",
+  "Tour pausado": "Tour en pausa",
+  "Pausar o tour": "Pausar el tour",
+  "Tour: a câmera passeia pelos robôs, primeiro quem está trabalhando": "Tour: la cámara recorre los robots, primero los que trabajan",
+  "Começar o tour": "Iniciar el tour",
+  "Esconder os nomes": "Ocultar los nombres",
+  "Mostrar os nomes": "Mostrar los nombres",
 };

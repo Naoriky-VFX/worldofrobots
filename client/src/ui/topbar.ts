@@ -2,6 +2,7 @@
 import { access } from '../net/access';
 import { SpawnPanel } from './spawn';
 import { FamilySwitcher } from './familias';
+import { MapControls } from './tour';
 import type { UiComponent, UiContext } from './context';
 import { h, iconButton, setAttr, setHidden, setText, setTitle, setVariant } from './dom';
 import { formatDuration, formatInt } from './format';
@@ -44,6 +45,8 @@ export class TopBar implements UiComponent {
   private usage: UsageCards;
   /** (Mundo dos Robôs) [Mundo] [Robôs BSPA] [Geralt] …: a família que a página mostra. */
   private familias: FamilySwitcher;
+  /** (Mundo dos Robôs) Tour e Nomes, no grupo da câmera. */
+  readonly mapa: MapControls;
   private version: VersionChip;
   private hadOpen = false;
   private sidebarBtn: HTMLButtonElement;
@@ -107,6 +110,7 @@ export class TopBar implements UiComponent {
 
     this.usage = new UsageCards(ctx);
     this.familias = new FamilySwitcher(ctx);
+    this.mapa = new MapControls(ctx);
 
     this.sidebarBtn = iconButton(ICONS.sidebar, tr('Painel lateral ( [ )'), () => ctx.togglePanel('sidebar'), 'ui-btn-sidebar');
     this.feedBtn = iconButton(ICONS.feed, tr('Feed de atividade ( ] )'), () => ctx.togglePanel('feed'), 'ui-btn-feed');
@@ -126,10 +130,12 @@ export class TopBar implements UiComponent {
     this.status = h('div', { class: 'ui-topbar__status' }, this.pill, this.version.el, this.demoBadge);
     const viewGroup = h(
       'div',
-      { class: 'ui-btn-group', role: 'group', attrs: { 'aria-label': tr('Câmera') } },
+      { class: 'ui-btn-group ui-camera-group', role: 'group', attrs: { 'aria-label': tr('Câmera') } },
       iconButton(ICONS.overview, tr('Visão geral (O)'), () => ctx.camera('overview')),
       iconButton(ICONS.zoomOut, tr('Afastar (−)'), () => ctx.camera('zoomOut')),
       iconButton(ICONS.zoomIn, tr('Aproximar (+)'), () => ctx.camera('zoomIn')),
+      this.mapa.tourBtn,
+      this.mapa.namesBtn,
     );
     const panelGroup = h(
       'div',
@@ -224,6 +230,7 @@ export class TopBar implements UiComponent {
     this.renderShells(c.shells, now);
 
     this.familias.render();
+    this.mapa.render();
     this.usage.render();
     this.version.render();
     setHidden(this.spawnBtn, !access().spawn || store.mock || store.replaying);

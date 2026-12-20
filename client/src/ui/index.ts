@@ -221,6 +221,8 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
     },
     newSession: (cwd, account) => pty.newSession(cwd, account),
     open(id, opener) {
+      // (Mundo dos Robôs) Robô de bot não tem terminal: é uma parte do bot, não uma sessão do Claude Code.
+      if (ctx.agent(id)?.familia) return ctx.announce(tr('Robô de bot não tem terminal.'));
       const readOnly = !!store.snapshot?.meta.terminal && !store.replaying;
       if (pty.ptyOf(id) || (pty.enabled && !readOnly && ctx.agent(id)?.kind === 'main')) pty.openAgent(id);
       else {

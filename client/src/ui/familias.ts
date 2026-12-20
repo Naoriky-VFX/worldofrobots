@@ -55,8 +55,9 @@ export class FamilySwitcher implements UiComponent {
     const noMenu = bots.filter((f) => !comBotao.includes(f));
 
     const total = lista.reduce((n, f) => n + (f.ligado ? f.trabalhando : 0), 0);
-    const mundo = this.botao(FAMILIA_MUNDO, tr('Mundo'), undefined, total ? tr('Todas as famílias: {0} trabalhando', [total]) : tr('Todas as famílias juntas'), true);
-    const filhos: HTMLElement[] = [mundo, ...[...bspa, ...comBotao].map((f) => this.botao(f.id, f.nome, f.cor, dica(f), f.ligado))];
+    const robos = lista.reduce((n, f) => n + (f.ligado ? f.robos : 0), 0);
+    const mundo = this.botao(FAMILIA_MUNDO, tr('Mundo'), undefined, total ? tr('Todas as famílias: {0} trabalhando', [total]) : tr('Todas as famílias juntas'), true, robos, total);
+    const filhos: HTMLElement[] = [mundo, ...[...bspa, ...comBotao].map((f) => this.botao(f.id, f.nome, f.cor, dica(f), f.ligado, f.ligado ? f.robos : 0, f.ligado ? f.trabalhando : 0))];
 
     if (noMenu.length) {
       const sel = h('select', {
@@ -69,10 +70,23 @@ export class FamilySwitcher implements UiComponent {
       for (const f of noMenu) sel.append(h('option', { text: f.ligado ? f.nome : tr('{0} (desligado)', [f.nome]), attrs: { value: f.id } }));
       filhos.push(sel);
     }
+    // Celular: uma caixa de escolha só, com todas as famílias (os botões não cabem na barra).
+    const celular = h('select', {
+      class: 'ui-familias__celular',
+      title: tr('Famílias de robôs'),
+      attrs: { 'aria-label': tr('Famílias de robôs') },
+      on: { change: () => this.escolher(celular.value) },
+    });
+    for (const [id, nome, n] of [[FAMILIA_MUNDO, tr('Mundo'), robos] as const, ...[...bspa, ...bots].map((f) => [f.id, f.ligado ? f.nome : tr('{0} (desligado)', [f.nome]), f.ligado ? f.robos : 0] as const)]) {
+      const opt = h('option', { text: n ? `${nome} (${n})` : nome, attrs: { value: id } });
+      if (id === atual) opt.selected = true;
+      celular.append(opt);
+    }
+    filhos.push(celular);
     this.el.replaceChildren(...filhos);
   }
 
-  private botao(id: string, nome: string, cor: string | undefined, titulo: string, ligado: boolean): HTMLButtonElement {
+  private botao(id: string, nome: string, cor: string | undefined, titulo: string, ligado: boolean, robos: number, trabalhando: number): HTMLButtonElement {
     const ativo = this.ctx.prefs.familia === id;
     const b = h(
       'button',
@@ -86,6 +100,8 @@ export class FamilySwitcher implements UiComponent {
       },
       ...(cor ? [h('span', { class: 'ui-familia__dot', attrs: { 'aria-hidden': 'true' } })] : []),
       h('span', { class: 'ui-familia__nome', text: nome }),
+      // Quantos robôs; o ponto aceso diz que alguém está trabalhando.
+      ...(robos ? [h('span', { class: `ui-familia__n${trabalhando ? ' is-working' : ''}`, text: String(robos), attrs: { 'aria-hidden': 'true' } })] : []),
     );
     return b;
   }

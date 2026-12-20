@@ -46,5 +46,6 @@ export function expandDismissed(list: readonly Dismissal[], agents: readonly Age
 
 /** Dá para dispensar este agente: principal, no escritório e ainda não dispensado. */
 export function canDismiss(agent: AgentInfo | undefined, dismissed: ReadonlySet<string>): boolean {
-  return !!agent && agent.kind === 'main' && agent.status !== 'offline' && !dismissed.has(agent.id);
+  // (Mundo dos Robôs) Robô de bot não se dispensa: ele é uma parte do bot, não uma sessão.
+  return !!agent && !agent.familia && agent.kind === 'main' && agent.status !== 'offline' && !dismissed.has(agent.id);
 }

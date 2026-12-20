@@ -421,7 +421,7 @@ export class Sidebar implements UiComponent {
     r.head.dataset.room = n.agent.roomId;
     const router = this.ctx.terminals;
     const a = n.agent;
-    const canTerm = !!router?.available && a.status !== 'offline';
+    const canTerm = !!router?.available && a.status !== 'offline' && !a.familia;
     setHidden(r.term, !canTerm);
     if (canTerm && router) {
       const open = router.openAgentId === a.id;
