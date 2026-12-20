@@ -252,8 +252,8 @@ export function codexAppServerOffReason(env: NodeJS.ProcessEnv, host: string, in
 }
 
 /**
- * O servidor do Habblaud World quando HABBLAUD_WORLD_URL está ausente ou vazia: o World vem ligado por padrão, mas nada
- * sai do computador antes de a pessoa criar a conta e entrar (server/world/service.ts). HABBLAUD_WORLD=0 desliga tudo.
+ * O servidor do Habblaud World quando HABBLAUD_WORLD_URL está ausente ou vazia. No Mundo dos Robôs o World vem
+ * DESLIGADO (HABBLAUD_WORLD=1 liga); ligado, nada sai do computador antes de a pessoa criar a conta e entrar.
  */
 export const DEFAULT_WORLD_URL = 'https://server.habblaud.com';
 
@@ -269,7 +269,9 @@ const LOCAL_WORLD_HOSTS: readonly string[] = ['127.0.0.1', 'host.docker.internal
  */
 export function parseWorldConfig(env: NodeJS.ProcessEnv, argv: string[]): WorldConfig {
   const flag = env.HABBLAUD_WORLD?.trim();
-  const enabled = !flag || isTruthy(flag);
+  // (Mundo dos Robôs) Desligado por padrão: o botão "Mundo" daqui é o nosso (as famílias de robôs), e o Habblaud World
+  // é um serviço de fora (server.habblaud.com). HABBLAUD_WORLD=1 liga de novo.
+  const enabled = !!flag && isTruthy(flag);
   const dev = argv.includes('--dev') || isTruthy(env.HABBLAUD_WORLD_DEV);
   if (!enabled) return { enabled, dev };
   const raw = env.HABBLAUD_WORLD_URL?.trim();
