@@ -8,3 +8,7 @@ scripts/assets/.cache/
 
 # Configurações locais do Claude Code e caches de geração
 .claude/
+
+# Pacote do ChatGPT (gerado; o LEIA-ME fica no git)
+para-o-chatgpt/pacote/
+para-o-chatgpt/*.zip
