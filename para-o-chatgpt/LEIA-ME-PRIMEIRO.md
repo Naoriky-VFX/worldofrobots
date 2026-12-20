@@ -4,6 +4,17 @@ Olá! Você vai cuidar do **visual** de um projeto novo, o **Mundo dos Robôs**.
 
 **O pedido do dono:** quer **o visual do mundo do Geralt, com ainda mais melhorias visuais**. Mais profundidade, brilho, luz, detalhe e vida em cada canto, sempre no mesmo estilo e na mesma família visual.
 
+O Geralt já é bonito. **A meta é superar o Geralt**, não copiar. Ideias do que "mais bonito" quer dizer aqui (use as que couberem e proponha outras):
+- **Luz de verdade:** brilho das telas e do neon refletindo no chão e nas mesas, luminárias com halo, cantos com sombra suave.
+- **Materiais mais ricos:** vidro com reflexo, metal com brilho especular, madeira com veio, tecido com textura, água com reflexo e espuma.
+- **Robôs mais expressivos:** olhos que piscam, mudam de forma conforme a pose (feliz, concentrado, cansado), pequenos LEDs no corpo e sombra de contato no chão.
+- **Vida no ambiente:** plantas balançando levemente, telas com conteúdo animado, neon que pulsa, partículas leves (vapor do café, bolhas da piscina, confete quando alguém ganha).
+- **Profundidade:** contorno e sombra que separam bem o primeiro plano do fundo, e camadas (o que está na frente cobre o que está atrás).
+- **Variedade:** salas e prédios com personalidade própria, sem parecerem repetidos, sempre pela semente.
+- **Coesão:** robôs, móveis e salas parecendo do mesmo mundo, com uma paleta única e bem pensada.
+
+Tudo isso respeitando as regras da seção 8, principalmente a de ficar leve (o mundo roda no celular).
+
 **Só o visual é seu.** A mecânica (quem anda para onde, salas, botões, dados) é feita por outra pessoa, o Claudinho. Leia tudo antes de começar: o mundo tem regras que não aparecem num print.
 
 ---
