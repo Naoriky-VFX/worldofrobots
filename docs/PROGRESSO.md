@@ -19,10 +19,20 @@ Onde paramos, para continuar na próxima sessão. A visão inteira do projeto es
   - links pessoais (`?convite=`): mostram só a família escolhida e podem ser cancelados a qualquer hora;
   - porta dos visitantes (`HABBLAUD_PUBLICO_PORTA`): só leitura e sempre filtrada, sem e-mail, pasta, uso das contas nem detalhes.
 
+### ⭐ PRIMEIRA COISA AO VOLTAR
+
+A entrega do ChatGPT chegou em 20/12 e está em `para-o-chatgpt/Mundo-dos-Robos-Etapa-A-v2.zip` (124 KB). O zip fica fora do git por causa do `.gitignore`, então não apague o arquivo.
+
+Quando o dono chamar:
+1. Extrair o zip numa pasta separada e ler tudo.
+2. Revisar o código antes de aplicar.
+3. Conferir se os 4 testes da arte passaram.
+4. Mostrar as fotos ao dono.
+5. Só depois seguir com os próximos passos.
+
 ### Esperando
 
-- **ChatGPT:** está fazendo a arte com o pacote v2 (`para-o-chatgpt/pacote-visual-mundo-dos-robos-v2.zip`).
-  - O dono vai pôr os arquivos prontos na pasta `para-o-chatgpt/`.
+- **ChatGPT:** a entrega está pronta (veja acima). O pedido foi o pacote v2 (`para-o-chatgpt/pacote-visual-mundo-dos-robos-v2.zip`).
   - Revisar o código antes de aplicar.
   - Conferir se os 4 testes da arte que falham hoje passaram (variações de estilo, braços cruzados, cheer, laugh).
   - **Não mexer em `client/src/art/`** enquanto o ChatGPT trabalha.
