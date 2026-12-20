@@ -1,6 +1,7 @@
 // Barra superior: marca, conexão, contadores, uso por conta e botões de controle.
 import { access } from '../net/access';
 import { SpawnPanel } from './spawn';
+import { FamilySwitcher } from './familias';
 import type { UiComponent, UiContext } from './context';
 import { h, iconButton, setAttr, setHidden, setText, setTitle, setVariant } from './dom';
 import { formatDuration, formatInt } from './format';
@@ -41,6 +42,8 @@ export class TopBar implements UiComponent {
   /** Próximo agente do botão de shells (cliques seguidos passam por todos, do que espera há mais tempo). */
   private shellCursor = 0;
   private usage: UsageCards;
+  /** (Mundo dos Robôs) [Mundo] [Robôs BSPA] [Geralt] …: a família que a página mostra. */
+  private familias: FamilySwitcher;
   private version: VersionChip;
   private hadOpen = false;
   private sidebarBtn: HTMLButtonElement;
@@ -103,6 +106,7 @@ export class TopBar implements UiComponent {
     }
 
     this.usage = new UsageCards(ctx);
+    this.familias = new FamilySwitcher(ctx);
 
     this.sidebarBtn = iconButton(ICONS.sidebar, tr('Painel lateral ( [ )'), () => ctx.togglePanel('sidebar'), 'ui-btn-sidebar');
     this.feedBtn = iconButton(ICONS.feed, tr('Feed de atividade ( ] )'), () => ctx.togglePanel('feed'), 'ui-btn-feed');
@@ -155,7 +159,7 @@ export class TopBar implements UiComponent {
       ),
       counterWrap,
       this.usage.el,
-      h('div', { class: 'ui-topbar__right' }, viewGroup, panelGroup),
+      h('div', { class: 'ui-topbar__right' }, this.familias.el, viewGroup, panelGroup),
     );
   }
 
@@ -197,7 +201,7 @@ export class TopBar implements UiComponent {
 
     // Contadores.
     const now = this.ctx.now();
-    const c = computeCounters(snap, now);
+    const c = computeCounters(snap, now, this.ctx.prefs.familia);
     for (const def of COUNTERS) {
       const refs = this.counters.get(def.key)!;
       const n = c[def.key];
@@ -219,6 +223,7 @@ export class TopBar implements UiComponent {
     );
     this.renderShells(c.shells, now);
 
+    this.familias.render();
     this.usage.render();
     this.version.render();
     setHidden(this.spawnBtn, !access().spawn || store.mock || store.replaying);

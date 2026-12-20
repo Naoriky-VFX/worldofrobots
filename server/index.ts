@@ -689,7 +689,7 @@ server.listen(config.port, config.host, () => {
   if (config.world.warning) log.warn(`   ${config.world.warning}.`);
   log.info(
     !world
-      ? tr('   Habblaud World: escondido (HABBLAUD_WORLD=0).')
+      ? tr('   Habblaud World: desligado (ligue com HABBLAUD_WORLD=1).')
       : !config.world.url
         ? tr('   Habblaud World: desligado (HABBLAUD_WORLD_URL recusada).')
         : tr('   Habblaud World: {0}, conta neste computador: {1}{2}.', [

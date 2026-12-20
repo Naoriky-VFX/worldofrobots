@@ -1,6 +1,7 @@
 // Modelo de apresentação da UI: agrupamento salas -> agentes -> subagentes, filtros, contadores e rótulos.
 // Funções puras (sem DOM), testadas em ui/model.test.ts.
 import type { AccountInfo, Activity, AgentInfo, AgentStatus, OfficeSnapshot, RoomInfo, ShellJob, TaskItem } from '../../../shared/types';
+import { naFamilia } from '../../../shared/bots';
 import { formatElapsed, normalizeSearch } from './format';
 import { tr } from '../../../shared/i18n';
 
@@ -39,7 +40,8 @@ export function activityFallback(agent: Pick<AgentInfo, 'status' | 'waitingFor'>
 }
 
 /** Selo de papel: "Agente principal" ou o tipo do subagente ("Explore", "Plan"...). */
-export function roleLabel(agent: Pick<AgentInfo, 'kind' | 'role'>): string {
+export function roleLabel(agent: Pick<AgentInfo, 'kind' | 'role'> & Partial<Pick<AgentInfo, 'funcao'>>): string {
+  if (agent.funcao) return agent.funcao;
   if (agent.kind === 'main') return agent.role || tr('Agente principal');
   return agent.role || tr('Subagente');
 }
@@ -63,12 +65,12 @@ export interface Counters {
 }
 
 /** `now` (relógio do servidor) decide quando um comando em primeiro plano já conta como espera. */
-export function computeCounters(snap: Pick<OfficeSnapshot, 'rooms' | 'agents'> | null, now = Date.now()): Counters {
+export function computeCounters(snap: Pick<OfficeSnapshot, 'rooms' | 'agents'> | null, now = Date.now(), familia?: string): Counters {
   const c: Counters = { rooms: 0, agents: 0, working: 0, subagents: 0, waiting: 0, shells: 0 };
   if (!snap) return c;
-  c.rooms = snap.rooms.length;
+  c.rooms = snap.rooms.filter((r) => naFamilia(r, familia)).length;
   for (const a of snap.agents) {
-    if (!isPresent(a)) continue;
+    if (!isPresent(a) || !naFamilia(a, familia)) continue;
     c.agents++;
     const wait = shellWaitIn(a, snap.agents, now);
     if (wait) c.shells += Math.max(1, wait.jobs.length);
@@ -300,6 +302,8 @@ export interface AgentFilter {
   hiddenAccounts: ReadonlySet<string>;
   /** Agentes dispensados (ui/dismiss.ts), já com os subagentes deles. */
   dismissed?: ReadonlySet<string>;
+  /** (Mundo dos Robôs) Família escolhida na barra ("mundo" ou ausente: todas). */
+  familia?: string;
 }
 
 export interface AgentNode {
@@ -376,6 +380,7 @@ export function groupRooms(snap: Pick<OfficeSnapshot, 'rooms' | 'agents' | 'acco
 
   const groups: RoomGroup[] = [];
   for (const room of [...snap.rooms].sort((a, b) => a.slot - b.slot)) {
+    if (!naFamilia(room, filter?.familia)) continue;
     // Dispensado não entra nem na lista nem nas contagens da sala: para esta página ele não está aqui.
     const agents = (byRoom.get(room.id) ?? []).filter((a) => !dismissed.has(a.id)).sort(byArrival);
     const visible = (a: AgentInfo) => !hidden.has(a.account) && matchesQuery(a, room, accounts.get(a.account), query);

@@ -52,7 +52,14 @@ export function createRoleBadge(): HTMLElement {
   return h('span', { class: 'ui-role' });
 }
 
-export function updateRoleBadge(badge: HTMLElement, agent: Pick<AgentInfo, 'kind' | 'role' | 'background'>): void {
+export function updateRoleBadge(badge: HTMLElement, agent: Pick<AgentInfo, 'kind' | 'role' | 'background'> & Partial<Pick<AgentInfo, 'funcao'>>): void {
+  // (Mundo dos Robôs) Robô de bot: a função da parte do bot ("Pesquisa") no lugar de "Principal".
+  if (agent.funcao) {
+    setText(badge, agent.funcao);
+    setVariant(badge, 'ui-role--', 'bot');
+    setTitle(badge, tr('Robô de bot: {0}', [agent.funcao]));
+    return;
+  }
   setText(badge, agent.kind === 'main' ? tr('Principal') : agent.role || tr('Subagente'));
   setVariant(badge, 'ui-role--', agent.kind);
   setTitle(badge, agent.kind === 'main' ? tr('Agente principal') : tr('Subagente: {0}{1}', [agent.role, agent.background ? tr(' (em segundo plano)') : '']));

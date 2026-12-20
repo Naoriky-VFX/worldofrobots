@@ -1,5 +1,6 @@
 // Feed de atividade (painel inferior recolhível): últimos eventos do escritório, do mais antigo ao mais recente.
 import { partsKey } from '../../../shared/appearance';
+import { BOT_PREFIXO, FAMILIA_BSPA, FAMILIA_MUNDO } from '../../../shared/bots';
 import type { AgentInfo, FeedItem } from '../../../shared/types';
 import { createAvatar, createAvatarPlaceholder, updateAvatar } from './avatar';
 import type { UiComponent, UiContext } from './context';
@@ -111,7 +112,8 @@ export class FeedPanel implements UiComponent {
 
     // Filtro por conta da barra lateral: também vale para o feed.
     const hidden = this.ctx.prefs.hiddenAccounts;
-    const filtering = hidden.length > 0;
+    const porFamilia = !!this.ctx.prefs.familia && this.ctx.prefs.familia !== FAMILIA_MUNDO;
+    const filtering = hidden.length > 0 || porFamilia;
     const visible = filtering ? this.items.filter((f) => this.visible(f)) : this.items;
     const pending = filtering ? this.pending.filter((f) => this.visible(f)) : this.pending;
     let newCount = 0;
@@ -122,10 +124,13 @@ export class FeedPanel implements UiComponent {
     setHidden(this.empty, visible.length > 0 || officeIsEmpty(this.ctx));
     setText(
       this.empty,
-      filtering && this.items.length > 0 ? tr('Nenhum evento das contas selecionadas.') : tr('Os eventos dos agentes aparecem aqui assim que acontecem.'),
+      filtering && this.items.length > 0 ? (hidden.length ? tr('Nenhum evento das contas selecionadas.') : tr('Nenhum evento desta família ainda.')) : tr('Os eventos dos agentes aparecem aqui assim que acontecem.'),
     );
     setHidden(this.filterNote, !filtering);
-    if (filtering) {
+    if (filtering && !hidden.length) {
+      setText(this.filterNote, tr('filtrado'));
+      setTitle(this.filterNote, tr('Só a família escolhida na barra do topo'));
+    } else if (filtering) {
       const names = hidden.map((id) => this.ctx.account(id)?.name ?? id);
       setText(this.filterNote, tr('filtrado'));
       setTitle(this.filterNote, tr('Sem {0} (filtro da barra lateral)', [names.join(', ')]));
@@ -149,6 +154,12 @@ export class FeedPanel implements UiComponent {
   }
 
   private visible(f: FeedItem): boolean {
+    // (Mundo dos Robôs) Família escolhida na barra: o evento é de um agente dela (pelo id: "bot:<bot>:..." é de bot).
+    const fam = this.ctx.prefs.familia;
+    if (fam && fam !== FAMILIA_MUNDO) {
+      const bot = f.agentId.startsWith(BOT_PREFIXO) ? f.agentId.slice(BOT_PREFIXO.length).split(':')[0] : FAMILIA_BSPA;
+      if (bot !== fam) return false;
+    }
     const acc = this.accountOf(f);
     return !acc || !this.ctx.prefs.hiddenAccounts.includes(acc);
   }
@@ -178,7 +189,7 @@ export class FeedPanel implements UiComponent {
     this.pendingCounts.clear();
     this.items = this.items.slice(-VISIBLE);
     this.pruneMeta();
-    this.rows.sync(this.ctx.prefs.hiddenAccounts.length ? this.items.filter((f) => this.visible(f)) : this.items);
+    this.rows.sync(this.ctx.prefs.hiddenAccounts.length || (!!this.ctx.prefs.familia && this.ctx.prefs.familia !== FAMILIA_MUNDO) ? this.items.filter((f) => this.visible(f)) : this.items);
     const scroller = this.list.parentElement!;
     requestAnimationFrame(() => {
       scroller.scrollTop = scroller.scrollHeight;

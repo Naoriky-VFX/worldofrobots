@@ -30,3 +30,16 @@ export function salaDoBot(bot: string): string {
 export function idDoRobo(bot: string, robo: string): string {
   return `${BOT_PREFIXO}${bot}:${robo}`;
 }
+
+/** Botão "Mundo": todas as famílias juntas. */
+export const FAMILIA_MUNDO = 'mundo';
+
+/** Família de um agente ou sala: a do bot, ou "bspa" para os agentes de programação. */
+export function familiaDe(x: { familia?: string }): string {
+  return x.familia || FAMILIA_BSPA;
+}
+
+/** Passa no filtro de família da barra ("mundo" deixa passar todas). */
+export function naFamilia(x: { familia?: string }, filtro: string | undefined): boolean {
+  return !filtro || filtro === FAMILIA_MUNDO || familiaDe(x) === filtro;
+}

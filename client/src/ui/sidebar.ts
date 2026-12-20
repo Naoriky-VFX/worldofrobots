@@ -167,7 +167,7 @@ export class Sidebar implements UiComponent {
     setHidden(this.filters, accounts.length <= 1);
 
     // Ordem das salas escolhida pelo usuário (arrastando o cabeçalho da sala).
-    const groups = orderRooms(groupRooms(snap, { query: this.query, hiddenAccounts: hidden, dismissed: this.ctx.dismissed }), (g) => g.room.id);
+    const groups = orderRooms(groupRooms(snap, { query: this.query, hiddenAccounts: hidden, dismissed: this.ctx.dismissed, familia: this.ctx.prefs.familia }), (g) => g.room.id);
     this.shownRooms = groups.map((g) => g.room.id);
     this.rooms.sync(groups);
 
@@ -275,10 +275,12 @@ export class Sidebar implements UiComponent {
     const present = g.agents.filter((a) => a.status !== 'offline').length;
     setText(r.count, String(present));
     setTitle(r.count, plural(present, tr('agente'), tr('agentes')));
-    setText(r.path, shortPath(g.room.path));
-    setTitle(r.head, tr('{0}\nClique para ver a sala', [g.room.path]));
+    // (Mundo dos Robôs) Prédio de bot: não tem pasta nem conta; mostra de quem é.
+    const doBot = !!g.room.familia;
+    setText(r.path, doBot ? tr('prédio do bot') : shortPath(g.room.path));
+    setTitle(r.head, doBot ? tr('{0}\nClique para ver o prédio', [g.room.name]) : tr('{0}\nClique para ver a sala', [g.room.path]));
     setAttr(r.head, 'aria-label', tr('Sala {0}, {1}', [g.room.name, plural(present, tr('agente'), tr('agentes'))]));
-    r.accs.sync(g.accounts.map((id) => this.ctx.account(id) ?? id));
+    r.accs.sync(doBot ? [] : g.accounts.map((id) => this.ctx.account(id) ?? id));
     const selected = sel?.type === 'room' && sel.id === g.room.id;
     r.head.classList.toggle('is-selected', selected);
     setAttr(r.head, 'aria-current', selected ? 'true' : null);
