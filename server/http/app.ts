@@ -7,6 +7,8 @@ import type { AccountsService } from '../accounts/service';
 import { type CodexHookAuth, handleCodexEvent, handleCodexUsage, verifyHookCall } from '../codex/http';
 import { createProofChecker } from '../codex/key';
 import { handleExternalEvent } from '../external/http';
+import { handleBots } from '../bots/http';
+import type { BotsLive } from '../bots/hub';
 import type { DayStatsService } from '../history/daystats';
 import type { Office } from '../model/office';
 import type { CodexLive } from '../sources/codex/live';
@@ -75,6 +77,11 @@ export interface ApiDeps {
    * (server/external/http.ts). Ausente (HABBLAUD_EXTERNAL=0) = a rota responde 404. Mesma trava dos eventos do Codex.
    */
   externalLive?: ExternalLive;
+  /**
+   * (Mundo dos Robôs) Conector de bots: POST /api/bots/ola e /api/bots/evento (server/bots/http.ts). Ausente
+   * (HABBLAUD_BOTS=0) = as rotas respondem 404. Mesma trava dos eventos externos: só do próprio computador.
+   */
+  botsLive?: BotsLive;
   /**
    * Chave local do hook do Codex (server/codex/key.ts): fora do Docker, ~/.habblaud/codex-hook.key; no Docker, o arquivo
    * que o docker:up monta. Sem ela, nenhuma chamada do hook vinda de fora do loopback é aceita.
@@ -152,6 +159,7 @@ function isLocalOnlyPath(path: string): boolean {
     path === '/api/mod/inbox/ack' ||
     path.startsWith('/api/codex/') ||
     path.startsWith('/api/external/') ||
+    path.startsWith('/api/bots/') ||
     path.startsWith('/api/host/')
   );
 }
@@ -536,6 +544,14 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
         sendJson(res, 403, { error: denied(req, tr('eventos de agentes externos só são aceitos pelo próprio computador (http://localhost ou http://127.0.0.1)')) });
       } else handleExternalEvent(req, res, deps.externalLive).catch((err) => fail(res, err));
+      return true;
+    }
+    if (path === '/api/bots/ola' || path === '/api/bots/evento') {
+      // Conector de bots (Mundo dos Robôs): como os eventos externos, só vindos do próprio computador.
+      if (method !== 'POST') methodNotAllowed(res, 'POST');
+      else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
+        sendJson(res, 403, { error: denied(req, 'o conector de bots só aceita chamadas do próprio computador (http://localhost ou http://127.0.0.1)') });
+      } else handleBots(req, res, path, deps.botsLive).catch((err) => fail(res, err));
       return true;
     }
     if (path === '/api/spawn' || path.startsWith('/api/spawn/')) {

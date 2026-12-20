@@ -354,36 +354,20 @@ describe('simulação do escritório', () => {
     }
   });
 
-  it('sala lotada: quem sobra trabalha em pé DENTRO da sala (não fica rodando na recepção)', () => {
+  it('sala lotada (BSPA): quem passa de 6 vai para uma ala extra do projeto, com mesa, e ninguém fica sem lugar', () => {
     const sim = newSim();
     const clock = { now: T0 };
     const agents: AgentInfo[] = [];
     for (let i = 0; i < 26; i++) agents.push(agent(`ag-${i}-${'y'.repeat(i)}`, '/a', 'working'));
     sim.applySnapshot(snap([room('/a', 0)], agents), clock.now);
     run(sim, clock, 25);
-    const r = sim.rooms.get('/a')!.layout.rect;
-    const inside = (x: number, y: number) => x >= r.x && y >= r.y && x < r.x + r.w && y < r.y + r.h;
-    const homeless = [...sim.chars.values()].filter((c) => !c.homeSpot);
-    expect(homeless.length).toBeGreaterThan(0);
-    const tiles = new Set<string>();
-    for (const c of homeless) {
-      expect(c.standTile, c.id).not.toBeNull();
-      expect(inside(c.standTile!.x, c.standTile!.y)).toBe(true);
-      expect(inside(c.tx, c.ty), `${c.id} fora da sala em ${c.tx},${c.ty}`).toBe(true);
-      const key = `${c.standTile!.x},${c.standTile!.y}`;
-      expect(tiles.has(key), `dois no mesmo tile ${key}`).toBe(false);
-      tiles.add(key);
-    }
-    // parados (não andando em círculos) e trabalhando com o notebook
-    const before = homeless.map((c) => `${c.tx},${c.ty}`);
-    run(sim, clock, 15);
-    expect(homeless.map((c) => `${c.tx},${c.ty}`)).toEqual(before);
-    expect(homeless.every((c) => c.pose === 'read' && c.held === 'laptop')).toBe(true);
-    // vagou um lugar: alguém de pé senta
-    const seated = [...sim.chars.values()].find((c) => c.homeSpot && c.atSpot === c.homeSpot)!;
-    sim.applySnapshot(snap([room('/a', 0)], agents.filter((a) => a.id !== seated.id), 2), clock.now);
-    run(sim, clock, 40, () => homeless.some((c) => !!c.homeSpot && c.atSpot === c.homeSpot));
-    expect(homeless.some((c) => !!c.homeSpot && c.atSpot === c.homeSpot)).toBe(true);
+    // 26 agentes = a sala + 4 alas ("/a::bspa:2" ... ":5"), com no máximo 6 em cada uma.
+    const alas = [...sim.rooms.keys()].filter((id) => id === '/a' || id.startsWith('/a::bspa:')).sort();
+    expect(alas).toEqual(['/a', '/a::bspa:2', '/a::bspa:3', '/a::bspa:4', '/a::bspa:5']);
+    const porSala = new Map<string, number>();
+    for (const c of sim.chars.values()) porSala.set(c.roomId, (porSala.get(c.roomId) ?? 0) + 1);
+    for (const id of alas) expect(porSala.get(id) ?? 0, id).toBeLessThanOrEqual(6);
+    expect([...sim.chars.values()].filter((c) => !c.homeSpot)).toHaveLength(0);
   });
 
   it('delegar: conversa virado para a porta com 💬 (a mão levantada é só para "precisa de você")', () => {

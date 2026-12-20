@@ -230,6 +230,36 @@ export interface AgentInfo {
   canMessage?: boolean;
   /** Pergunta de fim de turno esperando resposta (ver PendingReply). Responder = mandar uma mensagem. */
   reply?: PendingReply;
+  /**
+   * (Mundo dos Robôs) Família do robô: id de FamiliaInfo. Ausente = 'bspa' (agentes de programação). Robôs de bot
+   * ('geralt', 'financeiro'...) entram pelo conector de bots (server/bots/).
+   */
+  familia?: string;
+  /** (Mundo dos Robôs) Robô de bot: a função da parte do bot ("Percepção") e o objeto que ela segura (ObjetoRobo). */
+  funcao?: string;
+  objeto?: string;
+  /** (Mundo dos Robôs) Robô de bot: cor do corpo (hex). */
+  botCor?: string;
+}
+
+/** (Mundo dos Robôs) Uma família de robôs: o BSPA ou um bot de IA conectado. Cada uma ganha um botão na barra. */
+export interface FamiliaInfo {
+  /** 'bspa' ou o slug do bot ("geralt"). */
+  id: string;
+  /** Nome do botão ("Robôs BSPA", "Geralt"). */
+  nome: string;
+  cor: string;
+  tipo: 'bspa' | 'bot';
+  /** Bot respondendo (sinal de vida em dia). O BSPA está sempre ligado. Desligado = botão cinza. */
+  ligado: boolean;
+  /** Sala (prédio) do bot no mundo, enquanto ligado. */
+  roomId?: string;
+  /** Quantos robôs a família tem agora no mundo. */
+  robos: number;
+  /** Quantos estão trabalhando agora. */
+  trabalhando: number;
+  /** Quem pode ver: 'publico' (visitante também) ou 'dono' (bots de cliente: só o dono). */
+  visivel: 'publico' | 'dono';
 }
 
 export interface RoomInfo {
@@ -251,6 +281,8 @@ export interface RoomInfo {
   createdAt: number;
   /** Efeito visual temporário na sala (eventos do GitHub detectados nos transcripts; ver shared/github.ts). */
   effect?: RoomEffect;
+  /** (Mundo dos Robôs) Família dona da sala. Ausente = 'bspa' (sala de projeto). Prédio de bot = o id do bot. */
+  familia?: string;
 }
 
 /**
@@ -393,6 +425,8 @@ export interface OfficeSnapshot {
   ptys?: PtyInfo[];
   /** Contas do Claude detectadas (com uso de 5h/semanal quando disponível). */
   accounts: AccountInfo[];
+  /** (Mundo dos Robôs) As famílias, na ordem dos botões: o BSPA primeiro, depois os bots na ordem em que chegaram. */
+  familias?: FamiliaInfo[];
   meta: {
     demo: boolean;
     sources: SourceInfo[];

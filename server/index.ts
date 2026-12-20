@@ -48,6 +48,8 @@ import { discoverGrokDirs } from './sources/grok/accounts';
 import { GrokSource } from './sources/grok/source';
 import { OpenCodeSource } from './sources/opencode/source';
 import { ExternalSource } from './sources/external/source';
+import { BotsHub } from './bots/hub';
+import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
 import { UpdateChecker } from './updates/checker';
 import { getLocale, tr } from '../shared/i18n';
@@ -95,7 +97,7 @@ const roomAliases = new RoomAliases(join(config.dataDir, 'rooms.json'));
 roomAliases.load();
 
 // Office, contas e fontes de agentes se referenciam (avisos de mudança / fontes): ligação tardia.
-const late: { office?: Office; agents?: SourceSet; permissions?: PermissionRegistry; messages?: MessageRegistry; codexAppServer?: CodexAppServerService; ptys?: PtyManager; ptyOff?: string } = {};
+const late: { office?: Office; agents?: SourceSet; permissions?: PermissionRegistry; messages?: MessageRegistry; codexAppServer?: CodexAppServerService; ptys?: PtyManager; ptyOff?: string; bots?: BotsHub } = {};
 // Versão nova: consulta a release mais recente no GitHub a cada 6 h (HABBLAUD_UPDATE_CHECK=0 desliga).
 const updates = new UpdateChecker({
   current: config.version,
@@ -146,6 +148,8 @@ const office = new Office({
   ptys: () => (late.ptys ? { status: late.ptys.status(), list: late.ptys.list() } : { status: { enabled: false, reason: late.ptyOff ?? tr('desligado') }, list: [] }),
   updates: () => updates.status(),
   world: () => world?.meta() ?? { enabled: false, configured: false, state: 'off' },
+  reservedNames: () => late.bots?.reservedNames() ?? [],
+  familias: (list) => late.bots?.familias(list) ?? [],
 });
 // Fontes de agentes, uma por ferramenta (sources/source.ts): a do Claude Code e, depois dela, a do Codex (quando há
 // pastas do Codex; HABBLAUD_CODEX=0 desliga), com o histórico dela no HistorySet abaixo e as contas registradas por
@@ -173,6 +177,16 @@ const codexLive: CodexLive | undefined = codex;
 // HABBLAUD_EXTERNAL=0 desliga (a rota responde 404).
 const external = config.external ? new ExternalSource({ accounts, office, ttlMin: config.externalTtlMin }) : undefined;
 if (external) agents.add(external);
+// (Mundo dos Robôs) Conector de bots: cada bot de IA vira uma família com prédio e botão (server/bots/).
+// HABBLAUD_BOTS=0 desliga. O adaptador do Geralt lê o servidor público dele (só dados anônimos);
+// HABBLAUD_GERALT_URL troca o endereço e HABBLAUD_GERALT=0 desliga só o Geralt.
+const bots = process.env.HABBLAUD_BOTS === '0' ? undefined : new BotsHub({ office });
+late.bots = bots;
+bots?.start();
+const geralt = bots && process.env.HABBLAUD_GERALT !== '0' && !config.demo
+  ? new GeraltAdaptador({ live: bots, url: process.env.HABBLAUD_GERALT_URL || undefined })
+  : undefined;
+geralt?.start();
 // Chave local do hook do Codex (codex/key.ts), só com o Codex no escritório: a prova das chamadas do hook que não vêm
 // pelo loopback (no Docker, todas). Fora do Docker, ~/.habblaud/codex-hook.key (a pasta do codex-hook.json que o hook lê),
 // criada se faltar, depois da migração do ~/.codetown lá em cima; no Docker, só lida do arquivo que o docker:up monta
@@ -502,6 +516,7 @@ const api = createApiHandler({
     return projectSizes(groupProjects({ rooms: snap.rooms.filter((r) => !isDemoId(r.id)), agents: [] }).map((g) => g.root));
   },
   externalLive: external,
+  botsLive: bots,
   codexHookKey,
   stats,
   updates,
@@ -698,6 +713,8 @@ function shutdown(signal: string): void {
   clearInterval(ticker);
   stats.stop();
   agents.stop();
+  geralt?.stop();
+  bots?.stop();
   accounts.stop();
   hub.stop();
   terminals?.stop();

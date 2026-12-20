@@ -6,6 +6,7 @@ import type {
   Activity,
   AgentDetail,
   AgentInfo,
+  FamiliaInfo,
   AgentStats,
   AgentStatus,
   FeedItem,
@@ -85,6 +86,10 @@ export interface OfficeDeps {
   ptys?: () => { status: PtyStatus; list: PtyInfo[] };
   /** Habblaud World (WorldService.meta; ver OfficeSnapshot.meta.world). */
   world?: () => WorldMeta;
+  /** (Mundo dos Robôs) Nomes dos robôs de bot: nunca sorteados para um agente de programação (nomes não se repetem). */
+  reservedNames?: () => Iterable<string>;
+  /** (Mundo dos Robôs) As famílias para o snapshot (BotsHub.familias), a partir dos agentes do snapshot. */
+  familias?: (agents: readonly AgentInfo[]) => FamiliaInfo[];
   now?: () => number;
 }
 
@@ -117,6 +122,13 @@ export interface MainInput {
   waitingFor?: string;
   /** Sessão (sessionId) do agente que lançou este: estando no escritório, este entra na sala dela, não na do cwd. */
   launchedBy?: string;
+  /** (Mundo dos Robôs) Robô de bot: nome fixo (o do bot), sem sorteio nem personagem da sala. */
+  pessoa?: { name: string; look: 'f' | 'm' };
+  /** (Mundo dos Robôs) Família, função, objeto e cor do robô (ver AgentInfo). */
+  familia?: string;
+  funcao?: string;
+  objeto?: string;
+  botCor?: string;
 }
 
 export interface SubInput {
@@ -215,6 +227,8 @@ const byStart = (a: ShellJob, b: ShellJob) => a.startedAt - b.startedAt || a.id.
 export class Office {
   private agents = new Map<string, AgentRecord>();
   private rooms = new Map<string, { path: string; createdAt: number }>();
+  /** (Mundo dos Robôs) Salas que são prédios de bot: família e nome exibido. */
+  private readonly roomFamilias = new Map<string, { familia: string; nome: string }>();
   private slots = new SlotAllocator(SLOT_COOLDOWN_MS);
   private roomNames = new Map<string, string>();
   private feed: FeedItem[] = [];
@@ -311,7 +325,18 @@ export class Office {
   }
 
   roomName(roomId: string): string {
-    return this.roomNames.get(roomId) ?? roomId.split('/').filter(Boolean).pop() ?? roomId;
+    return this.roomFamilias.get(roomId)?.nome ?? this.roomNames.get(roomId) ?? roomId.split('/').filter(Boolean).pop() ?? roomId;
+  }
+
+  /**
+   * (Mundo dos Robôs) A sala é o prédio de um bot: leva a família e o nome do bot (não o da pasta). Chamado antes de
+   * o primeiro robô entrar; some com a sala.
+   */
+  setRoomFamilia(roomId: string, familia: string, nome: string): void {
+    const cur = this.roomFamilias.get(roomId);
+    if (cur?.familia === familia && cur.nome === nome) return;
+    this.roomFamilias.set(roomId, { familia, nome });
+    this.markDirty();
   }
 
   detail(id: string): AgentDetail | undefined {
@@ -342,12 +367,12 @@ export class Office {
     }
     const roomId = this.launcherRoom(p.launchedBy) ?? normalizeCwd(p.cwd);
     this.ensureRoom(roomId, now);
-    const chosen = this.roomCharacter(roomId, p.id, p.sessionId);
+    const chosen = p.pessoa ? undefined : this.roomCharacter(roomId, p.id, p.sessionId);
     // A mesma sessão retomada noutro processo (ex.: "Assumir aqui") mantém o nome, mesmo com o processo antigo
     // ainda saindo do escritório.
-    const person = chosen ?? this.deps.names.assign(p.sessionId, this.takenNames(undefined, p.sessionId));
+    const person = p.pessoa ?? chosen ?? this.deps.names.assign(p.sessionId, this.takenNames(undefined, p.sessionId));
     // A aparência também é da sessão (e não do processo): reaberta com --resume, a conversa volta com o mesmo visual.
-    const saved = chosen ? undefined : this.deps.names.appearance(p.sessionId);
+    const saved = chosen || p.pessoa ? undefined : this.deps.names.appearance(p.sessionId);
     const info: AgentInfo = {
       id: p.id,
       kind: 'main',
@@ -372,9 +397,13 @@ export class Office {
       if (chosen.parts) info.parts = { ...chosen.parts };
     } else if (saved) {
       if (saved.parts) info.parts = { ...saved.parts };
-    } else {
+    } else if (!p.pessoa) {
       this.deps.names.setAppearance(p.sessionId, { seed: info.seed });
     }
+    if (p.familia && p.familia !== 'bspa') info.familia = p.familia;
+    if (p.funcao) info.funcao = p.funcao;
+    if (p.objeto) info.objeto = p.objeto;
+    if (p.botCor) info.botCor = p.botCor;
     if (p.status === 'waiting') info.waitingFor = p.waitingFor ?? tr('responder no terminal');
     const rec: AgentRecord = { info, history: [] };
     if (p.status === 'working') rec.turnStart = now;
@@ -1070,6 +1099,7 @@ export class Office {
         slot: this.slots.slotOf(id) ?? 0,
         seed: hash32(id),
         createdAt: r.createdAt,
+        ...(this.roomFamilias.has(id) ? { familia: this.roomFamilias.get(id)!.familia } : {}),
       }))
       .sort((a, b) => a.slot - b.slot);
     // festa/alarme (eventos do GitHub): das salas reais ou do demo
@@ -1092,11 +1122,14 @@ export class Office {
     const sessions = new Map<string, number>();
     for (const a of real) if (a.kind === 'main' && a.status !== 'offline') sessions.set(a.account, (sessions.get(a.account) ?? 0) + 1);
     const ptys = this.deps.ptys?.();
+    const agents = [...real, ...demoAgents].map(trim);
+    const familias = this.deps.familias?.(agents);
     return {
       rev: this.rev,
       serverTime: now,
       rooms,
-      agents: [...real, ...demoAgents].map(trim),
+      agents,
+      ...(familias ? { familias } : {}),
       accounts: [...this.deps.accounts(sessions), ...(this.demoSnap?.accounts ?? [])],
       ...(ptys ? { ptys: ptys.list } : {}),
       meta: {
@@ -1128,6 +1161,7 @@ export class Office {
     // O personagem de uma sala não é "ocupado" para a sessão dona dele (ex.: a sessão que o salvou num worktree e
     // voltou para a pasta principal): sem isso, ela perdia o próprio nome no reinício.
     for (const n of this.deps.names.reservedNames(undefined, exceptSession).keys()) used.add(n);
+    for (const n of this.deps.reservedNames?.() ?? []) used.add(n);
     return used;
   }
 
@@ -1149,7 +1183,11 @@ export class Office {
   /** Tira as salas sem ninguém (nem em período de graça). */
   private dropEmptyRooms(): void {
     const occupied = new Set([...this.agents.values()].map((r) => r.info.roomId));
-    for (const id of [...this.rooms.keys()]) if (!occupied.has(id)) this.rooms.delete(id);
+    for (const id of [...this.rooms.keys()]) {
+      if (occupied.has(id)) continue;
+      this.rooms.delete(id);
+      this.roomFamilias.delete(id);
+    }
     this.recomputeRoomNames();
   }
 
