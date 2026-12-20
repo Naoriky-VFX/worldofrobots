@@ -10,6 +10,7 @@ import { PushSettingsGroup } from './settings-push';
 import { SoundSettingsGroup } from './settings-sound';
 import type { SoundControl } from './sound';
 import { AboutGroup } from './version';
+import { CompartilharGroup } from './compartilhar';
 import type { WorldThemeLink } from './world/world-dialog';
 import { LOCALE_STORAGE_KEY, LOCALES, normalizeLocale, tr, type Locale } from '../../../shared/i18n';
 
@@ -104,6 +105,8 @@ export class SettingsPopover implements UiComponent {
   private demoGroup: HTMLElement;
   /** Só na página do celular (porta remota com login): sair deste aparelho. */
   private remoteGroup: HTMLElement;
+  /** (Mundo dos Robôs) Quem vê o mundo: famílias públicas e links pessoais. */
+  private share: CompartilharGroup;
   private logoutBtn: HTMLButtonElement;
   private about: AboutGroup;
   private demoBusy = false;
@@ -220,6 +223,7 @@ export class SettingsPopover implements UiComponent {
 
     this.theme.row.append(world.themeNote);
     this.about = new AboutGroup(ctx);
+    this.share = new CompartilharGroup(ctx);
 
     const close = iconButton(ICONS.close, tr('Fechar configurações'), () => this.hide(), 'ui-icon-btn--sm');
     this.el = h(
@@ -253,6 +257,7 @@ export class SettingsPopover implements UiComponent {
       ),
       this.soundGroup.el,
       this.pushGroup.el,
+      this.share.el,
       h('div', { class: 'ui-set-group' }, h('h3', { text: tr('Idioma') }), this.language.row),
       this.demoGroup,
       this.remoteGroup,
@@ -283,6 +288,8 @@ export class SettingsPopover implements UiComponent {
     else this.el.classList.add('is-open');
     anchor.setAttribute('aria-expanded', 'true');
     this.syncRootClass();
+    // (Mundo dos Robôs) Quem vê o mundo: busca o estado só ao abrir (não a cada quadro).
+    this.share.render();
     // Leva o foco para dentro do popover (sem anel de foco num controle específico).
     this.el.focus();
   }

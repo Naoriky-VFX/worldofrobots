@@ -243,6 +243,12 @@ export interface AgentInfo {
 }
 
 /** (Mundo dos Robôs) Uma família de robôs: o BSPA ou um bot de IA conectado. Cada uma ganha um botão na barra. */
+export interface VisitaInfo {
+  tipo: 'publico' | 'convite';
+  nome?: string;
+  invalido?: boolean;
+}
+
 export interface FamiliaInfo {
   /** 'bspa' ou o slug do bot ("geralt"). */
   id: string;
@@ -427,6 +433,11 @@ export interface OfficeSnapshot {
   accounts: AccountInfo[];
   /** (Mundo dos Robôs) As famílias, na ordem dos botões: o BSPA primeiro, depois os bots na ordem em que chegaram. */
   familias?: FamiliaInfo[];
+  /**
+   * (Mundo dos Robôs) Só na porta dos visitantes (server/publico/): de onde a página foi aberta. `convite` com `nome` =
+   * link pessoal valendo; `invalido` = link cancelado ou errado (a página mostra o aviso).
+   */
+  visita?: VisitaInfo;
   meta: {
     demo: boolean;
     sources: SourceInfo[];

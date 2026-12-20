@@ -2,7 +2,8 @@
 // Eventos nomeados: snapshot | feed | notice (o `data` é o JSON do protocolo em shared/types.ts).
 // Snapshots saem com throttle (~200 ms); feed e avisos vão em lote logo depois do snapshot.
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import type { Notice, OfficeSnapshot } from '../../shared/types';
+import type { FeedItem, Notice, OfficeSnapshot } from '../../shared/types';
+import { feedParaVisitante, snapshotParaVisitante, type Visao } from '../publico/filtro';
 import type { Office } from '../model/office';
 import { isLoopbackHost } from './guard';
 
@@ -13,6 +14,8 @@ export class Hub {
   private clients = new Set<ServerResponse>();
   /** Clientes que abriram a página por um Host local (os únicos que podem responder pedidos de permissão). */
   private local = new WeakSet<ServerResponse>();
+  /** (Mundo dos Robôs) Visitantes da porta pública: cada um recebe só a versão filtrada (publico/filtro.ts). */
+  private visoes = new Map<ServerResponse, Visao>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private pinger: ReturnType<typeof setInterval> | null = null;
   private lastFlush = 0;
@@ -78,7 +81,7 @@ export class Hub {
   }
 
   /** Conecta um cliente: snapshot completo + últimos 50 itens do feed, depois o fluxo ao vivo. */
-  attach(req: IncomingMessage, res: ServerResponse): void {
+  attach(req: IncomingMessage, res: ServerResponse, visao?: Visao): void {
     req.socket.setTimeout(0);
     req.socket.setNoDelay(true);
     res.writeHead(200, {
@@ -89,11 +92,20 @@ export class Hub {
     });
     const snapshot = this.current();
     res.write('retry: 2000\n\n');
-    res.write(frame('snapshot', snapshot));
-    res.write(frame('feed', this.office.recentFeed(50)));
+    if (visao) {
+      res.write(frame('snapshot', snapshotParaVisitante(snapshot, visao)));
+      res.write(frame('feed', feedParaVisitante(this.office.recentFeed(50), snapshot, visao)));
+      this.visoes.set(res, visao);
+    } else {
+      res.write(frame('snapshot', snapshot));
+      res.write(frame('feed', this.office.recentFeed(50)));
+    }
     this.clients.add(res);
-    if (this.canAnswer(req)) this.local.add(res);
-    const drop = () => this.clients.delete(res);
+    if (!visao && this.canAnswer(req)) this.local.add(res);
+    const drop = () => {
+      this.clients.delete(res);
+      this.visoes.delete(res);
+    };
     req.on('close', drop);
     res.on('close', drop);
     res.on('error', drop);
@@ -106,7 +118,7 @@ export class Hub {
     this.lastFlush = Date.now();
     const r = this.office.commit();
     if (r.changed) {
-      this.writeAll(frame('snapshot', r.snapshot));
+      this.writeAll(frame('snapshot', r.snapshot), (v) => frame('snapshot', snapshotParaVisitante(r.snapshot, v)));
       for (const cb of this.snapshotCbs) {
         try {
           cb(r.snapshot);
@@ -115,9 +127,10 @@ export class Hub {
         }
       }
     }
-    if (r.feed.length) this.writeAll(frame('feed', r.feed));
+    if (r.feed.length) this.writeAll(frame('feed', r.feed), (v) => feedVisivel(feedParaVisitante(r.feed, r.snapshot, v)));
     for (const n of r.notices) {
-      this.writeAll(frame('notice', n));
+      // Avisos são do dono: visitante não recebe.
+      this.writeAll(frame('notice', n), () => '');
       for (const cb of this.noticeCbs) {
         try {
           cb(n);
@@ -144,20 +157,37 @@ export class Hub {
     this.timer.unref?.();
   }
 
-  private writeAll(chunk: string): void {
+  /**
+   * Manda para todos. Com `paraVisitante`, quem é visitante recebe o texto dessa função (calculado uma vez por visão;
+   * vazio = nada). Sem ela (o ping), todos recebem o mesmo.
+   */
+  private writeAll(chunk: string, paraVisitante?: (v: Visao) => string): void {
+    const cache = new Map<string, string>();
     for (const c of this.clients) {
       if (c.destroyed || c.writableEnded) {
         this.clients.delete(c);
+        this.visoes.delete(c);
         continue;
       }
       if (c.writableLength > MAX_BUFFERED) {
         this.clients.delete(c);
+        this.visoes.delete(c);
         c.destroy();
         continue;
       }
-      c.write(chunk);
+      const v = paraVisitante ? this.visoes.get(c) : undefined;
+      if (v) {
+        let texto = cache.get(v.chave);
+        if (texto === undefined) cache.set(v.chave, (texto = paraVisitante!(v)));
+        if (texto) c.write(texto);
+      } else c.write(chunk);
     }
   }
+}
+
+/** Frame do feed só se sobrou algum evento para o visitante. */
+function feedVisivel(items: FeedItem[]): string {
+  return items.length ? frame('feed', items) : '';
 }
 
 export function frame(event: string, data: unknown): string {

@@ -485,7 +485,8 @@ export class OfficeStore {
     this.setConnection('connecting');
     let es: EventSourceLike;
     try {
-      es = this.openStream('/api/stream');
+      // (Mundo dos Robôs) Link pessoal (?convite=...): o servidor público mostra só as famílias do link.
+      es = this.openStream(urlDoFluxo(typeof location === 'undefined' ? '' : location.search));
     } catch (err) {
       console.error('[store] não foi possível abrir o stream', err);
       this.setConnection('closed');
@@ -571,4 +572,10 @@ export class OfficeStore {
       r.notices.forEach((n) => this.emit('notice', n));
     }, 250);
   }
+}
+
+/** Endereço do fluxo ao vivo, levando o código do link pessoal (?convite=) quando a página veio por um. */
+export function urlDoFluxo(search: string): string {
+  const convite = new URLSearchParams(search).get('convite');
+  return convite && /^[A-Za-z0-9_-]{24}$/.test(convite) ? `/api/stream?convite=${convite}` : '/api/stream';
 }

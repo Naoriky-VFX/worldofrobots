@@ -8,6 +8,7 @@ import { type CodexHookAuth, handleCodexEvent, handleCodexUsage, verifyHookCall 
 import { createProofChecker } from '../codex/key';
 import { handleExternalEvent } from '../external/http';
 import { handleBots } from '../bots/http';
+import { handlePublico, type PublicoDeps } from '../publico/http';
 import type { BotsLive } from '../bots/hub';
 import type { DayStatsService } from '../history/daystats';
 import type { Office } from '../model/office';
@@ -82,6 +83,8 @@ export interface ApiDeps {
    * (HABBLAUD_BOTS=0) = as rotas respondem 404. Mesma trava dos eventos externos: só do próprio computador.
    */
   botsLive?: BotsLive;
+  /** (Mundo dos Robôs) Quem vê o quê de fora (server/publico/http.ts): só o dono, pelo próprio computador. */
+  publico?: PublicoDeps;
   /**
    * Chave local do hook do Codex (server/codex/key.ts): fora do Docker, ~/.habblaud/codex-hook.key; no Docker, o arquivo
    * que o docker:up monta. Sem ela, nenhuma chamada do hook vinda de fora do loopback é aceita.
@@ -160,6 +163,8 @@ function isLocalOnlyPath(path: string): boolean {
     path.startsWith('/api/codex/') ||
     path.startsWith('/api/external/') ||
     path.startsWith('/api/bots/') ||
+    path === '/api/publico' ||
+    path.startsWith('/api/publico/') ||
     path.startsWith('/api/host/')
   );
 }
@@ -544,6 +549,16 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
         sendJson(res, 403, { error: denied(req, tr('eventos de agentes externos só são aceitos pelo próprio computador (http://localhost ou http://127.0.0.1)')) });
       } else handleExternalEvent(req, res, deps.externalLive).catch((err) => fail(res, err));
+      return true;
+    }
+    if (path === '/api/publico' || path.startsWith('/api/publico/')) {
+      // Lista os links pessoais (que dão acesso): só o dono, no próprio computador (endereço E Host locais; o proxy
+      // do site público chega pelo loopback mas com o Host público, e cai aqui).
+      if (!deps.publico) sendJson(res, 404, { error: 'compartilhamento desligado' });
+      else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
+        req.resume();
+        sendJson(res, 403, { error: denied(req, 'quem vê o mundo só se decide pelo próprio computador (http://localhost)') });
+      } else handlePublico(req, res, path, deps.publico).catch((err) => fail(res, err));
       return true;
     }
     if (path === '/api/bots/ola' || path === '/api/bots/evento') {

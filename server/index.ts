@@ -5,6 +5,8 @@
 //   npm start      -> node dist/server/index.js (serve dist/client)
 import http from 'node:http';
 import { basename, dirname, join } from 'node:path';
+import { Compartilhamento } from './publico/store';
+import { enderecoPublico, iniciarPortaPublica, parsePublicoConfig } from './publico/porta';
 import { codexDirsRefused, isDefaultDir } from './accounts/detect';
 import { AccountsService } from './accounts/service';
 import { codexAppServerOffReason, isTruthy, loadConfig, messagesOffReason, terminalOffReason, worldSocketUrl } from './config';
@@ -131,6 +133,9 @@ const accounts = new AccountsService({
   usageDir: config.usageDir,
   onChange: () => late.office?.markDirty(),
 });
+// (Mundo dos Robôs) Quem vê o quê de fora: "visitantes veem" por família e links pessoais (server/publico/).
+const compartilhamento = new Compartilhamento(join(config.dataDir, 'compartilhamento.json'));
+const publico = parsePublicoConfig(process.env);
 const office = new Office({
   names,
   roomAlias: (path) => roomAliases.get(path),
@@ -149,8 +154,10 @@ const office = new Office({
   updates: () => updates.status(),
   world: () => world?.meta() ?? { enabled: false, configured: false, state: 'off' },
   reservedNames: () => late.bots?.reservedNames() ?? [],
-  familias: (list) => late.bots?.familias(list) ?? [],
+  // A visibilidade que vale é a escolha do dono (compartilhamento), ou o que o bot pediu.
+  familias: (list) => (late.bots?.familias(list) ?? []).map((f) => ({ ...f, visivel: compartilhamento.visivel(f) })),
 });
+compartilhamento.onChange(() => office.markDirty());
 // Fontes de agentes, uma por ferramenta (sources/source.ts): a do Claude Code e, depois dela, a do Codex (quando há
 // pastas do Codex; HABBLAUD_CODEX=0 desliga), com o histórico dela no HistorySet abaixo e as contas registradas por
 // ela mesma (accounts.setProviderAccounts). `codex` também recebe os eventos dos hooks do Codex (CodexLive).
@@ -478,6 +485,11 @@ if (push) {
 }
 
 const api = createApiHandler({
+  publico: {
+    store: compartilhamento,
+    familias: () => hub.current().familias ?? [],
+    endereco: publico.config ? enderecoPublico(publico.config) : undefined,
+  },
   renameRoom: (id, name) => {
     const path = office.roomPath(id);
     if (!path) return undefined;
@@ -621,6 +633,21 @@ if (config.remote) {
   log.warn(`   ${config.remoteWarning}.`);
 }
 
+// (Mundo dos Robôs) Porta dos visitantes (site público e links pessoais): só leitura, sempre filtrada.
+let portaPublica: http.Server | undefined;
+if (publico.aviso) log.warn(publico.aviso);
+if (publico.config) {
+  const cfg = publico.config;
+  portaPublica = iniciarPortaPublica(cfg, {
+    hub,
+    store: compartilhamento,
+    version: config.version,
+    serveStatic: (req, res) => fallback(req, res, parseUrl(req)),
+    brand: (req, res, pathname) => brand(req, res, pathname),
+  });
+  log.info(`   Mundo dos Robôs: porta dos visitantes em http://${cfg.host}:${cfg.porta} (só leitura, filtrada); links pessoais com ${enderecoPublico(cfg)}.`);
+}
+
 server.listen(config.port, config.host, () => {
   const host = config.host === '0.0.0.0' || config.host === '::' ? 'localhost' : config.host;
   log.info(tr('🏢 Habblaud {0}{1}{2} em http://{3}:{4}', [config.version, config.dev ? ' (dev)' : '', config.inDocker ? ' (docker)' : '', host, config.port]));
@@ -730,6 +757,7 @@ function shutdown(signal: string): void {
   names.flush();
   void closeVite?.();
   remoteListener?.close();
+  portaPublica?.close();
   server.close(() => process.exit(0));
   setTimeout(() => process.exit(0), 1_500).unref();
 }

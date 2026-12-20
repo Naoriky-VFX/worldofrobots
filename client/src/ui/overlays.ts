@@ -73,6 +73,7 @@ export function officeIsEmpty(ctx: UiContext): boolean {
 export class EmptyState implements UiComponent {
   readonly el: HTMLElement;
   private hint: HTMLElement;
+  private title: HTMLElement;
   private demoBtn: HTMLButtonElement;
   private busy = false;
   private dismissed = false;
@@ -94,6 +95,7 @@ export class EmptyState implements UiComponent {
     });
     art.append(img);
     this.hint = h('p', { class: 'ui-empty__text' });
+    this.title = h('h2', { class: 'ui-empty__title', attrs: { id: 'ui-empty-title' } });
     this.demoBtn = h('button', { class: 'ui-btn ui-btn--primary', type: 'button', text: tr('Ver demonstração'), on: { click: () => void this.startDemo() } });
     const closeBtn = h('button', {
       class: 'ui-empty__close', type: 'button', text: '×',
@@ -105,7 +107,7 @@ export class EmptyState implements UiComponent {
       { class: 'ui-empty', hidden: true, attrs: { 'aria-labelledby': 'ui-empty-title' } },
       closeBtn,
       art,
-      h('h2', { class: 'ui-empty__title', text: tr('O escritório está vazio'), attrs: { id: 'ui-empty-title' } }),
+      this.title,
       this.hint,
       this.demoBtn,
     );
@@ -118,9 +120,15 @@ export class EmptyState implements UiComponent {
     if (!show) this.dismissed = false;
     setHidden(this.el, !show || this.dismissed);
     if (!show || !snap) return;
-    setText(this.hint, emptyOfficeHint(snap.accounts));
+    // Visitante (site público ou link pessoal): nada de "abra o Claude Code" nem demonstração, que são coisas do dono.
+    const visita = snap.visita;
+    setText(this.title, visita?.invalido ? tr('Este link foi cancelado') : visita ? tr('Ninguém por aqui agora') : tr('O escritório está vazio'));
+    setText(
+      this.hint,
+      visita?.invalido ? tr('Peça um link novo a quem mandou este.') : visita ? tr('Quando algum robô chegar para trabalhar, ele aparece aqui.') : emptyOfficeHint(snap.accounts),
+    );
     this.demoBtn.disabled = this.busy;
-    setHidden(this.demoBtn, store.mock);
+    setHidden(this.demoBtn, store.mock || !!visita);
   }
 
   private async startDemo(): Promise<void> {

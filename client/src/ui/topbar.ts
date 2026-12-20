@@ -36,6 +36,8 @@ export class TopBar implements UiComponent {
   private pill: HTMLElement;
   private pillText: HTMLElement;
   private demoBadge: HTMLElement;
+  /** (Mundo dos Robôs) Página aberta por um link pessoal: de quem é, ou que foi cancelado. */
+  private visitaBadge: HTMLElement;
   /** Linha de baixo da marca (conexão, versão, selos): o chip do Habblaud World entra aqui (ui/index.ts). */
   private status: HTMLElement;
   private counters = new Map<keyof Counters, CounterRefs>();
@@ -127,7 +129,8 @@ export class TopBar implements UiComponent {
     this.spawnBtn.setAttribute('aria-haspopup', 'dialog');
     this.spawnBtn.hidden = true;
     this.version = new VersionChip(ctx, this.settingsBtn);
-    this.status = h('div', { class: 'ui-topbar__status' }, this.pill, this.version.el, this.demoBadge);
+    this.visitaBadge = h('span', { class: 'ui-visita-badge', hidden: true, attrs: { role: 'status' } });
+    this.status = h('div', { class: 'ui-topbar__status' }, this.pill, this.version.el, this.demoBadge, this.visitaBadge);
     const viewGroup = h(
       'div',
       { class: 'ui-btn-group ui-camera-group', role: 'group', attrs: { 'aria-label': tr('Câmera') } },
@@ -204,6 +207,13 @@ export class TopBar implements UiComponent {
           : tr('Sem conexão com o servidor do Habblaud'),
     );
     setHidden(this.demoBadge, !(conn === 'open' && snap?.meta.demo));
+    const visita = snap?.visita;
+    setHidden(this.visitaBadge, visita?.tipo !== 'convite');
+    if (visita?.tipo === 'convite') {
+      this.visitaBadge.classList.toggle('is-invalido', !!visita.invalido);
+      setText(this.visitaBadge, visita.invalido ? tr('Este link foi cancelado') : tr('Link pessoal de {0}', [visita.nome ?? '']));
+      setTitle(this.visitaBadge, visita.invalido ? tr('Peça um link novo a quem mandou este.') : tr('Este link mostra só o que foi compartilhado com você.'));
+    }
 
     // Contadores.
     const now = this.ctx.now();
