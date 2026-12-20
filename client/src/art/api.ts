@@ -76,6 +76,12 @@ export type Accessory = 'none' | 'glasses' | 'sunglasses' | 'headphones' | 'cap'
 
 export interface Appearance {
   bspa?: number;
+  /** (Mundo dos Robôs) Família do robô; ausente = 'bspa' (usa `bspa` para a equipe). */
+  familia?: 'bspa' | 'bot';
+  /** (Mundo dos Robôs) Robô de bot: cor do corpo (hex, qualquer cor). */
+  botCor?: string;
+  /** (Mundo dos Robôs) Robô de bot: objeto da função (ObjetoRobo, ver shared/bots.ts). */
+  objeto?: string;
   skin: string;
   hair: string;
   hairStyle: HairStyle;

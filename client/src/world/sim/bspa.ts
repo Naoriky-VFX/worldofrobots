@@ -1,5 +1,20 @@
 import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
+import type { Appearance } from '../../art/api';
 import { getCoreLayout } from '../constants';
+/** (Mundo dos Robôs) A aparência do robô: equipe do BSPA ou, se for de bot, a família, a cor e o objeto dele. */
+export function robotLook(base: Appearance, a: AgentInfo): Appearance {
+  const out: Appearance = { ...base, bspa: team(a) };
+  if (a.familia && a.familia !== 'bspa') {
+    out.familia = 'bot';
+    if (a.botCor) out.botCor = a.botCor;
+    if (a.objeto) out.objeto = a.objeto;
+  } else {
+    delete out.familia;
+    delete out.botCor;
+    delete out.objeto;
+  }
+  return out;
+}
 export function team(a:AgentInfo):number {
   if(a.kind==='sub'||a.account.includes('bspa-aux'))return 3;
   if(a.account.includes('bspa-t4')||a.provider==='opencode')return 4;

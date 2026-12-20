@@ -1,4 +1,4 @@
-import { wings, team } from './bspa';
+import { wings, team, robotLook } from './bspa';
 // Simulação do escritório: concilia snapshots do servidor com os personagens e salas do mundo,
 // planeja comportamentos e executa as filas de passos a cada frame.
 import { partsKey } from '../../../../shared/appearance';
@@ -342,7 +342,7 @@ export class Sim {
         // Arte com problema: fica a aparência que já estava.
       }
     }
-    if(ch.appearance.bspa!==team(a)) ch.appearance={...ch.appearance,bspa:team(a)};
+    if(ch.appearance.bspa!==team(a) || ch.appearance.botCor!==a.botCor) ch.appearance=robotLook(ch.appearance,a);
     ch.missingSince = null;
     if (a.roomId !== ch.roomId && !ch.leaving) {
       if (ch.homeSpot) this.spots.release(ch.homeSpot, ch.id);
@@ -480,7 +480,7 @@ export class Sim {
     } catch {
       return null;
     }
-    const ch = new Character(a, {...appearance,bspa:team(a)});
+    const ch = new Character(a, robotLook(appearance, a));
     ch.lastActivityId = a.activity?.id ?? null;
     ch.shellDoneAt = latestShellDone(a)?.at ?? 0;
     this.chars.set(a.id, ch);

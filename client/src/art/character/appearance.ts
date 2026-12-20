@@ -31,7 +31,7 @@ void _sameAppearance;
 /** Chave estável de uma aparência (para cache de sprites). */
 export function appearanceKey(a: Appearance): string {
   return [
-    a.bspa ?? "-", a.skin, a.hair, a.hairStyle, a.eyes, a.top, a.topAccent, a.topStyle, a.bottom, a.shoes, a.accessory,
+    a.bspa ?? "-", a.familia ?? '-', a.botCor ?? '-', a.objeto ?? '-', a.skin, a.hair, a.hairStyle, a.eyes, a.top, a.topAccent, a.topStyle, a.bottom, a.shoes, a.accessory,
     a.accessoryColor, a.lanyard ?? '-', a.look, a.facialHair ?? '-', a.bottomStyle ?? '-',
   ].join('|');
 }
