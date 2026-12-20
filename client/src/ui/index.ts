@@ -106,6 +106,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
       prefs = { ...prefs, ...patch };
       savePrefs(storage, prefs);
       world.setOptions(worldOptionsFrom(prefs));
+      world.setFamilia?.(prefs.familia);
       invalidate();
     },
     get dismissed() {
@@ -537,6 +538,7 @@ export function createUI(root: HTMLElement, store: OfficeStore, world: WorldApi,
 
   // ---------------------------------------------------------------- início
   world.setOptions(worldOptionsFrom(prefs));
+  world.setFamilia?.(prefs.familia);
   applyLayout();
   renderAll();
 }

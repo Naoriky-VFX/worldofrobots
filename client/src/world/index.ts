@@ -520,6 +520,12 @@ export function createWorld(canvas: HTMLCanvasElement, store: OfficeStore, o: Cr
     },
     social: (id) => sim.social.info(id),
     setDismissed: (ids) => sim.setDismissed(ids),
+    setFamilia: (familia) => {
+      const f = familia && familia !== 'mundo' ? familia : null;
+      if (renderer.familia === f) return;
+      renderer.familia = f;
+      wake();
+    },
     onRoomContextMenu: (cb) => {
       roomMenuCbs.add(cb);
       return () => void roomMenuCbs.delete(cb);

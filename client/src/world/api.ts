@@ -96,6 +96,11 @@ export interface WorldApi {
    * que esta página desenha: a sessão continua aberta e o servidor continua contando com ela.
    */
   setDismissed?(agentIds: readonly string[]): void;
+  /**
+   * (Opcional, aditivo; Mundo dos Robôs) Família escolhida na barra do topo: as salas das outras famílias ficam
+   * apagadas (continuam no mapa). "mundo" ou null: todas acesas.
+   */
+  setFamilia?(familia: string | null): void;
   /** (Opcional, aditivo) Botão direito numa sala do escritório: id da sala e o ponto do clique (px da janela). */
   onRoomContextMenu?(cb: (roomId: string, at: { x: number; y: number }) => void): () => void;
   /** (Opcional, aditivo) Acontecimentos sociais (partidas e apostas) para o feed. */

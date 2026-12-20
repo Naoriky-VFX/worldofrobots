@@ -3,6 +3,7 @@
 // nítido) fica em overlay.ts.
 import { TILE, type ArtModule, type CharacterFrameRequest, type IconName, type ScreenMode, type Sprite } from '../../art/api';
 import type { SeasonalTheme, WorldOptions } from '../api';
+import { naFamilia } from '../../../../shared/bots';
 import type { WorldAssets } from '../assets';
 import type { Camera } from '../camera';
 import { BUILDING_H, COL_W, coreCols, CORRIDOR_Y, FOOT_DY } from '../constants';
@@ -102,6 +103,8 @@ export class Renderer {
   readonly areas = new Map<string, AreaVis>();
   readonly heads = new Map<string, HeadInfo>();
   exterior: ExteriorLayout;
+  /** (Mundo dos Robôs) Família em destaque; as salas das outras ficam apagadas. null = todas acesas. */
+  familia: string | null = null;
   shells: SlotShell[] = [];
   shellWindows: WallVis[] = [];
   private base: HTMLCanvasElement | null = null;
@@ -640,6 +643,17 @@ export class Renderer {
     // ---- luz: noite, salas apagadas, brilhos
     this.night = this.lighting.night;
     this.drawLighting(now, vx0, vy0, vx1, vy1);
+    // (Mundo dos Robôs) Família escolhida na barra: as salas das outras famílias ficam apagadas (as áreas comuns,
+    // como copa e lounge, são de todos e continuam acesas).
+    if (this.familia) {
+      ctx.fillStyle = 'rgba(10, 12, 20, 0.62)';
+      for (const vis of this.areas.values()) {
+        if (!vis.room || naFamilia(vis.room.info, this.familia)) continue;
+        const p = vis.px;
+        if (!visible(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN)) continue;
+        ctx.fillRect(p.x, p.y - WALL_MARGIN, p.w, p.h + WALL_MARGIN);
+      }
+    }
     if (this.theme !== 'none') {
       for (const vis of this.areas.values()) {
         if (vis.room && vis.room.phase !== 'ready') continue;
