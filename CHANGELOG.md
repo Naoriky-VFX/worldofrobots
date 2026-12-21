@@ -15,6 +15,11 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **OpenCode entra sozinho no mundo.** Sem configurar servidor: o app, o CLI e a extensão do OpenCode gravam
+  as sessões em `~/.local/share/opencode/opencode.db`, e o Mundo dos Robôs lê só as sessões e as ferramentas
+  (nunca as tabelas de conta ou credencial). Cada sessão vira um robô azul na sala da pasta, com o modelo,
+  os subagentes e cada comando, leitura e edição. Com `HABBLAUD_OPENCODE_URL` fica a fonte ao vivo de antes;
+  `HABBLAUD_OPENCODE_LOCAL=0` desliga.
 - **Antigravity entra sozinho no mundo.** As conversas do Antigravity (IDE e CLI) são lidas de
   `~/.gemini/antigravity*/conversations`: o robô roxo chega na sala do projeto, mostra a ferramenta em uso e vai passear
   quando a conversa para. Subagentes (o navegador) entram como robôs próprios. `HABBLAUD_ANTIGRAVITY=0` desliga.

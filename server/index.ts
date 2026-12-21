@@ -51,6 +51,7 @@ import { GrokSource } from './sources/grok/source';
 import { OpenCodeSource } from './sources/opencode/source';
 import { ExternalSource } from './sources/external/source';
 import { AntigravityWatcher, pastasAntigravity } from './sources/antigravity/watcher';
+import { OpenCodeDbWatcher, bancoOpenCode } from './sources/opencode/db-watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -197,6 +198,20 @@ if (external && process.env.HABBLAUD_ANTIGRAVITY !== '0' && !config.demo) {
         antigravity.start();
       })
       .catch((err: unknown) => log.warn(tr('Antigravity: leitor desligado, este Node não tem node:sqlite ({0}).', [errMsg(err)])));
+  }
+}
+// (Mundo dos Robôs) OpenCode sem configurar nada: lê o banco local (sources/opencode/db-watcher.ts). Com
+// HABBLAUD_OPENCODE_URL a fonte ao vivo já cobre e este fica desligado. HABBLAUD_OPENCODE_LOCAL=0 desliga.
+let opencodeLocal: OpenCodeDbWatcher | undefined;
+if (external && !opencode && process.env.HABBLAUD_OPENCODE_LOCAL !== '0' && !config.demo) {
+  const arquivo = bancoOpenCode(process.env, config.home);
+  if (arquivo) {
+    import('node:sqlite')
+      .then(({ DatabaseSync }) => {
+        opencodeLocal = new OpenCodeDbWatcher({ live: external, arquivo, abrir: (f) => new DatabaseSync(f, { readOnly: true }) });
+        opencodeLocal.start();
+      })
+      .catch((err: unknown) => log.warn(tr('OpenCode: leitor local desligado, este Node não tem node:sqlite ({0}).', [errMsg(err)])));
   }
 }
 // (Mundo dos Robôs) Conector de bots: cada bot de IA vira uma família com prédio e botão (server/bots/).
@@ -756,6 +771,7 @@ function shutdown(signal: string): void {
   stats.stop();
   agents.stop();
   antigravity?.stop();
+  opencodeLocal?.stop();
   geralt?.stop();
   bots?.stop();
   accounts.stop();

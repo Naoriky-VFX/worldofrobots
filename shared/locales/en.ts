@@ -3817,6 +3817,10 @@ export const EN: Readonly<Record<string, string>> = {
   "sem dados por muito tempo": "no data for a long time",
 
   // chaves do PR
+  "Subagente do OpenCode": "OpenCode subagent",
+  "OpenCode: não deu para ler o banco local ({0}).": "OpenCode: could not read the local database ({0}).",
+  "OpenCode: evento recusado ({0}).": "OpenCode: event rejected ({0}).",
+  "OpenCode: leitor local desligado, este Node não tem node:sqlite ({0}).": "OpenCode: local reader off, this Node has no node:sqlite ({0}).",
   "Subagente do Antigravity": "Antigravity subagent",
   "Antigravity: não deu para ler a conversa {0} ({1}).": "Antigravity: could not read conversation {0} ({1}).",
   "Antigravity: evento recusado ({0}).": "Antigravity: event rejected ({0}).",

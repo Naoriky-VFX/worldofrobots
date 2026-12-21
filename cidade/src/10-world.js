@@ -101,7 +101,7 @@ const plain=(s,d='')=>typeof s==='string'?s.replace(/[\r\n\t]/g,' ').trim().slic
 const safeHex=(c,d)=>typeof c==='string'&&/^#[\da-f]{6}$/i.test(c)?c:d;
 function team(a){
  const key=plain(a.account).toLowerCase(),p=plain(a.provider).toLowerCase();
- return a.kind==='sub'||key.includes('bspa-aux')?3:key.includes('t4')||p==='opencode'?4:key.includes('t3')||p==='grok'||p==='antigravity'||key.startsWith('antigravity')?2:key.includes('t2')||p==='codex'?1:0
+ return a.kind==='sub'||key.includes('bspa-aux')?3:key.includes('t4')||p==='opencode'||key.startsWith('opencode')?4:key.includes('t3')||p==='grok'||p==='antigravity'||key.startsWith('antigravity')?2:key.includes('t2')||p==='codex'?1:0
 }
 function liveSnapshot(snapshot){
  if(!snapshot||!Array.isArray(snapshot.rooms)||!Array.isArray(snapshot.agents))return false;
