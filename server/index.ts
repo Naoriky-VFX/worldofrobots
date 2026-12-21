@@ -3,6 +3,7 @@
 //   npm run dev    -> tsx server/index.ts --dev (Vite em middleware mode, HMR no mesmo servidor)
 //   npm run demo   -> idem, com --demo (simulador ligado, como HABBLAUD_DEMO=1)
 //   npm start      -> node dist/server/index.js (serve dist/client)
+import zlib from 'node:zlib';
 import http from 'node:http';
 import { basename, dirname, join } from 'node:path';
 import { Compartilhamento } from './publico/store';
@@ -52,6 +53,7 @@ import { OpenCodeSource } from './sources/opencode/source';
 import { ExternalSource } from './sources/external/source';
 import { AntigravityWatcher, pastasAntigravity } from './sources/antigravity/watcher';
 import { OpenCodeDbWatcher, bancoOpenCode } from './sources/opencode/db-watcher';
+import { DshWatcher, pastaDsh } from './sources/deepseek/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -213,6 +215,17 @@ if (external && !opencode && process.env.HABBLAUD_OPENCODE_LOCAL !== '0' && !con
       })
       .catch((err: unknown) => log.warn(tr('OpenCode: leitor local desligado, este Node não tem node:sqlite ({0}).', [errMsg(err)])));
   }
+}
+// (Mundo dos Robôs) DeepSeek Harness (CLI dsh e app): lê ~/.dsh/sessions (sources/deepseek/). Precisa do zstd do
+// node:zlib (Node 22.15+); sem ele, fica desligado. HABBLAUD_DSH=0 desliga.
+let dsh: DshWatcher | undefined;
+if (external && process.env.HABBLAUD_DSH !== '0' && !config.demo) {
+  const pasta = pastaDsh(process.env, config.home);
+  const zstd = (zlib as unknown as { zstdDecompressSync?: (b: Buffer) => Buffer }).zstdDecompressSync;
+  if (pasta && zstd) {
+    dsh = new DshWatcher({ live: external, pasta, descomprimir: (b) => zstd(b) });
+    dsh.start();
+  } else if (pasta) log.warn(tr('DeepSeek Harness: leitor desligado, este Node não tem zstd.'));
 }
 // (Mundo dos Robôs) Conector de bots: cada bot de IA vira uma família com prédio e botão (server/bots/).
 // HABBLAUD_BOTS=0 desliga. O adaptador do Geralt lê o servidor público dele (só dados anônimos);
@@ -772,6 +785,7 @@ function shutdown(signal: string): void {
   agents.stop();
   antigravity?.stop();
   opencodeLocal?.stop();
+  dsh?.stop();
   geralt?.stop();
   bots?.stop();
   accounts.stop();

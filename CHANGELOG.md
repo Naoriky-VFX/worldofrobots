@@ -15,6 +15,9 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **DeepSeek Harness entra sozinho no mundo.** As sessões do `dsh` (CLI e app) em `~/.dsh/sessions` são lidas
+  (só as sessões, nunca `.credentials.yaml`): cada uma vira um robô na sala da pasta, com o título, o modelo,
+  os subagentes e cada comando, leitura, edição e pesquisa; para no fim do turno. `HABBLAUD_DSH=0` desliga.
 - **OpenCode entra sozinho no mundo.** Sem configurar servidor: o app, o CLI e a extensão do OpenCode gravam
   as sessões em `~/.local/share/opencode/opencode.db`, e o Mundo dos Robôs lê só as sessões e as ferramentas
   (nunca as tabelas de conta ou credencial). Cada sessão vira um robô azul na sala da pasta, com o modelo,
