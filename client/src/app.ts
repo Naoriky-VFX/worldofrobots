@@ -8,7 +8,7 @@ import { FOCO_KEY } from './ui/visual';
 import { createUI } from './ui';
 import type { CitySceneHost } from './ui/world/scene-switch';
 import type { CityScene } from './world/city';
-import { loadPrefs, migrateLegacyKeys, safeLocalStorage } from './ui/prefs';
+import { loadPrefs, migrateLegacyKeys, safeLocalStorage, savePrefs, VISUAIS_MAPA, type VisualMapa } from './ui/prefs';
 import { setCoreLayout } from './world/constants';
 import { getLocale, tr } from '../../shared/i18n';
 
@@ -17,6 +17,12 @@ export function start(): void {
   migrateLegacyKeys(safeLocalStorage());
   // O formato do núcleo define a coluna de cada sala: fica fixo até recarregar a página.
   const prefs = loadPrefs(safeLocalStorage());
+  // (Mundo dos Robôs) `?visual=cidade-cartoon` (ou cidade-2d, cidade-3d, escritorio) abre já no tema e guarda a escolha.
+  const visualPedido = new URLSearchParams(location.search).get('visual');
+  if (visualPedido && (VISUAIS_MAPA as readonly string[]).includes(visualPedido) && visualPedido !== prefs.visual) {
+    prefs.visual = visualPedido as VisualMapa;
+    savePrefs(safeLocalStorage(), prefs);
+  }
   setCoreLayout(prefs.coreLayout);
 
   // Idioma escolhido (shared/i18n): leitores de tela e o corretor do navegador seguem o atributo lang.
@@ -32,7 +38,7 @@ export function start(): void {
   const uiRoot = document.getElementById('ui') as HTMLElement;
   // (Mundo dos Robôs) Visual do mapa: o escritório antigo (canvas) ou um tema da Cidade Viva (iframe no lugar dele).
   const world: WorldApi = prefs.visual === 'escritorio' ? createWorld(worldCanvas, store) : createCidadeViva(worldCanvas, store, prefs.visual);
-  if (prefs.visual !== 'escritorio') document.documentElement.classList.add('mapa-cidade');
+  if (prefs.visual !== 'escritorio') document.documentElement.classList.add('mapa-cidade', `mapa-${prefs.visual}`);
   focoDepoisDeTrocar(world, store);
   const city = cityHost({ world, worldCanvas, uiRoot, mock: store.mock, params, version: () => store.liveSnapshot?.meta.version ?? '' });
   createUI(uiRoot, store, world, city);

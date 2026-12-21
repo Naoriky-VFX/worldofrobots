@@ -12032,3 +12032,124 @@ html.is-replay #world {
 .ui-visita-badge.is-invalido {
   color: #ffb4a8;
 }
+
+/* ------------------------------------------------------------------ (Mundo dos Robôs) painéis no tema da Cidade Viva */
+/* A classe vem de app.ts (mapa-cidade-2d | mapa-cidade-cartoon | mapa-cidade-3d). As cores saem da própria cidade
+   (cidade/src/ilha.css e cidade/cartoon/tema.css); o escritório antigo não muda. */
+
+/* Cidade 2D: placa de fliperama da ilha. Cantos quase retos, borda em relevo e sombra dura, como a pixel art. */
+html.mapa-cidade-2d .ui-root {
+  --ui-bg: rgba(12, 27, 41, 0.95);
+  --ui-bg-solid: #0c1b29;
+  --ui-bg-soft: rgba(134, 247, 214, 0.04);
+  --ui-bg-hover: rgba(134, 247, 214, 0.09);
+  --ui-line: #1f3448;
+  --ui-line-strong: #2f5373;
+  --ui-text: #effaff;
+  --ui-muted: #acc0ce;
+  --ui-accent: #86f7d6;
+  --ui-accent-soft: rgba(134, 247, 214, 0.14);
+  --radius: 4px;
+  --radius-sm: 3px;
+}
+html.mapa-cidade-2d .ui-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid #1f3448;
+  box-shadow:
+    inset 0 0 0 1px #2c4b66,
+    4px 4px 0 #06111c;
+}
+html.mapa-cidade-2d .ui-topbar {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 2px solid #1f3448;
+  box-shadow: 0 4px 0 #06111c;
+}
+html.mapa-cidade-2d .ui-usage-card {
+  border-radius: var(--radius-sm);
+  border-width: 2px;
+}
+
+/* Cidade Cartoon HD: adesivo. Cantos redondos, borda grossa e base mais funda, como os balões da cidade. */
+html.mapa-cidade-cartoon .ui-root {
+  --ui-bg: rgba(32, 30, 64, 0.96);
+  --ui-bg-solid: #252141;
+  --ui-bg-soft: rgba(210, 187, 255, 0.06);
+  --ui-bg-hover: rgba(255, 145, 191, 0.12);
+  --ui-line: rgba(210, 187, 255, 0.26);
+  --ui-line-strong: rgba(210, 187, 255, 0.45);
+  --ui-text: #fbf7ff;
+  --ui-muted: #c2bcd6;
+  --ui-accent: #ff91bf;
+  --ui-accent-soft: rgba(255, 145, 191, 0.16);
+  --radius: 18px;
+  --radius-sm: 12px;
+}
+html.mapa-cidade-cartoon .ui-panel {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border: 2px solid rgba(210, 187, 255, 0.32);
+  border-bottom: 4px solid #41365e;
+  box-shadow:
+    0 10px 0 -4px #13142e,
+    0 16px 32px rgba(11, 10, 32, 0.5);
+}
+html.mapa-cidade-cartoon .ui-topbar {
+  background: #201e40;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  border-bottom: 3px solid #41365e;
+}
+html.mapa-cidade-cartoon .ui-usage-card {
+  border-radius: var(--radius-sm);
+  border-width: 2px;
+  border-bottom-width: 3px;
+}
+
+/* Cidade 3D: vidro da ilha. Vidro fosco, borda fina e sombra longa, o mesmo .glass dos controles da cidade 3D. */
+html.mapa-cidade-3d .ui-root {
+  --ui-bg: rgba(10, 27, 44, 0.66);
+  --ui-bg-solid: rgba(10, 27, 44, 0.94);
+  --ui-bg-soft: rgba(255, 255, 255, 0.05);
+  --ui-bg-hover: rgba(255, 255, 255, 0.09);
+  --ui-line: rgba(255, 255, 255, 0.16);
+  --ui-line-strong: rgba(255, 255, 255, 0.3);
+  --ui-text: #ffffff;
+  --ui-muted: #b6c9d6;
+  --ui-accent: #86f7d6;
+  --ui-accent-soft: rgba(134, 247, 214, 0.14);
+  --radius: 17px;
+  --radius-sm: 11px;
+}
+html.mapa-cidade-3d .ui-panel {
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 7px 30px rgba(0, 23, 33, 0.27),
+    0 2px 5px rgba(0, 23, 33, 0.15);
+}
+html.mapa-cidade-3d .ui-topbar {
+  background: rgba(10, 27, 44, 0.7);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+}
+html.mapa-cidade-3d .ui-usage-card {
+  border-radius: var(--radius-sm);
+}
+
+/* Seletor do visual do mapa (ui/visual.ts) */
+.ui-visual {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ui-bg-solid);
+  color: var(--ui-text);
+  font: inherit;
+  cursor: pointer;
+}
+.ui-visual:focus-visible {
+  outline: 2px solid var(--ui-accent);
+  outline-offset: 2px;
+}
