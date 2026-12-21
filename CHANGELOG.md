@@ -15,6 +15,8 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **Kilo Code entra sozinho no mundo.** O Kilo novo (CLI e extensão do VS Code) grava como o OpenCode, em
+  `~/.local/share/kilo/kilo.db`; o mesmo leitor do OpenCode serve aos dois esquemas. `HABBLAUD_KILO=0` desliga.
 - **DeepSeek Harness entra sozinho no mundo.** As sessões do `dsh` (CLI e app) em `~/.dsh/sessions` são lidas
   (só as sessões, nunca `.credentials.yaml`): cada uma vira um robô na sala da pasta, com o título, o modelo,
   os subagentes e cada comando, leitura, edição e pesquisa; para no fim do turno. `HABBLAUD_DSH=0` desliga.

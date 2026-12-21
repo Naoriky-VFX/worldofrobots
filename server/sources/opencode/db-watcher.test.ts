@@ -91,4 +91,27 @@ describe('OpenCode pelo banco local', () => {
     w.varrer();
     expect(eventos).toHaveLength(1);
   });
+
+  it('serve ao Kilo Code, no esquema anterior (session/part, tipo dentro do JSON)', () => {
+    const p = mkdtempSync(join(tmpdir(), 'kilo-'));
+    pastas.push(p);
+    const f = join(p, 'kilo.db');
+    const db = new DatabaseSync(f);
+    db.exec(
+      'CREATE TABLE session (id text, parent_id text, directory text, title text, model text, time_updated integer, time_archived integer);' +
+        'CREATE TABLE part (id text, message_id text, session_id text, time_created integer, time_updated integer, data text);',
+    );
+    const agora = 1_000_000_000;
+    db.prepare('INSERT INTO session VALUES (?, NULL, ?, ?, NULL, ?, NULL)').run('ses_k', PASTA, 'Painel', agora - 1_000);
+    db.prepare("INSERT INTO part VALUES ('p1', 'm', 'ses_k', ?, 0, ?)").run(agora - 1_000, JSON.stringify({ type: 'tool', tool: 'read', state: { input: { filePath: 'painel.html' } } }));
+    db.prepare("INSERT INTO part VALUES ('p2', 'm', 'ses_k', ?, 0, ?)").run(agora - 900, JSON.stringify({ type: 'text', text: 'oi' }));
+    db.close();
+    const { live, eventos } = vivo();
+    new OpenCodeDbWatcher({ live, arquivo: f, abrir, tool: 'kilo', label: 'Kilo Code', now: () => agora }).varrer();
+    expect(eventos.map((e) => [e.tool, e.toolLabel, e.event, e.title ?? e.toolName])).toEqual([
+      ['kilo', 'Kilo Code', 'start', 'Painel'],
+      ['kilo', 'Kilo Code', 'activity', 'Read'],
+    ]);
+    expect((eventos[1].input as { file_path?: string }).file_path).toBe('painel.html');
+  });
 });

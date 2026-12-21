@@ -3817,9 +3817,9 @@ export const EN: Readonly<Record<string, string>> = {
   "sem dados por muito tempo": "no data for a long time",
 
   // chaves do PR
-  "Subagente do OpenCode": "OpenCode subagent",
-  "OpenCode: não deu para ler o banco local ({0}).": "OpenCode: could not read the local database ({0}).",
-  "OpenCode: evento recusado ({0}).": "OpenCode: event rejected ({0}).",
+  "Subagente do {0}": "{0} subagent",
+  "{0}: não deu para ler o banco local ({1}).": "{0}: could not read the local database ({1}).",
+  "{0}: evento recusado ({1}).": "{0}: event rejected ({1}).",
   "OpenCode: leitor local desligado, este Node não tem node:sqlite ({0}).": "OpenCode: local reader off, this Node has no node:sqlite ({0}).",
   "Subagente do DeepSeek Harness": "DeepSeek Harness subagent",
   "DeepSeek Harness: não deu para ler as sessões ({0}).": "DeepSeek Harness: could not read the sessions ({0}).",

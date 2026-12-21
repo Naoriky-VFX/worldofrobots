@@ -6,6 +6,8 @@
 //   - ferramenta nova: `activity` no formato do Claude Code (describeOpenCodeTool), o mesmo texto da fonte ao vivo;
 //   - sessão parada por `paradoMs`: `idle`.
 // Com HABBLAUD_OPENCODE_URL (a fonte ao vivo de sources/opencode/source.ts) este vigia não liga, para não duplicar.
+// O Kilo Code novo é derivado do OpenCode e grava igual em ~/.local/share/kilo/kilo.db, no esquema anterior
+// (tabelas session e part, com o tipo dentro do JSON): o mesmo vigia serve aos dois (opções tool/label).
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { tr } from '../../../shared/i18n';
@@ -16,6 +18,25 @@ import { describeOpenCodeTool } from './activity';
 
 export const OC_TOOL = 'opencode';
 const OC_LABEL = 'OpenCode';
+
+/** Tabelas de sessão e de partes: o esquema novo (session_v2/session_part) ou o anterior (session/part). */
+interface Esquema {
+  sessao: string;
+  parte: string;
+  soFerramenta: string;
+}
+function esquemaDo(db: ReturnType<AbrirBanco>): Esquema | undefined {
+  const tabelas = new Set((db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all() as Array<{ name: string }>).map((t) => t.name));
+  if (tabelas.has('session_v2') && tabelas.has('session_part')) return { sessao: 'session_v2', parte: 'session_part', soFerramenta: "type = 'tool'" };
+  if (tabelas.has('session') && tabelas.has('part')) return { sessao: 'session', parte: 'part', soFerramenta: "json_extract(data, '$.type') = 'tool'" };
+  return undefined;
+}
+
+/** O banco do Kilo Code desta máquina, se existir. */
+export function bancoKilo(env: NodeJS.ProcessEnv, home: string): string | undefined {
+  const candidatos = [env.HABBLAUD_KILO_DB, env.XDG_DATA_HOME && join(env.XDG_DATA_HOME, 'kilo', 'kilo.db'), join(home, '.local', 'share', 'kilo', 'kilo.db')];
+  return candidatos.find((p): p is string => !!p && existsSync(p));
+}
 
 /** O banco do OpenCode desta máquina, se existir. */
 export function bancoOpenCode(env: NodeJS.ProcessEnv, home: string): string | undefined {
@@ -87,6 +108,9 @@ export interface OpenCodeDbWatcherOptions {
   live: ExternalLive;
   arquivo: string;
   abrir: AbrirBanco;
+  /** Slug e nome do agente (padrão: OpenCode). */
+  tool?: string;
+  label?: string;
   now?: () => number;
   intervaloMs?: number;
   paradoMs?: number;
@@ -101,11 +125,16 @@ export class OpenCodeDbWatcher {
   private readonly now: () => number;
   private readonly paradoMs: number;
   private readonly janelaMs: number;
+  private readonly tool: string;
+  private readonly label: string;
+  private esquema: Esquema | undefined;
 
   constructor(private readonly opts: OpenCodeDbWatcherOptions) {
     this.now = opts.now ?? Date.now;
     this.paradoMs = opts.paradoMs ?? 45_000;
     this.janelaMs = opts.janelaMs ?? 30 * 60_000;
+    this.tool = opts.tool ?? OC_TOOL;
+    this.label = opts.label ?? OC_LABEL;
   }
 
   start(): void {
@@ -124,7 +153,7 @@ export class OpenCodeDbWatcher {
     try {
       this.varrer();
     } catch (err) {
-      log.warnOnce('opencode-db', tr('OpenCode: não deu para ler o banco local ({0}).', [errMsg(err)]));
+      log.warnOnce(`${this.tool}-db`, tr('{0}: não deu para ler o banco local ({1}).', [this.label, errMsg(err)]));
     }
   }
 
@@ -133,14 +162,17 @@ export class OpenCodeDbWatcher {
     const agora = this.now();
     const db = this.opts.abrir(this.opts.arquivo);
     try {
+      this.esquema ??= esquemaDo(db);
+      const t = this.esquema;
+      if (!t) return; // banco ainda sem as tabelas (instalação nova)
       const sessoes = db
-        .prepare('SELECT id, parent_id, directory, title, model, time_updated FROM session_v2 WHERE time_updated > ? AND time_archived IS NULL')
+        .prepare(`SELECT id, parent_id, directory, title, model, time_updated FROM ${t.sessao} WHERE time_updated > ? AND time_archived IS NULL`)
         .all(agora - this.janelaMs) as unknown as LinhaSessao[];
       for (const s of sessoes) {
         if (typeof s.id !== 'string' || typeof s.directory !== 'string' || !s.directory) continue;
         const e = this.sessoes.get(s.id);
         if (!e) {
-          const titulo = s.parent_id ? tr('Subagente do OpenCode') : s.title?.trim() || OC_LABEL;
+          const titulo = s.parent_id ? tr('Subagente do {0}', [this.label]) : s.title?.trim() || this.label;
           if (!this.enviar({ ...this.base(s.id, s.directory), event: 'start', title: titulo, model: modeloDe(s.model) })) continue;
           this.sessoes.set(s.id, { cwd: s.directory, atualizada: Number(s.time_updated), trabalhando: false });
         } else e.atualizada = Number(s.time_updated);
@@ -148,7 +180,7 @@ export class OpenCodeDbWatcher {
       // Primeira varredura: só o que aconteceu agora há pouco (não repete o histórico).
       const desde = this.desde ?? agora - this.paradoMs;
       const partes = db
-        .prepare("SELECT session_id, time_created, data FROM session_part WHERE type = 'tool' AND time_created > ? ORDER BY time_created LIMIT 200")
+        .prepare(`SELECT session_id, time_created, data FROM ${t.parte} WHERE ${t.soFerramenta} AND time_created > ? ORDER BY time_created LIMIT 200`)
         .all(desde) as unknown as LinhaParte[];
       let ultimo = desde;
       for (const p of partes) {
@@ -173,12 +205,12 @@ export class OpenCodeDbWatcher {
   }
 
   private base(session: string, cwd: string): Pick<ExternalEvent, 'tool' | 'toolLabel' | 'session' | 'cwd'> {
-    return { tool: OC_TOOL, toolLabel: OC_LABEL, session, cwd };
+    return { tool: this.tool, toolLabel: this.label, session, cwd };
   }
 
   private enviar(ev: ExternalEvent): boolean {
     const r = this.opts.live.applyEvent(ev);
-    if (!r.ok) log.warn(tr('OpenCode: evento recusado ({0}).', [r.error]));
+    if (!r.ok) log.warn(tr('{0}: evento recusado ({1}).', [this.label, r.error]));
     return r.ok;
   }
 }

@@ -52,7 +52,7 @@ import { GrokSource } from './sources/grok/source';
 import { OpenCodeSource } from './sources/opencode/source';
 import { ExternalSource } from './sources/external/source';
 import { AntigravityWatcher, pastasAntigravity } from './sources/antigravity/watcher';
-import { OpenCodeDbWatcher, bancoOpenCode } from './sources/opencode/db-watcher';
+import { OpenCodeDbWatcher, bancoKilo, bancoOpenCode } from './sources/opencode/db-watcher';
 import { DshWatcher, pastaDsh } from './sources/deepseek/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
@@ -204,17 +204,25 @@ if (external && process.env.HABBLAUD_ANTIGRAVITY !== '0' && !config.demo) {
 }
 // (Mundo dos Robôs) OpenCode sem configurar nada: lê o banco local (sources/opencode/db-watcher.ts). Com
 // HABBLAUD_OPENCODE_URL a fonte ao vivo já cobre e este fica desligado. HABBLAUD_OPENCODE_LOCAL=0 desliga.
-let opencodeLocal: OpenCodeDbWatcher | undefined;
-if (external && !opencode && process.env.HABBLAUD_OPENCODE_LOCAL !== '0' && !config.demo) {
-  const arquivo = bancoOpenCode(process.env, config.home);
-  if (arquivo) {
-    import('node:sqlite')
-      .then(({ DatabaseSync }) => {
-        opencodeLocal = new OpenCodeDbWatcher({ live: external, arquivo, abrir: (f) => new DatabaseSync(f, { readOnly: true }) });
-        opencodeLocal.start();
-      })
-      .catch((err: unknown) => log.warn(tr('OpenCode: leitor local desligado, este Node não tem node:sqlite ({0}).', [errMsg(err)])));
-  }
+// O Kilo Code (derivado do OpenCode, ~/.local/share/kilo/kilo.db) usa o mesmo vigia. HABBLAUD_KILO=0 desliga.
+const bancosLocais: Array<{ arquivo: string; tool?: string; label?: string }> = [];
+if (external && !config.demo) {
+  const oc = !opencode && process.env.HABBLAUD_OPENCODE_LOCAL !== '0' ? bancoOpenCode(process.env, config.home) : undefined;
+  if (oc) bancosLocais.push({ arquivo: oc });
+  const kilo = process.env.HABBLAUD_KILO !== '0' ? bancoKilo(process.env, config.home) : undefined;
+  if (kilo) bancosLocais.push({ arquivo: kilo, tool: 'kilo', label: 'Kilo Code' });
+}
+const vigiasLocais: OpenCodeDbWatcher[] = [];
+if (external && bancosLocais.length) {
+  import('node:sqlite')
+    .then(({ DatabaseSync }) => {
+      for (const b of bancosLocais) {
+        const w = new OpenCodeDbWatcher({ live: external, ...b, abrir: (f) => new DatabaseSync(f, { readOnly: true }) });
+        w.start();
+        vigiasLocais.push(w);
+      }
+    })
+    .catch((err: unknown) => log.warn(tr('OpenCode: leitor local desligado, este Node não tem node:sqlite ({0}).', [errMsg(err)])));
 }
 // (Mundo dos Robôs) DeepSeek Harness (CLI dsh e app): lê ~/.dsh/sessions (sources/deepseek/). Precisa do zstd do
 // node:zlib (Node 22.15+); sem ele, fica desligado. HABBLAUD_DSH=0 desliga.
@@ -784,7 +792,7 @@ function shutdown(signal: string): void {
   stats.stop();
   agents.stop();
   antigravity?.stop();
-  opencodeLocal?.stop();
+  for (const w of vigiasLocais) w.stop();
   dsh?.stop();
   geralt?.stop();
   bots?.stop();
