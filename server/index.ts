@@ -57,6 +57,7 @@ import { DshWatcher, pastaDsh } from './sources/deepseek/watcher';
 import { ClineWatcher, TarefasWatcher, bancoCline, pastasTarefas } from './sources/cline/watcher';
 import { CopilotWatcher, pastaCopilot } from './sources/copilot/watcher';
 import { HermesWatcher, bancoHermes } from './sources/hermes/watcher';
+import { KiroWatcher, bancoKiro } from './sources/kiro/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -220,6 +221,8 @@ if (external && !config.demo) {
 const bancoDoCline = external && !config.demo && process.env.HABBLAUD_CLINE !== '0' ? bancoCline(process.env, config.home) : undefined;
 // Hermes (Nous Research): %LOCALAPPDATA%\hermes\state.db (sources/hermes/). HABBLAUD_HERMES=0 desliga.
 const bancoDoHermes = external && !config.demo && process.env.HABBLAUD_HERMES !== '0' ? bancoHermes(process.env, config.home) : undefined;
+// Kiro CLI: data.sqlite3, só a tabela conversations_v2 (sources/kiro/). HABBLAUD_KIRO=0 desliga.
+const bancoDoKiro = external && !config.demo && process.env.HABBLAUD_KIRO !== '0' ? bancoKiro(process.env, config.home) : undefined;
 const vigiasLocais: Array<{ stop(): void }> = [];
 if (external && !config.demo) {
   for (const t of pastasTarefas(process.env, config.home)) {
@@ -236,7 +239,7 @@ if (external && !config.demo) {
     vigiasLocais.push(w);
   }
 }
-if (external && (bancosLocais.length || bancoDoCline || bancoDoHermes)) {
+if (external && (bancosLocais.length || bancoDoCline || bancoDoHermes || bancoDoKiro)) {
   import('node:sqlite')
     .then(({ DatabaseSync }) => {
       const abrir = (f: string) => new DatabaseSync(f, { readOnly: true });
@@ -252,6 +255,11 @@ if (external && (bancosLocais.length || bancoDoCline || bancoDoHermes)) {
       }
       if (bancoDoHermes) {
         const w = new HermesWatcher({ live: external, arquivo: bancoDoHermes, abrir });
+        w.start();
+        vigiasLocais.push(w);
+      }
+      if (bancoDoKiro) {
+        const w = new KiroWatcher({ live: external, arquivo: bancoDoKiro, abrir });
         w.start();
         vigiasLocais.push(w);
       }

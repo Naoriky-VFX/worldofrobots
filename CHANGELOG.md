@@ -15,6 +15,9 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **Kiro CLI entra no mundo.** A conversa do Kiro CLI (`data.sqlite3`, só a tabela `conversations_v2`, nunca
+  `auth_kv`) põe o robô na sala da pasta, trabalhando enquanto a conversa é atualizada. As ferramentas entram
+  quando houver uma conversa real para conferir o formato. `HABBLAUD_KIRO=0` desliga.
 - **Hermes entra sozinho no mundo.** O agente da Nous Research (CLI, app e gateway) é lido do `state.db`
   (só as tabelas `sessions` e `messages`, nunca `.env` nem `auth.json`): pasta, modelo, título, subagentes,
   cada ferramenta, a resposta final e o encerramento. `HABBLAUD_HERMES=0` desliga.
