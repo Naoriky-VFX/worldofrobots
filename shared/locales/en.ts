@@ -3826,6 +3826,7 @@ export const EN: Readonly<Record<string, string>> = {
   "DeepSeek Harness: não deu para ler a sessão {0} ({1}).": "DeepSeek Harness: could not read session {0} ({1}).",
   "DeepSeek Harness: evento recusado ({0}).": "DeepSeek Harness: event rejected ({0}).",
   "DeepSeek Harness: leitor desligado, este Node não tem zstd.": "DeepSeek Harness: reader off, this Node has no zstd.",
+  "{0}: não deu para ler as sessões ({1}).": "{0}: could not read the sessions ({1}).",
   "Subagente do Antigravity": "Antigravity subagent",
   "Antigravity: não deu para ler a conversa {0} ({1}).": "Antigravity: could not read conversation {0} ({1}).",
   "Antigravity: evento recusado ({0}).": "Antigravity: event rejected ({0}).",

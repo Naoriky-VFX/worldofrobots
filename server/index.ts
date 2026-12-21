@@ -54,6 +54,7 @@ import { ExternalSource } from './sources/external/source';
 import { AntigravityWatcher, pastasAntigravity } from './sources/antigravity/watcher';
 import { OpenCodeDbWatcher, bancoKilo, bancoOpenCode } from './sources/opencode/db-watcher';
 import { DshWatcher, pastaDsh } from './sources/deepseek/watcher';
+import { ClineWatcher, TarefasWatcher, bancoCline, pastasTarefas } from './sources/cline/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -212,12 +213,29 @@ if (external && !config.demo) {
   const kilo = process.env.HABBLAUD_KILO !== '0' ? bancoKilo(process.env, config.home) : undefined;
   if (kilo) bancosLocais.push({ arquivo: kilo, tool: 'kilo', label: 'Kilo Code' });
 }
-const vigiasLocais: OpenCodeDbWatcher[] = [];
-if (external && bancosLocais.length) {
+// (Mundo dos Robôs) Família Cline (sources/cline/): o Cline 4+ pelo ~/.cline/data/db/sessions.db e o Roo Code (e o
+// Cline antigo) pelas tarefas no globalStorage do VS Code. HABBLAUD_CLINE=0 / HABBLAUD_ROO=0 desligam.
+const bancoDoCline = external && !config.demo && process.env.HABBLAUD_CLINE !== '0' ? bancoCline(process.env, config.home) : undefined;
+const vigiasLocais: Array<{ stop(): void }> = [];
+if (external && !config.demo) {
+  for (const t of pastasTarefas(process.env, config.home)) {
+    if (process.env[`HABBLAUD_${t.tool.toUpperCase()}`] === '0') continue;
+    const w = new TarefasWatcher({ live: external, ...t });
+    w.start();
+    vigiasLocais.push(w);
+  }
+}
+if (external && (bancosLocais.length || bancoDoCline)) {
   import('node:sqlite')
     .then(({ DatabaseSync }) => {
+      const abrir = (f: string) => new DatabaseSync(f, { readOnly: true });
       for (const b of bancosLocais) {
-        const w = new OpenCodeDbWatcher({ live: external, ...b, abrir: (f) => new DatabaseSync(f, { readOnly: true }) });
+        const w = new OpenCodeDbWatcher({ live: external, ...b, abrir });
+        w.start();
+        vigiasLocais.push(w);
+      }
+      if (bancoDoCline) {
+        const w = new ClineWatcher({ live: external, arquivo: bancoDoCline, abrir });
         w.start();
         vigiasLocais.push(w);
       }

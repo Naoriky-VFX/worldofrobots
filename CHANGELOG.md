@@ -15,6 +15,10 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **Cline e Roo Code entram sozinhos no mundo.** O Cline 4+ (extensão e CLI) é lido de
+  `~/.cline/data/db/sessions.db` e das mensagens de cada sessão; o Roo Code (e o Cline antigo) das tarefas no
+  globalStorage do VS Code, Cursor, Windsurf e VSCodium. Lê só sessões e mensagens, nunca `secrets.json`.
+  `HABBLAUD_CLINE=0` e `HABBLAUD_ROO=0` desligam.
 - **Kilo Code entra sozinho no mundo.** O Kilo novo (CLI e extensão do VS Code) grava como o OpenCode, em
   `~/.local/share/kilo/kilo.db`; o mesmo leitor do OpenCode serve aos dois esquemas. `HABBLAUD_KILO=0` desliga.
 - **DeepSeek Harness entra sozinho no mundo.** As sessões do `dsh` (CLI e app) em `~/.dsh/sessions` são lidas
