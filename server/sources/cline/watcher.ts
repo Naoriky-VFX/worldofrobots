@@ -16,7 +16,9 @@ import type { ExternalEvent, ExternalLive } from '../external/source';
 /** Nome de ferramenta de qualquer agente da família Cline -> nome do Claude Code (pelo sentido do nome). */
 export function nomeClaude(nome: string): string {
   const n = nome.toLowerCase().replace(/[^a-z]/g, '');
-  if (/command|exec|terminal|shell|bash|runcmd/.test(n)) return 'Bash';
+  if (/websearch|searchweb/.test(n)) return 'WebSearch';
+  if (/browser|webfetch|webextract|fetchurl/.test(n)) return 'WebFetch';
+  if (/command|exec|terminal|shell|bash|runcmd|runcode/.test(n)) return 'Bash';
   if (/^(read|view|open)|readfile|readfiles/.test(n)) return 'Read';
   if (/newfile|createfile|writeto|write/.test(n)) return 'Write';
   if (/edit|diff|replace|patch|insert|apply|editor/.test(n)) return 'Edit';
@@ -24,7 +26,7 @@ export function nomeClaude(nome: string): string {
   if (/list|glob/.test(n)) return 'Glob';
   if (/browser|fetch|web|url/.test(n)) return 'WebFetch';
   if (/subagent|newtask|spawn|delegate/.test(n)) return 'Agent';
-  if (/question|followup|^ask/.test(n)) return 'AskUserQuestion';
+  if (/question|followup|clarify|^ask/.test(n)) return 'AskUserQuestion';
   return nome;
 }
 

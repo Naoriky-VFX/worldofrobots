@@ -33,6 +33,9 @@ describe('nomes da família Cline', () => {
     expect(['run_commands', 'execute_command', 'readFile', 'read_files', 'editedExistingFile', 'appliedDiff', 'newFileCreated', 'write_to_file', 'searchFiles', 'listFilesTopLevel', 'browser_action', 'askFollowupQuestion', 'newTask', 'use_mcp_tool'].map(nomeClaude)).toEqual(
       ['Bash', 'Bash', 'Read', 'Read', 'Edit', 'Edit', 'Write', 'Write', 'Grep', 'Glob', 'WebFetch', 'AskUserQuestion', 'Agent', 'use_mcp_tool'],
     );
+    expect(['terminal', 'execute_code', 'web_search', 'browser_exec', 'web_extract', 'write_file', 'read_file', 'patch', 'clarify'].map(nomeClaude)).toEqual(
+      ['Bash', 'Bash', 'WebSearch', 'WebFetch', 'WebFetch', 'Write', 'Read', 'Edit', 'AskUserQuestion'],
+    );
     expect(entradaClaude({ commands: ['dir', 'npm test'] }).command).toBe('dir (+1)');
     expect(entradaClaude({ path: 'src/a.ts' }).file_path).toBe('src/a.ts');
     expect(entradaClaude({ regex: 'todo' }).pattern).toBe('todo');

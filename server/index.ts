@@ -56,6 +56,7 @@ import { OpenCodeDbWatcher, bancoKilo, bancoOpenCode } from './sources/opencode/
 import { DshWatcher, pastaDsh } from './sources/deepseek/watcher';
 import { ClineWatcher, TarefasWatcher, bancoCline, pastasTarefas } from './sources/cline/watcher';
 import { CopilotWatcher, pastaCopilot } from './sources/copilot/watcher';
+import { HermesWatcher, bancoHermes } from './sources/hermes/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -217,6 +218,8 @@ if (external && !config.demo) {
 // (Mundo dos Robôs) Família Cline (sources/cline/): o Cline 4+ pelo ~/.cline/data/db/sessions.db e o Roo Code (e o
 // Cline antigo) pelas tarefas no globalStorage do VS Code. HABBLAUD_CLINE=0 / HABBLAUD_ROO=0 desligam.
 const bancoDoCline = external && !config.demo && process.env.HABBLAUD_CLINE !== '0' ? bancoCline(process.env, config.home) : undefined;
+// Hermes (Nous Research): %LOCALAPPDATA%\hermes\state.db (sources/hermes/). HABBLAUD_HERMES=0 desliga.
+const bancoDoHermes = external && !config.demo && process.env.HABBLAUD_HERMES !== '0' ? bancoHermes(process.env, config.home) : undefined;
 const vigiasLocais: Array<{ stop(): void }> = [];
 if (external && !config.demo) {
   for (const t of pastasTarefas(process.env, config.home)) {
@@ -233,7 +236,7 @@ if (external && !config.demo) {
     vigiasLocais.push(w);
   }
 }
-if (external && (bancosLocais.length || bancoDoCline)) {
+if (external && (bancosLocais.length || bancoDoCline || bancoDoHermes)) {
   import('node:sqlite')
     .then(({ DatabaseSync }) => {
       const abrir = (f: string) => new DatabaseSync(f, { readOnly: true });
@@ -244,6 +247,11 @@ if (external && (bancosLocais.length || bancoDoCline)) {
       }
       if (bancoDoCline) {
         const w = new ClineWatcher({ live: external, arquivo: bancoDoCline, abrir });
+        w.start();
+        vigiasLocais.push(w);
+      }
+      if (bancoDoHermes) {
+        const w = new HermesWatcher({ live: external, arquivo: bancoDoHermes, abrir });
         w.start();
         vigiasLocais.push(w);
       }
