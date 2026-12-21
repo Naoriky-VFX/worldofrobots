@@ -1,0 +1,18 @@
+:root{--ink:#201e40;--mint:#9cf6da;--mute:#c2bcd6;--metal:#41365e}
+#logo b{color:#ffcfe5;background:#ff91bf26;white-space:nowrap;font-size:11px;padding:5px 8px}
+#logo svg{filter:hue-rotate(163deg)}
+header,footer{background:#201e40}
+nav{background:#13142e}
+nav button{color:#d6cdea}
+#roster,#pause{background:#3a335c}
+#watch{background:#a43672;border:1px solid #ff91c866}
+#watch:hover{background:#b93c80}
+#people,#scenes,#instructions,#card,#zoom,#now{background:#252141f5;border-color:#d2bbff51}
+#sceneList button{background:#393457}
+#sceneList button:nth-child(-n+8){background:#1c505c}
+#sceneList button:hover{background:#645495}
+#over .district{background:#221e43ef;border-width:1.3px}
+#logo b{letter-spacing:0}
+.bubble{border:2px solid #282140;border-bottom:3px solid var(--color)}
+@media(max-width:800px){#logo span{display:none}}
+@media(max-width:508px){#logo b{font-size:10px;padding:5px}#logo svg{display:none}.right{gap:0}#quality{padding:0}header{gap:4px;padding:0 6px}}

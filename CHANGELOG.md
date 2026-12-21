@@ -11,6 +11,10 @@ do meio (0.**3**.0).
 ## [Não lançado]
 
 - BSPA: quatro robôs, salas adicionais para equipes maiores e conexão local por eventos.
+- **Cidade Viva como mapa, em 3 temas.** O seletor no topo troca o mapa entre o Escritório, a Cidade 2D, a Cidade
+  Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
+  assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
+  agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
 - **Antigravity entra sozinho no mundo.** As conversas do Antigravity (IDE e CLI) são lidas de
   `~/.gemini/antigravity*/conversations`: o robô roxo chega na sala do projeto, mostra a ferramenta em uso e vai passear
   quando a conversa para. Subagentes (o navegador) entram como robôs próprios. `HABBLAUD_ANTIGRAVITY=0` desliga.

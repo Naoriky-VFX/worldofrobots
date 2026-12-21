@@ -2,6 +2,7 @@
 import { access } from '../net/access';
 import { SpawnPanel } from './spawn';
 import { FamilySwitcher } from './familias';
+import { VisualSwitcher } from './visual';
 import { MapControls } from './tour';
 import type { UiComponent, UiContext } from './context';
 import { h, iconButton, setAttr, setHidden, setText, setTitle, setVariant } from './dom';
@@ -47,6 +48,7 @@ export class TopBar implements UiComponent {
   private usage: UsageCards;
   /** (Mundo dos Robôs) [Mundo] [Robôs BSPA] [Geralt] …: a família que a página mostra. */
   private familias: FamilySwitcher;
+  private visual: VisualSwitcher;
   /** (Mundo dos Robôs) Tour e Nomes, no grupo da câmera. */
   readonly mapa: MapControls;
   private version: VersionChip;
@@ -112,6 +114,7 @@ export class TopBar implements UiComponent {
 
     this.usage = new UsageCards(ctx);
     this.familias = new FamilySwitcher(ctx);
+    this.visual = new VisualSwitcher(ctx);
     this.mapa = new MapControls(ctx);
 
     this.sidebarBtn = iconButton(ICONS.sidebar, tr('Painel lateral ( [ )'), () => ctx.togglePanel('sidebar'), 'ui-btn-sidebar');
@@ -168,7 +171,7 @@ export class TopBar implements UiComponent {
       ),
       counterWrap,
       this.usage.el,
-      h('div', { class: 'ui-topbar__right' }, this.familias.el, viewGroup, panelGroup),
+      h('div', { class: 'ui-topbar__right' }, this.visual.el, this.familias.el, viewGroup, panelGroup),
     );
   }
 
@@ -240,6 +243,7 @@ export class TopBar implements UiComponent {
     this.renderShells(c.shells, now);
 
     this.familias.render();
+    this.visual.render();
     this.mapa.render();
     this.usage.render();
     this.version.render();

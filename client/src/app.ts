@@ -3,6 +3,8 @@
 import { loadAccess } from './net/access';
 import { OfficeStore } from './net/store';
 import { createWorld, type WorldApi } from './world';
+import { createCidadeViva } from './world/cidade-viva';
+import { FOCO_KEY } from './ui/visual';
 import { createUI } from './ui';
 import type { CitySceneHost } from './ui/world/scene-switch';
 import type { CityScene } from './world/city';
@@ -14,7 +16,8 @@ export function start(): void {
   // Antes de tudo: o mundo (carteiras) e a UI (preferências) leem o localStorage ao serem criados.
   migrateLegacyKeys(safeLocalStorage());
   // O formato do núcleo define a coluna de cada sala: fica fixo até recarregar a página.
-  setCoreLayout(loadPrefs(safeLocalStorage()).coreLayout);
+  const prefs = loadPrefs(safeLocalStorage());
+  setCoreLayout(prefs.coreLayout);
 
   // Idioma escolhido (shared/i18n): leitores de tela e o corretor do navegador seguem o atributo lang.
   document.documentElement.lang = getLocale();
@@ -27,7 +30,10 @@ export function start(): void {
   const store = new OfficeStore({ mock: params.has('mock') });
   const worldCanvas = document.getElementById('world') as HTMLCanvasElement;
   const uiRoot = document.getElementById('ui') as HTMLElement;
-  const world = createWorld(worldCanvas, store);
+  // (Mundo dos Robôs) Visual do mapa: o escritório antigo (canvas) ou um tema da Cidade Viva (iframe no lugar dele).
+  const world: WorldApi = prefs.visual === 'escritorio' ? createWorld(worldCanvas, store) : createCidadeViva(worldCanvas, store, prefs.visual);
+  if (prefs.visual !== 'escritorio') document.documentElement.classList.add('mapa-cidade');
+  focoDepoisDeTrocar(world, store);
   const city = cityHost({ world, worldCanvas, uiRoot, mock: store.mock, params, version: () => store.liveSnapshot?.meta.version ?? '' });
   createUI(uiRoot, store, world, city);
   // O que esta página pode fazer (porta local ou remota com login) chega antes do primeiro snapshot (ou desiste em
@@ -104,4 +110,22 @@ function cityHost(o: { world: WorldApi; worldCanvas: HTMLCanvasElement; uiRoot: 
     visitOwn: () => scene?.visitOwn(),
     scene: () => scene,
   };
+}
+
+/** Depois de trocar o visual (ui/visual.ts), volta a seguir o agente que estava em foco, quando ele aparecer. */
+function focoDepoisDeTrocar(world: WorldApi, store: OfficeStore): void {
+  let id: string | null = null;
+  try {
+    id = sessionStorage.getItem(FOCO_KEY);
+    sessionStorage.removeItem(FOCO_KEY);
+  } catch {
+    return;
+  }
+  if (!id) return;
+  const alvo = id;
+  const off = store.on('snapshot', (s) => {
+    if (!s.agents.some((a) => a.id === alvo)) return;
+    off();
+    world.select({ type: 'agent', id: alvo }, { focus: true });
+  });
 }

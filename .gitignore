@@ -12,3 +12,7 @@ scripts/assets/.cache/
 # Pacote do ChatGPT (gerado; o LEIA-ME fica no git)
 para-o-chatgpt/pacote/
 para-o-chatgpt/*.zip
+
+# Cidade Viva: páginas geradas por `node cidade/montar-app.cjs` (roda no npm run build)
+cidade/Cidade-Viva-*.html
+client/public/cidade/

@@ -70,6 +70,11 @@ export function isNotModified(req: IncomingMessage, etag: string, mtimeMs: numbe
   return false;
 }
 
+/** Página da Cidade Viva (dist/client/cidade/), embutida pelo próprio aplicativo. */
+export function isCidade(file: string): boolean {
+  return file.includes(`${sep}cidade${sep}`) && extname(file).toLowerCase() === '.html';
+}
+
 /** Envia um arquivo com cache revalidável (ETag/Last-Modified) e os cabeçalhos de segurança. */
 export function sendFile(req: IncomingMessage, res: ServerResponse, file: string, st: Stats, cache: string): void {
   const etag = etagOf(st);
@@ -78,8 +83,9 @@ export function sendFile(req: IncomingMessage, res: ServerResponse, file: string
     ETag: etag,
     'Last-Modified': new Date(st.mtimeMs).toUTCString(),
     'X-Content-Type-Options': 'nosniff',
-    // A página não deve ser embutida em sites de terceiros (clickjacking nas configurações).
-    'X-Frame-Options': 'DENY',
+    // A página não deve ser embutida em sites de terceiros (clickjacking nas configurações). (Mundo dos Robôs) A Cidade
+    // Viva (/cidade/*.html) roda num iframe do próprio aplicativo: só ela aceita a mesma origem.
+    'X-Frame-Options': isCidade(file) ? 'SAMEORIGIN' : 'DENY',
     'Referrer-Policy': 'no-referrer',
   };
   if (isNotModified(req, etag, st.mtimeMs)) {

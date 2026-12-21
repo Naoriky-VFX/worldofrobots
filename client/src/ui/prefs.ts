@@ -39,7 +39,12 @@ export interface UiPrefs {
   worldVisitNotify: boolean;
   /** (Mundo dos Robôs) Família escolhida na barra do topo: "mundo" (todas), "bspa" ou o slug de um bot. */
   familia: string;
+  /** (Mundo dos Robôs) Visual do mapa: o escritório antigo ou um dos 3 temas da Cidade Viva (vale ao recarregar). */
+  visual: VisualMapa;
 }
+
+export type VisualMapa = 'escritorio' | 'cidade-2d' | 'cidade-cartoon' | 'cidade-3d';
+export const VISUAIS_MAPA: readonly VisualMapa[] = ['escritorio', 'cidade-2d', 'cidade-cartoon', 'cidade-3d'];
 
 export const DEFAULT_PREFS: UiPrefs = {
   showNames: DEFAULT_WORLD_OPTIONS.showNames,
@@ -61,6 +66,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   dismissedAgents: [],
   worldVisitNotify: true,
   familia: 'mundo',
+  visual: 'escritorio',
 };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
@@ -93,6 +99,7 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     hiddenAccounts: Array.isArray(o.hiddenAccounts) ? o.hiddenAccounts.filter((x): x is string => typeof x === 'string').slice(0, 20) : [],
     dismissedAgents: dismissals(o.dismissedAgents),
     worldVisitNotify: bool(o.worldVisitNotify, d.worldVisitNotify),
+    visual: oneOf(o.visual, VISUAIS_MAPA, d.visual),
     familia: typeof o.familia === 'string' && /^[a-z0-9][a-z0-9-]{0,31}$/.test(o.familia) ? o.familia : d.familia,
   };
 }

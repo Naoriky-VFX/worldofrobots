@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0e202f">
+<title>Mundo dos Robôs %%MODO%% · Cidade Viva · BSPA e Geralt</title>
+<style>
+/* ESTILOS */
+</style>
+</head>
+<body>
+<header>
+ <button id="logo" title="Voltar à cidade inteira" aria-label="Mundo dos Robôs, início"><svg viewBox="0 0 38 38" width="36" height="36" fill="none" aria-hidden="true"><path d="M19 6V12" stroke="#87f5d3" stroke-width="3"/><circle cx="19" cy="5" r="3.5" fill="#87f5d3"/><rect x="1" y="17" width="36" height="10" rx="4" fill="#33a59e"/><rect x="4" y="10" width="30" height="23" rx="9" fill="#87f5d3"/><rect x="8" y="15" width="22" height="13" rx="6" fill="#0e2533"/><path stroke="#c0fff0" d="M15 20v3m8-3v3" stroke-width="3" stroke-linecap="round"/></svg><span>Mundo dos Robôs</span><b>%%MODO%%</b></button>
+ <nav id="places" aria-label="Ir para uma área"></nav>
+ <div class="right">
+  <button id="quality" title="Alternar entre alta definição e pixel art" hidden>HD</button>
+  <button id="light" title="Mudar iluminação"></button>
+  <button id="roster" aria-expanded="false" aria-controls="people" title="Ver todos os robôs"></button>
+  <button id="help" aria-label="Como explorar" title="Como explorar" aria-expanded="false"></button>
+ </div>
+</header>
+<main id="stage" aria-label="Mundo %%MODO%% interativo">
+ <canvas id="world" tabindex="0" aria-label="Explore a cidade com as setas. Use mais e menos para o zoom e Q e E para girar."></canvas>
+ <div id="over"></div>
+ <div id="loading"><strong>Preparando a cidade…</strong><p>Montando as miniaturas em %%MODO%%</p></div>
+ <div id="zoom" class="glass"><button id="in" title="Aproximar (+)" aria-label="Aproximar"></button><button id="out" title="Afastar (−)" aria-label="Afastar"></button><hr><button id="left" title="Girar para a esquerda (Q)" aria-label="Girar para a esquerda"></button><button id="right" title="Girar para a direita (E)" aria-label="Girar para a direita"></button><hr><button id="home" title="Voltar ao mapa (M)" aria-label="Voltar ao mapa"></button></div>
+ <section class="glass" id="card" hidden aria-label="Robô em foco">
+  <span id="avatar"></span><div><strong id="who"></strong><p id="role"></p><p id="doing"></p><button id="dress" title="Trocar a fantasia deste robô">Trocar fantasia</button></div><button id="unfollow" title="Parar de seguir" aria-label="Parar de seguir"></button>
+ </section>
+ <aside class="glass" hidden id="people" aria-label="Elenco">
+  <div class="row"><strong>Seguir um robô</strong><button id="hidePeople" aria-label="Fechar lista"></button></div>
+  <input type="search" autocomplete="off" id="findBot" aria-label="Buscar por nome, equipe ou função" placeholder="Nome, equipe ou função">
+  <div id="rosterList"></div>
+  <p id="noBot" hidden>Nenhum morador encontrado.</p>
+ </aside>
+ <aside class="glass" hidden id="instructions">
+  <div class="row"><strong>Como explorar</strong><button id="hideHelp" aria-label="Fechar ajuda"></button></div>
+  <p>Escolha um bairro para ver de perto. Clique em um personagem para acompanhar seus passos. Em Cenas você pode rever uma atividade desde o começo.</p>
+  <dl>
+   <dt>Arraste</dt><dd>Mover a câmera</dd>
+   <dt>Botão direito</dt><dd>Girar e inclinar no modo 3D</dd>
+   <dt>Roda do mouse</dt><dd>Aproximar e afastar</dd>
+   <dt>Dois dedos</dt><dd>Mover ou dar zoom</dd>
+   <dt>Setas · Q / E</dt><dd>Mover e girar no modo 3D</dd>
+   <dt>Espaço · M</dt><dd>Pausar e voltar ao mapa</dd>
+   <dt>N · F · H</dt><dd>Nomes, falas e modo sem menus</dd>
+   <dt>Esc</dt><dd>Fechar ou sair do foco</dd>
+  </dl>
+  <p id="about">O mapa funciona sem internet. As falas, tarefas e inclusões de teste ficam nesta sessão e são descartadas ao recarregar o arquivo.</p>
+ </aside>
+ <aside class="glass" id="scenes" hidden><div class="row"><strong>Cenas da cidade</strong><button id="closeScene" aria-label="Fechar cenas">×</button></div><p>Acompanhe um passageiro, um voo ou uma partida. Os destaques podem reiniciar as atividades de lazer da demonstração.</p><div id="sceneList"></div></aside>
+ <div class="glass" id="now" hidden></div>
+ <div id="notice" role="status"></div>
+ <button id="restore" class="glass" title="Exibir controles (H)" aria-label="Exibir controles"></button>
+</main>
+<footer>
+ <div class="buttons">
+  <button id="pause" aria-label="Pausar animações" title="Pausar ou retomar (Espaço)"></button>
+  <button id="watch" aria-expanded="false">Cenas</button><button id="tour" title="Passeio pelas áreas da cidade"></button>
+  <span class="line"></span>
+  <button id="names" aria-pressed="false" title="Mostrar nomes (N)"></button>
+  <button id="talk" aria-pressed="true" title="Mostrar conversas (F)"></button>
+ </div>
+ <div id="creator" class="buttons"><button id="addProject" title="Simular a chegada de uma equipe">+ Projeto</button><button id="addBot" title="Simular a chegada de um bot">+ Bot</button><button id="addNode" title="Atribuir uma função do Geralt a um morador">+ Nódulo</button></div>
+ <span id="status"><i></i><span id="mode">Simulação local</span></span>
+ <div class="buttons"><button id="clean" title="Ocultar controles (H)" aria-label="Ocultar controles"></button><button id="full" title="Tela cheia" aria-label="Tela cheia"></button></div>
+</footer>
+<noscript>Ative o JavaScript para visitar a cidade.</noscript>
+<script>
+(() => {
+'use strict';
+/* APLICATIVO */
+})();
+</script>
+</body>
+</html>

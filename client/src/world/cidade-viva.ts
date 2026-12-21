@@ -1,0 +1,151 @@
+// (Mundo dos Robôs) Cidade Viva como mapa do aplicativo: a cidade do GPT (cidade/, montada em /cidade/*.html) num
+// iframe da mesma origem, no lugar do canvas do escritório. Cumpre o contrato do mundo (world/api.ts), então os
+// painéis do aplicativo (cartão do agente, lista, atividade, contas) continuam iguais por cima da cidade.
+//
+// A cidade lê o mesmo OfficeStore (CidadeRobos.ligar) e fala com o aplicativo pela ponte (cidade/src/15-z-ponte.js):
+// clique num robô de agente -> onSelect; select/focusAgent -> câmera da cidade segue o agente.
+import type { OfficeSnapshot } from '../../../shared/types';
+import type { OfficeStore } from '../net/store';
+import { DEFAULT_WORLD_OPTIONS, type Selection, type ViewInsets, type WorldApi, type WorldOptions } from './api';
+
+/** Versão da Cidade Viva (cidade/src/15-viewer.js, CidadeRobos.versao) mais a da ponte. */
+export const VERSAO_CIDADE = '4.0.0-1';
+
+export type TemaCidade = 'cidade-2d' | 'cidade-cartoon' | 'cidade-3d';
+export const TEMAS_CIDADE: readonly TemaCidade[] = ['cidade-2d', 'cidade-cartoon', 'cidade-3d'];
+
+/** Página de cada tema (client/public/cidade/, gerada por cidade/montar-app.cjs). */
+export function paginaDoTema(tema: TemaCidade): string {
+  const arquivo = tema === 'cidade-3d' ? 'Cidade-Viva-3D.html' : tema === 'cidade-cartoon' ? 'Cidade-Viva-2D-Cartoon-HD.html' : 'Cidade-Viva-2D.html';
+  // `v` muda a cada versão da cidade: o navegador não reaproveita uma página antiga (ou bloqueada) do cache.
+  return `/cidade/${arquivo}?embed=1&v=${VERSAO_CIDADE}`;
+}
+
+/** O que a cidade expõe (window.CidadeRobos e window.CidadePonte dentro do iframe). */
+interface CidadeRobos {
+  ligar(store: { snapshot: OfficeSnapshot | null; on(e: 'snapshot', cb: (s: OfficeSnapshot) => void): () => void }): unknown;
+}
+interface CidadePonte {
+  aoSelecionar(cb: ((id: string | null) => void) | null): void;
+  seguirAgente(id: string): boolean;
+  soltar(): void;
+  zoom(f: number): void;
+  visaoGeral(): void;
+  nomes(v: boolean): void;
+  margens(m: Partial<ViewInsets>): void;
+  temAgente(id: string): boolean;
+}
+interface JanelaCidade extends Window {
+  CidadeRobos?: CidadeRobos;
+  CidadePonte?: CidadePonte;
+}
+
+/** Tira do snapshot os agentes dispensados nesta página (como o escritório faz com setDismissed). */
+export function semDispensados(s: OfficeSnapshot | null, fora: ReadonlySet<string>): OfficeSnapshot | null {
+  if (!s || !fora.size) return s;
+  return { ...s, agents: s.agents.filter((a) => !fora.has(a.id)) };
+}
+
+export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: TemaCidade): WorldApi {
+  const frame = document.createElement('iframe');
+  frame.id = 'cidade-viva';
+  frame.title = 'Mundo dos Robôs';
+  frame.src = paginaDoTema(tema);
+  frame.setAttribute('allow', 'fullscreen');
+  Object.assign(frame.style, { position: 'fixed', inset: '0', width: '100vw', height: '100vh', border: '0', display: 'block' });
+  lugar.replaceWith(frame);
+
+  let options: WorldOptions = { ...DEFAULT_WORLD_OPTIONS };
+  let selection: Selection = null;
+  let insets: Partial<ViewInsets> = {};
+  let dispensados = new Set<string>();
+  let pendente: string | null = null;
+  const ouvintes = new Set<(s: Selection) => void>();
+  const ouvintesEstado = new Set<(s: OfficeSnapshot) => void>();
+  const desligar: Array<() => void> = [];
+
+  const ponte = (): CidadePonte | undefined => (frame.contentWindow as JanelaCidade | null)?.CidadePonte;
+  const avisar = () => {
+    for (const cb of ouvintes) cb(selection);
+  };
+  const publicar = () => {
+    const s = semDispensados(store.snapshot, dispensados);
+    if (s) for (const cb of ouvintesEstado) cb(s);
+  };
+  // O store que a cidade enxerga: o mesmo do aplicativo, sem os dispensados.
+  const fonte = {
+    get snapshot() {
+      return semDispensados(store.snapshot, dispensados);
+    },
+    on(_e: 'snapshot', cb: (s: OfficeSnapshot) => void) {
+      ouvintesEstado.add(cb);
+      return () => ouvintesEstado.delete(cb);
+    },
+  };
+  desligar.push(store.on('snapshot', () => publicar()));
+
+  const seguir = (id: string) => {
+    const p = ponte();
+    if (p?.seguirAgente(id)) pendente = null;
+    else pendente = id; // ainda carregando ou o robô ainda não chegou: tenta no próximo estado
+  };
+  desligar.push(
+    store.on('snapshot', () => {
+      if (pendente) seguir(pendente);
+    }),
+  );
+
+  frame.addEventListener('load', () => {
+    const w = frame.contentWindow as JanelaCidade | null;
+    if (!w?.CidadeRobos || !w.CidadePonte) return;
+    w.CidadeRobos.ligar(fonte);
+    w.CidadePonte.aoSelecionar((id) => {
+      const atual = selection?.type === 'agent' ? selection.id : null;
+      if (id === atual) return;
+      selection = id ? { type: 'agent', id } : null;
+      avisar();
+    });
+    w.CidadePonte.margens(insets);
+    w.CidadePonte.nomes(options.showNames);
+    if (pendente) seguir(pendente);
+  });
+
+  return {
+    select(sel, opts) {
+      selection = sel;
+      if (sel?.type === 'agent' && (opts?.focus || options.followSelected)) seguir(sel.id);
+      else if (!sel) ponte()?.soltar();
+      avisar();
+    },
+    getSelection: () => selection,
+    onSelect(cb) {
+      ouvintes.add(cb);
+      return () => ouvintes.delete(cb);
+    },
+    onHover: () => () => {},
+    focusAgent: (id) => seguir(id),
+    focusRoom: () => {},
+    overview: () => ponte()?.visaoGeral(),
+    zoomBy: (f) => ponte()?.zoom(f),
+    getOptions: () => options,
+    setOptions(o) {
+      options = { ...options, ...o };
+      if (o.showNames !== undefined) ponte()?.nomes(o.showNames);
+    },
+    screenPositionOf: () => null,
+    setViewInsets(m) {
+      insets = { ...insets, ...m };
+      ponte()?.margens(insets);
+    },
+    setDismissed(ids) {
+      dispensados = new Set(ids);
+      publicar();
+    },
+    destroy() {
+      for (const d of desligar) d();
+      ouvintes.clear();
+      ouvintesEstado.clear();
+      frame.remove();
+    },
+  };
+}
