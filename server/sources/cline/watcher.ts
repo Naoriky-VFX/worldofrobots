@@ -53,7 +53,7 @@ export interface ClineWatcherBase {
   janelaMs?: number;
 }
 
-interface Estado {
+export interface Estado {
   cwd: string;
   /** Data do arquivo de mensagens já lido. */
   mtime: number;
@@ -63,8 +63,8 @@ interface Estado {
   visto: number;
 }
 
-/** O que é comum aos dois vigias: relógio, estados, envio e o "parou" por tempo. */
-abstract class VigiaCline {
+/** O que é comum aos vigias de sessões (família Cline, Copilot): relógio, estados, envio e o "parou" por tempo. */
+export abstract class VigiaCline {
   protected readonly sessoes = new Map<string, Estado>();
   protected readonly now: () => number;
   protected readonly paradoMs: number;
@@ -125,6 +125,12 @@ abstract class VigiaCline {
   protected parar(id: string, e: Estado): void {
     if (!e.trabalhando) return;
     this.enviar({ ...this.ids(id, e.cwd), event: 'idle' });
+    e.trabalhando = false;
+  }
+
+  /** A sessão acabou: o robô sai do mundo. */
+  protected sair(id: string, e: Estado): void {
+    this.enviar({ ...this.ids(id, e.cwd), event: 'end' });
     e.trabalhando = false;
   }
 

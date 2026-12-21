@@ -15,6 +15,9 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **GitHub Copilot entra sozinho no mundo.** O CLI e o agente do VS Code gravam cada sessão em
+  `~/.copilot/session-state/<id>/events.jsonl`; o Mundo dos Robôs lê só o pedaço novo a cada volta: pasta, nome,
+  modelo, cada ferramenta, fim do turno e o encerramento (o robô sai). `HABBLAUD_COPILOT=0` desliga.
 - **Cline e Roo Code entram sozinhos no mundo.** O Cline 4+ (extensão e CLI) é lido de
   `~/.cline/data/db/sessions.db` e das mensagens de cada sessão; o Roo Code (e o Cline antigo) das tarefas no
   globalStorage do VS Code, Cursor, Windsurf e VSCodium. Lê só sessões e mensagens, nunca `secrets.json`.

@@ -55,6 +55,7 @@ import { AntigravityWatcher, pastasAntigravity } from './sources/antigravity/wat
 import { OpenCodeDbWatcher, bancoKilo, bancoOpenCode } from './sources/opencode/db-watcher';
 import { DshWatcher, pastaDsh } from './sources/deepseek/watcher';
 import { ClineWatcher, TarefasWatcher, bancoCline, pastasTarefas } from './sources/cline/watcher';
+import { CopilotWatcher, pastaCopilot } from './sources/copilot/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -221,6 +222,13 @@ if (external && !config.demo) {
   for (const t of pastasTarefas(process.env, config.home)) {
     if (process.env[`HABBLAUD_${t.tool.toUpperCase()}`] === '0') continue;
     const w = new TarefasWatcher({ live: external, ...t });
+    w.start();
+    vigiasLocais.push(w);
+  }
+  // GitHub Copilot (CLI e agente do VS Code): ~/.copilot/session-state (sources/copilot/). HABBLAUD_COPILOT=0 desliga.
+  const copilot = process.env.HABBLAUD_COPILOT !== '0' ? pastaCopilot(process.env, config.home) : undefined;
+  if (copilot) {
+    const w = new CopilotWatcher({ live: external, pasta: copilot });
     w.start();
     vigiasLocais.push(w);
   }
