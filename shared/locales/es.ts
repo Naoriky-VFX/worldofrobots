@@ -3818,6 +3818,10 @@ export const ES: Readonly<Record<string, string>> = {
   "sem dados por muito tempo": "sin datos durante mucho tiempo",
 
   // chaves do PR
+  "Subagente do Antigravity": "Subagente de Antigravity",
+  "Antigravity: não deu para ler a conversa {0} ({1}).": "Antigravity: no se pudo leer la conversación {0} ({1}).",
+  "Antigravity: evento recusado ({0}).": "Antigravity: evento rechazado ({0}).",
+  "Antigravity: leitor desligado, este Node não tem node:sqlite ({0}).": "Antigravity: lector apagado, este Node no tiene node:sqlite ({0}).",
   "Agente externo": "Agente externo",
   "{0} precisa ser texto": "{0} debe ser texto",
   "{0} passa de {1} caracteres": "{0} supera los {1} caracteres",

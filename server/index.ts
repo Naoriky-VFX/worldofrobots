@@ -50,6 +50,7 @@ import { discoverGrokDirs } from './sources/grok/accounts';
 import { GrokSource } from './sources/grok/source';
 import { OpenCodeSource } from './sources/opencode/source';
 import { ExternalSource } from './sources/external/source';
+import { AntigravityWatcher, pastasAntigravity } from './sources/antigravity/watcher';
 import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
@@ -184,6 +185,20 @@ const codexLive: CodexLive | undefined = codex;
 // HABBLAUD_EXTERNAL=0 desliga (a rota responde 404).
 const external = config.external ? new ExternalSource({ accounts, office, ttlMin: config.externalTtlMin }) : undefined;
 if (external) agents.add(external);
+// (Mundo dos Robôs) Antigravity: lê as conversas em ~/.gemini/antigravity*/conversations e manda pela fonte externa
+// (sources/antigravity/). Usa node:sqlite (Node 22.13+); sem ele, fica desligado. HABBLAUD_ANTIGRAVITY=0 desliga.
+let antigravity: AntigravityWatcher | undefined;
+if (external && process.env.HABBLAUD_ANTIGRAVITY !== '0' && !config.demo) {
+  const pastas = pastasAntigravity(process.env, config.home);
+  if (pastas.length) {
+    import('node:sqlite')
+      .then(({ DatabaseSync }) => {
+        antigravity = new AntigravityWatcher({ live: external, pastas, abrir: (f) => new DatabaseSync(f, { readOnly: true }) });
+        antigravity.start();
+      })
+      .catch((err: unknown) => log.warn(tr('Antigravity: leitor desligado, este Node não tem node:sqlite ({0}).', [errMsg(err)])));
+  }
+}
 // (Mundo dos Robôs) Conector de bots: cada bot de IA vira uma família com prédio e botão (server/bots/).
 // HABBLAUD_BOTS=0 desliga. O adaptador do Geralt lê o servidor público dele (só dados anônimos);
 // HABBLAUD_GERALT_URL troca o endereço e HABBLAUD_GERALT=0 desliga só o Geralt.
@@ -740,6 +755,7 @@ function shutdown(signal: string): void {
   clearInterval(ticker);
   stats.stop();
   agents.stop();
+  antigravity?.stop();
   geralt?.stop();
   bots?.stop();
   accounts.stop();

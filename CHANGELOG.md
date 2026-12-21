@@ -11,6 +11,9 @@ do meio (0.**3**.0).
 ## [Não lançado]
 
 - BSPA: quatro robôs, salas adicionais para equipes maiores e conexão local por eventos.
+- **Antigravity entra sozinho no mundo.** As conversas do Antigravity (IDE e CLI) são lidas de
+  `~/.gemini/antigravity*/conversations`: o robô roxo chega na sala do projeto, mostra a ferramenta em uso e vai passear
+  quando a conversa para. Subagentes (o navegador) entram como robôs próprios. `HABBLAUD_ANTIGRAVITY=0` desliga.
 
 ## [1.0.10] - 2026-12-15
 

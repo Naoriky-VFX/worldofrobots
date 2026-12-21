@@ -18,7 +18,7 @@ export function robotLook(base: Appearance, a: AgentInfo): Appearance {
 export function team(a:AgentInfo):number {
   if(a.kind==='sub'||a.account.includes('bspa-aux'))return 3;
   if(a.account.includes('bspa-t4')||a.provider==='opencode')return 4;
-  if(a.account.includes('bspa-t3')||a.provider==='grok')return 2;
+  if(a.account.includes('bspa-t3')||a.provider==='grok'||a.account.startsWith('antigravity'))return 2;
   if(a.account.includes('bspa-t2')||a.provider==='codex')return 1;
   return 0;
 }
