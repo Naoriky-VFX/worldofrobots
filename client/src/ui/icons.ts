@@ -356,17 +356,19 @@ export const FALLBACK_MARK = pixelIcon(
 /**
  * Logotipo "Mundo dos Robôs" em pixels, com a mesma fonte bitmap da placa da marca (assets/brand/signage.png, gerada por
  * scripts/assets/pixelart.py): a Pixelify Sans não fica nítida nesse tamanho.
- * c = "BS" (creme), t = "PA" (verde-água do BSPA), s = sombra de 1 px.
+ * c = "MUNDO DOS" (creme), t = "ROBÔS" (verde-água), s = sombra de 1 px.
  */
 export const WORDMARK_ROWS = [
-  'cccc...cccc.tttt...ttt.',
-  'c...c.c.....t...t.t...t',
-  'c...c.c.....t...t.t...t',
-  'cccc...ccc..tttt..ttttt',
-  'c...c.....c.t.....t...t',
-  'c...c.....c.t.....t...t',
-  'cccc..cccc..t.....t...t',
-  'ssss..ssss..s.....s...s',
+  '.........................................................................t........',
+  '........................................................................t.t.......',
+  'c...c.c...c.c...c.cccc...ccc.....cccc...ccc...cccc...tttt...ttt..tttt...ttt...tttt',
+  'cc.cc.c...c.cc..c.c...c.c...c....c...c.c...c.c.......t...t.t...t.t...t.t...t.t....',
+  'c.c.c.c...c.c.c.c.c...c.c...c....c...c.c...c.c.......t...t.t...t.t...t.t...t.t....',
+  'c...c.c...c.c..cc.c...c.c...c....c...c.c...c..ccc....tttt..t...t.tttt..t...t..ttt.',
+  'c...c.c...c.c...c.c...c.c...c....c...c.c...c.....c...t.t...t...t.t...t.t...t.....t',
+  'c...c.c...c.c...c.c...c.c...c....c...c.c...c.....c...t..t..t...t.t...t.t...t.....t',
+  'c...c..ccc..c...c.cccc...ccc.....cccc...ccc..cccc....t...t..ttt..tttt...ttt..tttt.',
+  's...s..sss..s...s.ssss...sss.....ssss...sss..ssss....s...s..sss..ssss...sss..ssss.',
 ] as const;
 
 export const WORDMARK = pixelIcon(WORDMARK_ROWS, { s: 'rgba(6, 8, 14, 0.62)', c: '#f4f1ea', t: '#59efc5' }, 'ui-wordmark');

@@ -1,14 +1,14 @@
 {
   "name": "habblaud",
-  "version": "1.0.10",
+  "version": "1.0.0",
   "private": true,
-  "description": "Escritório virtual animado que mostra, em tempo real, o que seus agentes do Claude Code estão fazendo.",
+  "description": "Mundo dos Robôs: uma cidade animada que mostra, em tempo real, o que seus agentes de IA estão fazendo.",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/marmottajr/habblaud.git"
+    "url": "git+https://github.com/Naoriky-VFX/worldofrobots.git"
   },
-  "homepage": "https://github.com/marmottajr/habblaud#readme",
+  "homepage": "https://github.com/Naoriky-VFX/worldofrobots#readme",
   "type": "module",
   "engines": {
     "node": ">=22.12"

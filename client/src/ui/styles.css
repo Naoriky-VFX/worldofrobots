@@ -661,8 +661,8 @@
 
 .ui-wordmark {
   display: block;
-  width: 135px;
-  height: 24px;
+  width: 164px;
+  height: 20px;
   image-rendering: pixelated;
 }
 
@@ -3547,8 +3547,8 @@
 }
 
 .ui-splash__name .ui-wordmark {
-  width: 225px;
-  height: 40px;
+  width: 246px;
+  height: 30px;
 }
 
 .ui-splash__text {

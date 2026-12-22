@@ -10,6 +10,9 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+- **Logotipo e versão próprios.** O topo e a tela de abertura desenham "MUNDO DOS ROBÔS" em pixels (no lugar de
+  "BSPA"); a numeração do Mundo dos Robôs começa em v1.0.0; o "Sobre", os plugins e o package.json apontam para
+  github.com/Naoriky-VFX/worldofrobots.
 - **Nome próprio na tela.** Avisos, menus, ajuda, notificações e os plugins do Claude Code dizem "Mundo dos Robôs"
   (em inglês "World of Robots", em espanhol "Mundo de los Robots", em francês "Monde des Robots").
 - BSPA: quatro robôs, salas adicionais para equipes maiores e conexão local por eventos.
