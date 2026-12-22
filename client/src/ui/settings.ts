@@ -17,9 +17,6 @@ import { LOCALE_STORAGE_KEY, LOCALES, normalizeLocale, tr, type Locale } from '.
 
 type LanguageChoice = 'auto' | Locale;
 
-/** Aviso das opções que só valem no mapa antigo (a cidade não tem esse recurso). */
-const SO_ESCRITORIO = (): string => tr('Só no Escritório clássico.');
-
 function richHint(text: string, labels: string[]): (Node | string)[] {
   return text.split(/(\{\d+\})/).map((part) => {
     const match = /^\{(\d+)\}$/.exec(part);
@@ -171,7 +168,7 @@ export class SettingsPopover implements UiComponent {
     this.bubbles.row.append(h('span', { class: 'ui-set__hint', text: tr('Na cidade, Nenhum esconde as falas dos robôs.') }));
     this.liveliness.row.append(h('span', { class: 'ui-set__hint', text: tr('Quanto os robôs sem tarefa passeiam. Na cidade, também a velocidade com que andam.') }));
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
-      tr('Layout do escritório'),
+      tr('Layout das salas'),
       [
         ['full', tr('Completo')],
         ['compact', tr('Compacto')],
@@ -180,12 +177,13 @@ export class SettingsPopover implements UiComponent {
       (v) => {
         if (v === ctx.prefs.coreLayout) return;
         ctx.updatePrefs({ coreLayout: v });
-        // as salas de projeto mudam de coluna: o prédio é montado de novo ao carregar a página
-        location.reload();
+        // Escritório clássico: as salas de projeto mudam de coluna e o prédio é montado de novo ao carregar a página.
+        // Na cidade, a ponte rearruma os prédios na hora (world/cidade-viva.ts, via updatePrefs -> setOptions).
+        if (ctx.prefs.visual === 'escritorio') location.reload();
       },
     );
     this.coreLayout.row.append(
-      h('span', { class: 'ui-set__hint ui-set__hint--multiline' }, ...richHint(tr('{0}: mantém todas as áreas comuns. {1}: recepção e lounge com copa. {2}: mantém todas as áreas comuns e divide a sala de projetos em três cubículos.\nAo mudar o layout, a página será recarregada.'), [tr('Completo'), tr('Compacto'), tr('Individual')]), ` ${SO_ESCRITORIO()}`),
+      h('span', { class: 'ui-set__hint ui-set__hint--multiline' }, ...richHint(tr('{0}: no Escritório, todas as áreas comuns; na cidade, um prédio por projeto. {1}: no Escritório, recepção e lounge com copa; na cidade, os projetos dividem prédios, até 6 mesas em cada. {2}: no Escritório, a sala de projetos vira três cubículos; na cidade, cada agente principal ganha um prédio, com os subagentes dele.\nNo Escritório clássico, a página é recarregada; na cidade, os robôs mudam de mesa na hora.'), [tr('Completo'), tr('Compacto'), tr('Individual')])),
     );
     this.soundGroup = new SoundSettingsGroup(ctx, sound);
     // Notificações com o Mundo dos Robôs fechado (Web Push): a seção se esconde sozinha sem PushManager ou sem /api/push.

@@ -14,7 +14,7 @@ export interface UiPrefs {
   /** Ciclo dia/noite: automático (hora local), sempre dia ou sempre noite. */
   daylight: DaylightMode;
   theme: NonNullable<WorldOptions['theme']>;
-  /** Layout do escritório: completo, compacto ou individual (vale ao recarregar a página). */
+  /** Layout das salas: completo, compacto ou individual (no Escritório clássico vale ao recarregar a página; na cidade, na hora). */
   coreLayout: CoreLayout;
   /** Economia de energia: escritório desenhado em densidade 1 (desligada por padrão). */
   powerSave: boolean;
@@ -138,7 +138,7 @@ export function savePrefs(storage: StorageLike | null, prefs: UiPrefs): void {
 
 /** Parte das preferências que o mundo (canvas) consome. */
 export function worldOptionsFrom(p: UiPrefs): Partial<WorldOptions> {
-  return { showNames: p.showNames, bubbles: p.bubbles, liveliness: p.liveliness, dayNight: p.daylight !== 'day', daylight: p.daylight, theme: p.theme, powerSave: p.powerSave, carArrivals: p.carArrivals };
+  return { showNames: p.showNames, bubbles: p.bubbles, liveliness: p.liveliness, dayNight: p.daylight !== 'day', daylight: p.daylight, theme: p.theme, powerSave: p.powerSave, carArrivals: p.carArrivals, coreLayout: p.coreLayout };
 }
 
 /** localStorage com proteção contra navegadores que lançam exceção ao acessá-lo. */

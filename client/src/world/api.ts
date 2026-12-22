@@ -26,6 +26,11 @@ export interface WorldOptions {
   powerSave?: boolean;
   /** (Opcional, aditivo) Parte dos agentes principais chega de carro; false = todos pelo elevador. Padrão: true. */
   carArrivals?: boolean;
+  /**
+   * (Opcional, aditivo) Layout das salas. No Escritório clássico vale ao recarregar a página (world/constants.ts); na
+   * Cidade Viva rearruma os prédios de projeto na hora (world/cidade-viva.ts). Padrão: 'full'.
+   */
+  coreLayout?: CoreLayout;
 }
 
 /** Núcleo do prédio: completo (recepção, banheiros, copa e lounge), compacto (recepção e um lounge com copa) e individual (sala de projetos com três cubículos). */

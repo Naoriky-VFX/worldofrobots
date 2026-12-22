@@ -8,11 +8,11 @@ import type { OfficeSnapshot } from '../../../shared/types';
 import type { OfficeStore } from '../net/store';
 import { visualDoAgente } from '../../../shared/visual-agentes';
 import { getLocale } from '../../../shared/i18n';
-import { DEFAULT_WORLD_OPTIONS, seasonalThemeFor, type Selection, type SoundCue, type ViewInsets, type WorldApi, type WorldOptions } from './api';
+import { DEFAULT_WORLD_OPTIONS, seasonalThemeFor, type CoreLayout, type Selection, type SoundCue, type ViewInsets, type WorldApi, type WorldOptions } from './api';
 import { SonsDaCidade, type AmbienteCidade } from './cidade-sons';
 
 /** Versão da Cidade Viva (cidade/src/15-viewer.js, CidadeRobos.versao) mais a da ponte. */
-export const VERSAO_CIDADE = '4.0.0-2';
+export const VERSAO_CIDADE = '4.0.0-3';
 
 export type TemaCidade = 'cidade-2d' | 'cidade-cartoon' | 'cidade-3d';
 export const TEMAS_CIDADE: readonly TemaCidade[] = ['cidade-2d', 'cidade-cartoon', 'cidade-3d'];
@@ -52,6 +52,23 @@ export function ritmoDaCidade(l: WorldOptions['liveliness'] | undefined): 'calm'
   return l === 'calm' || l === 'lively' ? l : 'normal';
 }
 
+/** Layout das salas na cidade (o mesmo "Layout do escritório" das Configurações); valor desconhecido cai no Completo. */
+export function layoutDaCidade(l: WorldOptions['coreLayout'] | undefined): CoreLayout {
+  return l === 'compact' || l === 'individual' ? l : 'full';
+}
+/**
+ * Leva o layout à ponte só quando muda (a ponte rearruma os prédios na hora). Devolve o layout aplicado agora, ou o
+ * anterior se a ponte ainda não existe ou não entende `layout` (cidade carregando ou página antiga).
+ */
+export function aplicarLayoutNaPonte(ponte: { layout?(modo: CoreLayout): boolean } | undefined, quer: CoreLayout, aplicado: CoreLayout | null): CoreLayout | null {
+  if (quer === aplicado || !ponte?.layout) return aplicado;
+  try {
+    return ponte.layout(quer) ? quer : aplicado;
+  } catch {
+    return aplicado;
+  }
+}
+
 /** Intervalo (ms) em que o adaptador olha o teclado e o ambiente para os sons. */
 const TIQUE_SONS_MS = 250;
 
@@ -74,6 +91,8 @@ interface CidadePonte {
   epoca?(nome?: 'nenhum' | 'natal' | 'halloween'): unknown;
   /** (ponte nova) Idioma da cidade (recarrega a página dela). */
   idioma?(codigo?: string): unknown;
+  /** (ponte nova) Layout das salas: rearruma os prédios de projeto na hora (cidade/src/15-z-ponte.js). */
+  layout?(modo: CoreLayout): boolean;
 }
 interface JanelaCidade extends Window {
   CidadeRobos?: CidadeRobos;
@@ -141,6 +160,7 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
   let rafOriginal: ((cb: FrameRequestCallback) => number) | null = null;
   let ritmoAplicado: string | null = null;
   let carroAplicado: boolean | null = null;
+  let layoutAplicado: CoreLayout | null = null;
   const aplicarLuz = () => {
     const luz = luzDaCidade(options.daylight ?? (options.dayNight ? 'auto' : 'day'), new Date());
     if (luz !== luzAplicada && janela()?.CidadeRobos?.luz?.(luz)) luzAplicada = luz;
@@ -190,6 +210,10 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     p.chegadaDeCarro(quer);
     carroAplicado = quer;
   };
+  // Layout das salas: completo, compacto (projetos dividem prédios) ou individual (um prédio por agente principal).
+  const aplicarLayout = () => {
+    layoutAplicado = aplicarLayoutNaPonte(ponte(), layoutDaCidade(options.coreLayout), layoutAplicado);
+  };
   // Natal / Halloween: a mesma regra do escritório (Automático segue o calendário).
   const aplicarEpoca = () => {
     const e = seasonalThemeFor(options.theme, new Date());
@@ -206,6 +230,7 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     aplicarEconomia();
     aplicarRitmo();
     aplicarCarro();
+    aplicarLayout();
   };
   // Sons: chegadas e saídas pelo estado; teclado e ambiente (rodas, rua) num tique curto, só com alguém ouvindo.
   const sons = new SonsDaCidade();
@@ -255,6 +280,9 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
   frame.addEventListener('load', () => {
     const w = frame.contentWindow as JanelaCidade | null;
     if (!w?.CidadeRobos || !w.CidadePonte) return;
+    // O layout vai antes do primeiro estado: os robôs já chegam nas mesas do layout escolhido.
+    layoutAplicado = null;
+    aplicarLayout();
     w.CidadeRobos.ligar(fonte);
     w.CidadePonte.aoSelecionar((id) => {
       const atual = selection?.type === 'agent' ? selection.id : null;

@@ -21,6 +21,8 @@ O histórico anterior ao fork está no [repositório original](https://github.co
 - **Movimento dos robôs** (Calmo, Normal, Agitado) muda a velocidade e as pausas dos passeios na cidade.
 - **Antigravity:** quem estava trabalhando aparecia parado (o Antigravity grava em modo WAL); o cartão da conta não
   mostra mais o botão "Ativar", porque ele não informa o uso do plano.
+- **Layout das salas vale na cidade:** Completo (um prédio por projeto), Compacto (projetos dividem prédio, placa
+  "A + B") e Individual (cada agente principal com sua equipe num prédio próprio).
 - **Cidade 3D sem a mancha clara** no mar e no aeroporto: a luz lilás vale só dentro das salas do Império do Geralt.
 
 ## [1.0.0] - 2026-12-21

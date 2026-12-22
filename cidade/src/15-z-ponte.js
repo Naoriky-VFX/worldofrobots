@@ -87,6 +87,53 @@ if(ponteEmbutida){
  const voltarPar=goHome;
  goHome=function(q,t){const par=q?.pair?[...q.pair]:[];const v=voltarPar(q,t);pontePausar(par,t);return v};
 }
+// Layout das salas (Configurações do aplicativo). Só muda o estado que a cidade lê, antes de liveSnapshot: as salas de
+// projeto viram outras salas e a cidade faz o resto como sempre (prédio novo aparece, o livre some, o robô anda até a
+// mesa nova). Bots, famílias e o Geralt ficam como estão.
+//   'full'       um prédio por projeto (o da cidade, sem mudança);
+//   'compact'    os agentes enchem os prédios em ordem, até 6 mesas cada; o letreiro junta os projetos ("A + B");
+//   'individual' cada agente principal no próprio prédio, com os subagentes dele; letreiro "Projeto · Agente".
+let ponteLayout='full',ponteBruto=null;
+function ponteArrumar(s){
+ if(ponteLayout==='full'||!s||!Array.isArray(s.rooms)||!Array.isArray(s.agents))return s;
+ const fam=new Set((Array.isArray(s.familias)?s.familias:[]).filter(f=>f&&f.tipo==='bot').map(f=>f.roomId));
+ const porSala=new Map,ids=new Set;
+ for(const a of s.agents){if(!a||typeof a.id!=='string'||ids.has(a.id))continue;ids.add(a.id);const l=porSala.get(a.roomId)||[];l.push(a);porSala.set(a.roomId,l)}
+ const salas=new Map(s.rooms.filter(r=>r&&typeof r.id==='string').map(r=>[r.id,r]));
+ for(const id of porSala.keys())if(!salas.has(id))salas.set(id,{id,name:'Equipe'});
+ // O mesmo teste de bot de liveSnapshot (10-world.js).
+ const projeto=id=>!fam.has(id)&&!String(id).startsWith('bot:')&&!(porSala.get(id)||[]).some(a=>a.familia&&a.familia!=='bspa');
+ const rooms=[],novo=new Map;
+ let cheio=null,n=0;
+ for(const [id,rm] of salas){
+  // Projeto sem agente não ocupa prédio nesses dois modos (no Completo a sala vazia reserva o dela).
+  if(!projeto(id)){rooms.push(rm);continue}
+  const time=[...(porSala.get(id)||[])].sort((a,b)=>a.id.localeCompare(b.id)),nome=plain(rm.name,'Projeto');
+  if(ponteLayout==='compact'){
+   for(const a of time){
+    if(!cheio||cheio.n>=6){cheio={id:'layout:compacto:'+n++,n:0,nomes:[]};rooms.push(cheio)}
+    if(!cheio.nomes.includes(nome))cheio.nomes.push(nome);
+    cheio.n++;novo.set(a.id,cheio.id)
+   }
+  }else{
+   // O subagente vai para o prédio do principal dele (subindo pelos parentId do mesmo projeto).
+   const doTime=new Map(time.map(a=>[a.id,a]));
+   const raiz=a=>{const visto=new Set;while(a.kind==='sub'&&doTime.has(a.parentId)&&!visto.has(a.id)){visto.add(a.id);a=doTime.get(a.parentId)}return a};
+   for(const a of time){
+    const r=raiz(a),sid='layout:individual:'+r.id;
+    if(!rooms.some(q=>q.id===sid))rooms.push({id:sid,name:nome+' · '+plain(r.name,'Agente')});
+    novo.set(a.id,sid)
+   }
+  }
+ }
+ // O letreiro aceita 56 letras (plain): nomes inteiros até caber, o resto vira "+N".
+ const juntar=nomes=>{let t=nomes[0];for(let i=1;i<nomes.length;i++){const resto=nomes.length-i-1,u=t+' + '+nomes[i];if(u.length+(resto?(' +'+resto).length:0)>56)return t+' +'+(nomes.length-i);t=u}return t};
+ return {...s,rooms:rooms.map(r=>r.nomes?{id:r.id,name:juntar(r.nomes)}:r),agents:s.agents.map(a=>a&&novo.has(a.id)?{...a,roomId:novo.get(a.id)}:a)}
+}
+{
+ const lerEstadoLayout=liveSnapshot;
+ liveSnapshot=function(s){const ok=lerEstadoLayout(ponteArrumar(s));if(ok)ponteBruto=s;return ok};
+}
 window.CidadePonte=Object.freeze({
  embutida:ponteEmbutida,
  /** O aplicativo recebe o id do agente seguido (ou null ao soltar). */
@@ -111,6 +158,13 @@ window.CidadePonte=Object.freeze({
  chegadaDeCarro(v){ponteComCarro=!!v;if(!ponteComCarro)ponteNovos.length=0},
  /** Movimento dos robôs: 'calm' (devagar, pausas longas entre passeios), 'normal' (o da cidade) ou 'lively'. */
  ritmo(nivel){const r=ponteRitmos[nivel];if(!r)return false;[ponteVelocidade,pontePausa]=r;return true},
+ /** Layout das salas: 'full' | 'compact' | 'individual'. Rearruma na hora com o último estado (sem recarregar). Sem argumento, diz o atual. */
+ layout(modo){
+  if(modo===undefined)return ponteLayout;
+  if(!['full','compact','individual'].includes(modo))return false;
+  if(modo!==ponteLayout){ponteLayout=modo;if(ponteBruto&&!demo)snapshot(ponteBruto)}
+  return true
+ },
  /** À vista agora: pingue-pongue, fliperamas e quantos carros de chegada já pararam (para os sons do aplicativo). */
  ambiente(){
   const ver=k=>{const v=venues[k];return !!v&&sessions.some(q=>q.kind===k&&q.time>=0)&&showActor({x:v[1],z:v[2]})};
