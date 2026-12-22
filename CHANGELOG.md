@@ -12,6 +12,10 @@ O histórico anterior ao fork não faz parte deste repositório (veja o crédito
 
 ## [Não lançado]
 
+- **Teleporte para o trabalho:** chegou trabalho e o robô está fora da mesa (no parque, num brinquedo, num ônibus ou
+  preso no caminho)? Ele para, fala no balão que foi chamado, vira dados num feixe da cor dele e reaparece sentado na
+  mesa com um raio caindo do céu, em uns 3 segundos. Vale para os agentes e para os robôs dos bots, nas 3 cidades. O
+  passeio continua a pé, e a chegada de carro do agente novo também.
 - **Nomes próprios em tudo:** as variáveis de ambiente passam a ser `MUNDO_*` (ex.: `MUNDO_PORT`, `MUNDO_DATA_DIR`),
   a pasta de dados padrão é `~/.mundo-dos-robos`, os plugins do Claude Code são `mundo-dos-robos`,
   `mundo-dos-robos-permissoes` e `mundo-dos-robos-mensagens` (comando `/mundo-dos-robos`), o hook do Codex fica em

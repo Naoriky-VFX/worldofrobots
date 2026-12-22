@@ -19,6 +19,7 @@ Onde paramos, para continuar na próxima sessão. A visão inteira do projeto es
   - os plugins antigos saíram e os novos entraram nas 3 contas;
   - o hook do Codex aponta para `mod/mundo-dos-robos-codex/hook.mjs`;
   - a pasta `~/.habblaud` continua sendo usada pelo escritório 4747. Não mexer.
+- **Teleporte para o trabalho** (22/12, pedido do dono: os robôs demoravam ou nem chegavam à sala com o mapa aberto por horas): `cidade/src/10-z-teleporte.js` (regra: chamado 1,1 s com balão, some 0,8 s, chega 1 s; só com dados reais, fora do modo demonstração; brinquedo é largado na hora) e `cidade/src/15-z-teleporte.js` (desenho em camada por cima, igual nos 3 temas: anel escaneando, feixe na cor do robô, 0/1 subindo, raio caindo, onda no chão, flash). A chegada de carro (`carro:true` em 15-z-ponte.js) e o passeio continuam a pé. Testado no Cartoon com eventos reais do Geralt (POST /api/bots/evento). Os testes `check/turnos.cjs` e `testes/paridade.cjs` já falhavam antes (o módulo de idioma usa `Node.prototype`, que não existe fora do navegador).
 - **Cidade:** Natal e Halloween, idioma, sons, chegada de carro, movimento e Layout das salas (Completo, Compacto, Individual) funcionam nas 3 cidades. A mancha clara da 3D foi corrigida.
 - **Agentes ligados no mapa:** Claude Code (3 contas), Codex (hooks aprovados) e Antigravity (modo WAL corrigido; o cartão diz "uso não informado").
 - **Modo visitante ligado:** a porta 4749 é só leitura e filtrada e entra no `servico-mundo-dos-robos.bat`.

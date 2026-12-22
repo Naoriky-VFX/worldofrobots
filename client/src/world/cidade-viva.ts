@@ -12,7 +12,7 @@ import { DEFAULT_WORLD_OPTIONS, seasonalThemeFor, type CoreLayout, type Selectio
 import { SonsDaCidade, type AmbienteCidade } from './cidade-sons';
 
 /** Versão da Cidade Viva (cidade/src/15-viewer.js, CidadeRobos.versao) mais a da ponte. */
-export const VERSAO_CIDADE = '4.0.0-3';
+export const VERSAO_CIDADE = '4.0.0-4';
 
 export type TemaCidade = 'cidade-2d' | 'cidade-cartoon' | 'cidade-3d';
 export const TEMAS_CIDADE: readonly TemaCidade[] = ['cidade-2d', 'cidade-cartoon', 'cidade-3d'];

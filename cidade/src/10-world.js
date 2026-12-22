@@ -191,7 +191,7 @@ function animate(t){
    q.atRevision=revision;q.leave=t;q.start=q.paths.some(p=>p.blocked)?Infinity:t+max(...q.paths.map(p=>p.len/p.speed))
   }
   let u=t-q.start;
-  if(q.pair.some(busy)&&(!riding.includes(q.kind)||u<0||u>=26)&&(!(q.kind==='pool'||q.kind==='slide')||u<0||u>=venues[q.kind][3])){goHome(q,t);continue}
+  if(q.pair.some(busy)&&(teleAtivo()||(!riding.includes(q.kind)||u<0||u>=26)&&(!(q.kind==='pool'||q.kind==='slide')||u<0||u>=venues[q.kind][3]))){goHome(q,t);continue}
 
   if(u>=0){
    if(riding.includes(q.kind))times[q.kind]=sat(u-4,0,RIDE);
@@ -227,6 +227,7 @@ function animate(t){
   }
   if(!p&&r.rest&&!busy(r))p={...r.rest,pose:'stand',speech:'',action:'Escolhendo o próximo passeio',mood:'calmo',fx:undefined,station:null};
   if(!p)p=r.host||!r.desk?{...(r.desk||r.last||motion(1,.28,8,0)),hidden:false,action:'Recebendo a turma'}:workSeat(r,t);
+  p=teleporte(r,p,t);
   p=escalaDoCampo(p);
   let ov=clients.get(r.key);
   if(ov&&ov.until<=t){clients.delete(r.key);ov=null}

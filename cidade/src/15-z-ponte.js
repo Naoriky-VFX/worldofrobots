@@ -56,7 +56,7 @@ function ponteDescer(subs){
   ponteCarros.push({at:s.at,t:agora,cor:[CORAL,ICE,TEAL,LEMON,BLUE,'a971da'][ponteCarros.length%6]});
   const calcada=motion(s.x+dx*1.25,.23,s.z+dz*1.25,atan2(dx,dz),'stand',{hidden:true});
   const rota=makePath('rua',calcada,'desk',r.desk,0,r);
-  if(!rota.blocked)r.returning={at:agora+PONTE_CHEGA+.45,route:rota}
+  if(!rota.blocked)r.returning={at:agora+PONTE_CHEGA+.45,route:rota,carro:true}      // carro: o teleporte (10-z-teleporte.js) deixa ir a pé
  }
 }
 function pontePausar(par,t){
