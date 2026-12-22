@@ -57,7 +57,7 @@ export const TRABALHO_MS = 20_000;
 const SWEEP_MS = 5_000;
 const ROTULO_MAX = 40;
 const COR_BSPA = '#F2A65A';
-const NOME_BSPA = 'Robôs BSPA';
+const NOME_BSPA = 'Agentes de IA';
 
 interface RoboEstado {
   def: RoboDef;

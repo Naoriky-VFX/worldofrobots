@@ -46,7 +46,7 @@ export class TopBar implements UiComponent {
   /** Próximo agente do botão de shells (cliques seguidos passam por todos, do que espera há mais tempo). */
   private shellCursor = 0;
   private usage: UsageCards;
-  /** (Mundo dos Robôs) [Mundo] [Robôs BSPA] [Geralt] …: a família que a página mostra. */
+  /** (Mundo dos Robôs) [Mundo] [Agentes de IA] [Geralt] …: a família que a página mostra. */
   private familias: FamilySwitcher;
   private visual: VisualSwitcher;
   /** (Mundo dos Robôs) Tour e Nomes, no grupo da câmera. */

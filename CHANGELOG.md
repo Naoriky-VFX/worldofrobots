@@ -10,6 +10,8 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+- O botão de família dos agentes de programação (Claude Code, Codex, Antigravity…) passa a se chamar "Agentes de IA"
+  (antes "Robôs BSPA"). O Geralt continua com o nome dele.
 - **Logotipo e versão próprios.** O topo e a tela de abertura desenham "MUNDO DOS ROBÔS" em pixels (no lugar de
   "BSPA"); a numeração do Mundo dos Robôs começa em v1.0.0; o "Sobre", os plugins e o package.json apontam para
   github.com/Naoriky-VFX/worldofrobots.

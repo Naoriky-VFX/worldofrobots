@@ -252,7 +252,7 @@ export interface VisitaInfo {
 export interface FamiliaInfo {
   /** 'bspa' ou o slug do bot ("geralt"). */
   id: string;
-  /** Nome do botão ("Robôs BSPA", "Geralt"). */
+  /** Nome do botão ("Agentes de IA", "Geralt"). */
   nome: string;
   cor: string;
   tipo: 'bspa' | 'bot';

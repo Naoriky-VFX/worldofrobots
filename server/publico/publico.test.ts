@@ -254,7 +254,7 @@ describe('guarda e filtro', () => {
       rooms: [{ id: '/p/x', name: 'x', path: '/p/x', slot: 0, seed: 0, createdAt: 0 }],
       agents: [base],
       accounts: [],
-      familias: [{ id: 'bspa', nome: 'Robôs BSPA', cor: '#f2a65a', tipo: 'bspa' as const, ligado: true, robos: 1, trabalhando: 0, visivel: 'publico' as const }],
+      familias: [{ id: 'bspa', nome: 'Agentes de IA', cor: '#f2a65a', tipo: 'bspa' as const, ligado: true, robos: 1, trabalhando: 0, visivel: 'publico' as const }],
       meta: { demo: false, sources: [], startedAt: 0, version: '1', terminal: true },
     } as unknown as OfficeSnapshot;
     const texto = JSON.stringify(snapshotParaVisitante(s, visaoDe(new Compartilhamento(null), null)));
