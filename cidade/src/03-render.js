@@ -6,7 +6,7 @@ function atlasCanvas(canvas){
  function label(n,str,c){
   tile(n,()=>{g.fillStyle='#'+c;g.textBaseline='middle';g.textAlign='center';g.font='bold 183px "Arial Rounded MT Bold", "Arial", "DejaVu Sans", sans-serif';g.lineJoin='round';g.strokeStyle=g.fillStyle;g.lineWidth=6;g.strokeText(str,256,128,480);g.fillText(str,256,128,480)})
  }
- for(const [i,s] of ['BSPA','GERALT','PARQUE','ARCADE','CAFÉ','SUCOS'].entries())label(i,s,'fffbea');
+ for(const [i,s] of ['ENGENHOCAS','IMPÉRIO DO GERALT','PARQUE','ARCADE','CAFÉ','SUCOS'].entries())label(i,s,'fffbea');
  for(let i=6;i<16;i++)tile(i,()=>{
   rect(0,0,512,256,i===10?'fff4da':'163353');
   if(i===6||i===7){

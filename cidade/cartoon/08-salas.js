@@ -24,7 +24,7 @@ function school(){
    if(abs(j)>2&&abs(abs(j)-5)>.71)sakura(x,norte(900),.84+j%2*.094,j%3===0);
    if(j%2===0)bush(x,y+1.03,1.163,'#44b574',true)
   }
-  badge(east?'GERALT':'BSPA',X,y+44.721,10.39,1.64,east?'#682c8f':'#18777c',snow);
+  badge(east?'IMPÉRIO DO GERALT':'ENGENHOCAS',X,y+44.721,10.39,1.64,east?'#682c8f':'#18777c',snow);
   for(let i of sides)emblem(X+i*4.282,y+44.649,.919,color,east)
  }
 }
@@ -101,7 +101,7 @@ function office(i,dyn,c){
   }
  }else if(i===2){
   if(!dyn){
-   gel(7.421,4.106,13.159,2.361,.383,sea);badge('BSPA',14,5.565,4.357,1.026);
+   gel(7.421,4.106,13.159,2.361,.383,sea);badge('ENGENHOCAS',14,5.565,4.357,1.026);
    for(let j of sides){terminal(14+4.216*j,5.151,.865,coral);couch(14+10.727*j,6.862,blue,4.328)}
   }
   arena(dyn,14,12.942,.808)

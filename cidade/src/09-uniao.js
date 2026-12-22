@@ -9,7 +9,7 @@ const bspaRooms=[
  ['recepcao','Recepção',2,220,152,340,152,'talk'],['cafe','Copa',3,166,136,362,136,'drink'],
  ['espelho','Espelhos',1,380,132,460,132,'groom'],['sofa','TV e videogame',0,88,146,148,146,'game'],
  ['bolinha','Tênis de mesa',0,336,248,492,248,'play'],['conversa','Conversa no lounge',0,76,264,202,264,'talk'],
- ['jogo','Jokenpô no BSPA',2,226,260,334,260,'rps'],['controles','Arcade do BSPA',0,360,132,464,132,'use'],
+ ['jogo','Jokenpô nas Engenhocas',2,226,260,334,260,'rps'],['controles','Arcade das Engenhocas',0,360,132,464,132,'use'],
  ['equipe','Projeto em equipe',4,150,148,270,148,'type'],['revisao','Revisão em dupla',5,150,148,270,148,'type']
 ];
 function registerSite(east,a){

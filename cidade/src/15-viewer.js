@@ -21,9 +21,9 @@ function icon(id,k,label=''){el(id).innerHTML=svg(k)+(label?'<span>'+label+'</sp
 const screenEl=el('world'),stageEl=el('stage'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const stops=[
  ['Cidade',-9,.58,-49.6,323,176,.773,0],
- ['BSPA',-51,.55,norte(485),103,51.93,.756,0],
+ ['Engenhocas',-51,.55,norte(485),103,51.93,.756,0],
  ['Projetos',-16.1,.51,-28.762,29.3,19.78,.805,0],
- ['Geralt',51,.55,norte(485),103,51.93,.756,0],
+ ['Império do Geralt',51,.55,norte(485),103,51.93,.756,0],
  ['Bots',46,.474,-28.7,29.36,19.78,.805,0],
  ['Zoo',-45.5,1.32,-.91,28.54,17.18,.687,-.028],
  ['Comércio',-20,1.46,-1.472,21.76,14.96,.751,0],

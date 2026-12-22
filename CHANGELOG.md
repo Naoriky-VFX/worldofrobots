@@ -10,6 +10,8 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+- **Placas da cidade com os nomes novos.** Nos 3 temas, a área dos agentes de programação se chama "Engenhocas" e a do
+  Geralt, "Império do Geralt" (placas do chão, letreiros das salas, atalhos da câmera e nomes das atividades).
 - O botão de família dos agentes de programação (Claude Code, Codex, Antigravity…) passa a se chamar "Engenhocas"
   (antes "Robôs BSPA"). O Geralt continua com o nome dele.
 - **Logotipo e versão próprios.** O topo e a tela de abertura desenham "MUNDO DOS ROBÔS" em pixels (no lugar de

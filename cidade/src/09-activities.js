@@ -15,7 +15,7 @@ const venues={
  jump:['Pula-pula',-23.34,36.35,16],golf:['Minigolfe',18,28.72,23],rps:['Jokenpô',-2.67,4.45,19],pets:['Cães e gatos',-2.67,8.42,16],zoo:['Zoológico',-45.6,5.22,21],
  bakery:['Padaria',-25.15,2.84,18],closet:['Loja de roupas',-15.82,2.65,17],mall:['Shopping',-20.33,-5.48,20],
  arcade:['Fliperamas',-17.99,22.15,19],game:['Videogame',-23.1,22.23,18],club:['Pista da galeria',6.28,-22.8,16],lab:['Sala de apoio',15.25,-23.1,18],arena:['Arena de jogos',24.22,-22.3,17],
- bar:['Bar de sucos',34.45,24.39,16],rest:['Espreguiçadeiras',37.62,36.04,16],bspa:['Escritório BSPA',-49.62,-27.502,20],
+ bar:['Bar de sucos',34.45,24.39,16],rest:['Espreguiçadeiras',37.62,36.04,16],bspa:['Oficina das Engenhocas',-49.62,-27.502,20],
  delivery:['Entrega ao juiz',15.25,-21.54,13],study:['Teclado da galeria',8.46,-35.316,18],sky:['Luneta da galeria',21.49,-30.22,18]
 };
 const acts=Object.keys(venues),riding=['wheel','pony','coaster'];

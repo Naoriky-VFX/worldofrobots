@@ -56,7 +56,7 @@ function ilhaNova(top,cz,H){
 function oldDistricts(){
  for(let east of [true,false]){
   let cx=east?51:-51;
-  labelAt(east?'Geralt':'BSPA',cx,2.7,norte(6),east?'ba8aff':'79fada');
+  labelAt(east?'Império do Geralt':'Engenhocas',cx,2.7,norte(6),east?'ba8aff':'79fada');
   for(let i=0;i<6;i++){
    const [x,z]=centro(east,i);
    labelAt(east?G.alas[i].nome:oficinas[i],x,2.1,z-10.66,east?G.alas[i].cor:'#ffe6a6','campus')

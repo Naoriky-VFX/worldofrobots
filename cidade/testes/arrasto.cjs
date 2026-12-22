@@ -56,7 +56,7 @@ function drag(dx,dy=0,tag=false){
  let err=Math.hypot(sx-dx,sy-dy);
  assert(err<1e-6,JSON.stringify({dx,dy,sx,sy,a,b}));merr=Math.max(err,merr);checks++
 }
-for(let zone of ['Cidade','Futebol','BSPA','Geralt','Circular','Arcade','Ponte','Parque']){
+for(let zone of ['Cidade','Futebol','Engenhocas','Império do Geralt','Circular','Arcade','Ponte','Parque']){
  if(!api.visitar(zone))continue;
  await tick();
  let state=win.debugView();
