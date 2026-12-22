@@ -270,3 +270,15 @@ describe('guarda e filtro', () => {
     expect(parsePublicoConfig({ MUNDO_PUBLICO_PORTA: '4749', MUNDO_PUBLICO_URL: 'https://mundo.x/' }).config?.url).toBe('https://mundo.x');
   });
 });
+
+describe('cartão do link (WhatsApp)', () => {
+  it('põe o endereço completo na imagem e acrescenta og:url', async () => {
+    const { cartaoDoLink } = await import('./porta');
+    const html = '<meta property="og:type" content="website" />\n<meta property="og:image" content="/assets/og-image.png" />\n<meta name="twitter:image" content="/assets/og-image.png" />';
+    const out = cartaoDoLink(html, 'https://exemplo.site');
+    expect(out).toContain('content="https://exemplo.site/assets/og-image.png"');
+    expect(out.match(/https:\/\/exemplo\.site\/assets/g)?.length).toBe(2);
+    expect(out).toContain('<meta property="og:url" content="https://exemplo.site/" />');
+    expect(cartaoDoLink(html, undefined)).toBe(html);
+  });
+});

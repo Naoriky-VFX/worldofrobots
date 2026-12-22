@@ -33,3 +33,6 @@ para-o-chatgpt/*.zip
 # Cidade Viva: páginas geradas por `node cidade/montar-app.cjs` (roda no npm run build)
 cidade/Cidade-Viva-*.html
 client/public/cidade/
+
+# Configuracao local do servico (endereco publico etc.)
+*.local.bat

@@ -7,7 +7,8 @@ import zlib from 'node:zlib';
 import http from 'node:http';
 import { basename, dirname, join } from 'node:path';
 import { Compartilhamento } from './publico/store';
-import { enderecoPublico, iniciarPortaPublica, parsePublicoConfig } from './publico/porta';
+import { readFileSync } from 'node:fs';
+import { cartaoDoLink, enderecoPublico, iniciarPortaPublica, parsePublicoConfig } from './publico/porta';
 import { codexDirsRefused, isDefaultDir } from './accounts/detect';
 import { AccountsService } from './accounts/service';
 import { codexAppServerOffReason, isTruthy, loadConfig, messagesOffReason, terminalOffReason } from './config';
@@ -687,6 +688,13 @@ if (publico.config) {
     version: config.version,
     serveStatic: (req, res) => fallback(req, res, parseUrl(req)),
     brand: (req, res, pathname) => brand(req, res, pathname),
+    paginaInicial: () => {
+      try {
+        return cartaoDoLink(readFileSync(join(config.rootDir, 'dist', 'client', 'index.html'), 'utf8'), cfg.url);
+      } catch {
+        return undefined;
+      }
+    },
   });
   log.info(`   Mundo dos Robôs: porta dos visitantes em http://${cfg.host}:${cfg.porta} (só leitura, filtrada); links pessoais com ${enderecoPublico(cfg)}.`);
 }

@@ -8,6 +8,8 @@ set MUNDO_PUBLICO_PORTA=4749
 set MUNDO_DATA_DIR=%USERPROFILE%\.mundo-dos-robos
 set MUNDO_NO_OPEN=1
 set MUNDO_RESTART_ON_EXIT=1
+rem Endereco publico (ex.: set MUNDO_PUBLICO_URL=https://seu.site) fica em mundo-publico.local.bat, fora do GitHub.
+if exist "%~dp0mundo-publico.local.bat" call "%~dp0mundo-publico.local.bat"
 if not exist "%MUNDO_DATA_DIR%" mkdir "%MUNDO_DATA_DIR%"
 :loop
 netstat -ano | findstr /R /C:":4748 .*LISTENING" >nul && (timeout /t 30 /nobreak >nul & goto loop)

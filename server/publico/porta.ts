@@ -52,6 +52,17 @@ export interface PortaPublicaDeps {
   serveStatic: (req: IncomingMessage, res: ServerResponse, pathname: string) => void;
   /** A marca customizada, como na porta do dono. */
   brand?: (req: IncomingMessage, res: ServerResponse, pathname: string) => boolean;
+  /** A página inicial com o cartão de link (og:image/og:url) em endereço completo; undefined = a página normal. */
+  paginaInicial?: () => string | undefined;
+}
+
+/** WhatsApp e redes só leem o cartão do link com endereço completo: troca og:image/twitter:image relativos pelo
+ *  endereço público e acrescenta og:url. Sem MUNDO_PUBLICO_URL a página fica como está. */
+export function cartaoDoLink(html: string, url: string | undefined): string {
+  if (!url) return html;
+  let out = html.replace(/(<meta\s+(?:property|name)="(?:og:image|twitter:image)"\s+content=")(\/[^"]*)"/g, (_m, a: string, p: string) => `${a}${url}${p}"`);
+  if (!/property="og:url"/.test(out)) out = out.replace('<meta property="og:type"', `<meta property="og:url" content="${url}/" />\n    <meta property="og:type"`);
+  return out;
 }
 
 function json(res: ServerResponse, status: number, body: unknown): void {
@@ -85,6 +96,14 @@ export function criarAtendimentoPublico(deps: PortaPublicaDeps): (req: IncomingM
         return json(res, 404, { error: 'não disponível para visitantes' });
       }
       if (deps.brand?.(req, res, path)) return;
+      if ((path === '/' || path === '/index.html') && deps.paginaInicial) {
+        const html = deps.paginaInicial();
+        if (html) {
+          res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-cache' });
+          res.end(req.method === 'HEAD' ? undefined : html);
+          return;
+        }
+      }
       deps.serveStatic(req, res, path);
     } catch (err) {
       log.warn(`Porta pública: erro em ${path} (${errMsg(err)}).`);
