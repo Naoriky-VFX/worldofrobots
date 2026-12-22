@@ -81,6 +81,8 @@ ser desligados por uma variável `HABBLAUD_*=0`.
   francês "Monde des Robots") nos avisos, menus, ajuda, notificações e plugins do Claude Code.
 - **Logotipo "MUNDO DOS ROBÔS"** em pixels no topo e na tela de abertura; numeração própria a partir da v1.0.0; o
   "Sobre", os plugins e o `package.json` apontam para github.com/Naoriky-VFX/worldofrobots.
+- **Atualizar agora:** em Configurações › Sobre, quando sai uma versão nova, o botão baixa do nosso GitHub, monta e
+  reinicia sozinho (só o dono, pelo próprio computador; se algo falhar, volta para a versão anterior).
 - **Serviço no Windows:** `servico-mundo-dos-robos.bat` sobe o Mundo dos Robôs na porta 4748, com dados em
   `~/.mundo-dos-robos`, e volta sozinho se cair.
 
