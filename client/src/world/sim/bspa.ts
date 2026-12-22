@@ -1,6 +1,7 @@
 import type { AgentInfo, OfficeSnapshot } from '../../../../shared/types';
 import type { Appearance } from '../../art/api';
 import { getCoreLayout } from '../constants';
+import { visualDoAgente } from '../../../../shared/visual-agentes';
 /** (Mundo dos Robôs) A aparência do robô: equipe do BSPA ou, se for de bot, a família, a cor e o objeto dele. */
 export function robotLook(base: Appearance, a: AgentInfo): Appearance {
   const out: Appearance = { ...base, bspa: team(a) };
@@ -10,12 +11,21 @@ export function robotLook(base: Appearance, a: AgentInfo): Appearance {
     if (a.objeto) out.objeto = a.objeto;
   } else {
     delete out.familia;
-    delete out.botCor;
     delete out.objeto;
+    // Agente com cor própria (shared/visual-agentes.ts): a carcaça dele; senão a cor da equipe.
+    const cor = visualDoAgente(a)?.cor;
+    if (cor) out.botCor = cor;
+    else delete out.botCor;
   }
   return out;
 }
+/** A cor que o robô do agente deve ter (bot: a dele; agente de ferramenta com cor própria: a da tabela). */
+export function corDoRobo(a:AgentInfo):string|undefined {
+  return a.familia && a.familia !== 'bspa' ? a.botCor : visualDoAgente(a)?.cor;
+}
 export function team(a:AgentInfo):number {
+  const v=visualDoAgente(a);
+  if(v)return v.equipe;
   if(a.kind==='sub'||a.account.includes('bspa-aux'))return 3;
   if(a.account.includes('bspa-t4')||a.provider==='opencode'||a.account.startsWith('opencode'))return 4;
   if(a.account.includes('bspa-t3')||a.provider==='grok'||a.account.startsWith('antigravity'))return 2;

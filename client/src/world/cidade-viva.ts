@@ -6,6 +6,7 @@
 // clique num robô de agente -> onSelect; select/focusAgent -> câmera da cidade segue o agente.
 import type { OfficeSnapshot } from '../../../shared/types';
 import type { OfficeStore } from '../net/store';
+import { visualDoAgente } from '../../../shared/visual-agentes';
 import { DEFAULT_WORLD_OPTIONS, type Selection, type ViewInsets, type WorldApi, type WorldOptions } from './api';
 
 /** Versão da Cidade Viva (cidade/src/15-viewer.js, CidadeRobos.versao) mais a da ponte. */
@@ -40,10 +41,18 @@ interface JanelaCidade extends Window {
   CidadePonte?: CidadePonte;
 }
 
-/** Tira do snapshot os agentes dispensados nesta página (como o escritório faz com setDismissed). */
+/** O snapshot que a cidade enxerga: sem os agentes dispensados nesta página (como o escritório faz com
+ *  setDismissed) e com a cor e a cabeça dos agentes que têm visual próprio (shared/visual-agentes.ts): `botCor` vira a
+ *  cor do robô na cidade e `equipe`, a cabeça. */
 export function semDispensados(s: OfficeSnapshot | null, fora: ReadonlySet<string>): OfficeSnapshot | null {
-  if (!s || !fora.size) return s;
-  return { ...s, agents: s.agents.filter((a) => !fora.has(a.id)) };
+  if (!s) return s;
+  const agents: Array<OfficeSnapshot['agents'][number] & { equipe?: number }> = [];
+  for (const a of s.agents) {
+    if (fora.has(a.id)) continue;
+    const v = a.familia && a.familia !== 'bspa' ? undefined : visualDoAgente(a);
+    agents.push(v ? { ...a, botCor: v.cor ?? a.botCor, equipe: v.equipe } : a);
+  }
+  return { ...s, agents };
 }
 
 export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: TemaCidade): WorldApi {

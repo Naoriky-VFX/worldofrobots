@@ -1564,8 +1564,8 @@ export function renderCharacter(req: CharacterFrameRequest): BufSprite {
   const view: HeadView = req.dir === 'up' ? 'up' : req.dir === 'down' ? 'down' : 'side';
   const b = new PixelBuf(CHAR_W, CHAR_H);
   const a = req.appearance;
-  // Robô de bot (Mundo dos Robôs): a cor dele; o desenho próprio da família vem no visual novo.
-  const shell=ramp(a.familia==='bot'&&a.botCor ? a.botCor : shells[a.bspa ?? 0],0.1);
+  // Robô de bot ou de agente com cor própria (Mundo dos Robôs, shared/visual-agentes.ts): a cor dele; senão a da equipe.
+  const shell=ramp(a.botCor ? a.botCor : shells[a.bspa ?? 0],0.1);
   const dc: Dc = { b, a, p: { ...paletteOf(a), skin:shell, top:shell, bottom:ramp('#516D8B',0.08), shoes:ramp('#243B53',0.08) }, r: makeRig(req, view) };
   const r = dc.r;
   const sleeve = sleeveLength(a);

@@ -100,6 +100,7 @@ function deskOf(l,k){return motion(l.x+[-3.512,0,3.512][k%3],.491,l.z-1.397+3.63
 const plain=(s,d='')=>typeof s==='string'?s.replace(/[\r\n\t]/g,' ').trim().slice(0,56)||d:d;
 const safeHex=(c,d)=>typeof c==='string'&&/^#[\da-f]{6}$/i.test(c)?c:d;
 function team(a){
+ if(Number.isInteger(a.equipe)&&a.equipe>=0&&a.equipe<5)return a.equipe;
  const key=plain(a.account).toLowerCase(),p=plain(a.provider).toLowerCase();
  return a.kind==='sub'||key.includes('bspa-aux')?3:key.includes('t4')||p==='opencode'||key.startsWith('opencode')?4:key.includes('t3')||p==='grok'||p==='antigravity'||key.startsWith('antigravity')?2:key.includes('t2')||p==='codex'?1:0
 }

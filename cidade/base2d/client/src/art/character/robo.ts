@@ -42,7 +42,7 @@ export function modelo(a: Appearance): Modelo {
   const id = a.bspa ?? 0;
   const equipe = bot ? -1 : (EQUIPES[id] ? id : 0);
   const objeto = bot ? asObjeto(a.objeto) : 'nenhum';
-  const hex = bot && a.botCor && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(a.botCor)
+  const hex = a.botCor && /^#(?:[a-f\d]{3}|[a-f\d]{6})$/i.test(a.botCor)
     ? a.botCor : (EQUIPES[id] ?? EQUIPES[0]);
   // Só partes do sorteio existente. Mesma identidade no retrato e no sprite de corpo inteiro.
   const detalhe = hash32([a.accessory, a.hairStyle, a.topStyle, a.lanyard, a.topAccent, a.hair, a.eyes].join('|'));

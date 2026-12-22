@@ -15,6 +15,12 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **Cada agente com a sua cor.** DeepSeek Harness (anil), Kilo Code (amarelo), Cline (branco), Roo Code (rosa),
+  GitHub Copilot (verde-limão), Hermes (vermelho) e Kiro (magenta) ganham carcaça própria e uma das 5 cabeças, no
+  escritório e nos 3 temas da Cidade Viva; os subagentes ficam com a cabeça pequena na cor do agente. Tabela única
+  em `shared/visual-agentes.ts`. Os 5 visuais antigos não mudam.
+- **Retrato do agente com a cabeça e a cor certas.** O retrato do cartão e da lista saía sempre com a cabeça e a
+  cor do Claude (também para Codex e Antigravity); agora segue a mesma regra do mapa.
 - **Kiro CLI entra no mundo.** A conversa do Kiro CLI (`data.sqlite3`, só a tabela `conversations_v2`, nunca
   `auth_kv`) põe o robô na sala da pasta, trabalhando enquanto a conversa é atualizada. As ferramentas entram
   quando houver uma conversa real para conferir o formato. `HABBLAUD_KIRO=0` desliga.

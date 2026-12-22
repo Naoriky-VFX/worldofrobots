@@ -2,17 +2,26 @@
 import { partsKey } from '../../../shared/appearance';
 import type { AgentInfo } from '../../../shared/types';
 import { avatarCanvas } from '../art';
+import { corDoRobo, team } from '../world/sim/bspa';
 import { h } from './dom';
 
 const cache = new Map<string, { url: string; w: number; h: number }>();
 
-type AvatarSource = Pick<AgentInfo, 'seed' | 'look' | 'kind' | 'parts'> & Partial<Pick<AgentInfo, 'botCor' | 'objeto'>>;
+type AvatarSource = Pick<AgentInfo, 'seed' | 'look' | 'kind' | 'parts'> & Partial<Pick<AgentInfo, 'botCor' | 'objeto' | 'account' | 'provider' | 'familia'>>;
+
+/** Cabeça e cor do retrato pela mesma regra do mapa (world/sim/bspa.ts); bots seguem com a cor deles. */
+function visualDoRetrato(agent: AvatarSource): { equipe?: number; corAgente?: string } {
+  if (typeof agent.account !== 'string' || (agent.familia && agent.familia !== 'bspa')) return {};
+  const a = agent as AgentInfo;
+  return { equipe: team(a), corAgente: corDoRobo(a) };
+}
 
 function avatarData(agent: AvatarSource, scale: number): { url: string; w: number; h: number } {
-  const key = `${agent.seed}|${agent.look}|${agent.kind}|${scale}|${partsKey(agent.parts)}|${agent.botCor ?? ''}|${agent.objeto ?? ''}`;
+  const v = visualDoRetrato(agent);
+  const key = `${agent.seed}|${agent.look}|${agent.kind}|${scale}|${partsKey(agent.parts)}|${agent.botCor ?? ''}|${agent.objeto ?? ''}|${v.equipe ?? ''}|${v.corAgente ?? ''}`;
   let entry = cache.get(key);
   if (!entry) {
-    const c = avatarCanvas(agent.seed, { look: agent.look, sub: agent.kind === 'sub', scale, parts: agent.parts, botCor: agent.botCor, objeto: agent.objeto });
+    const c = avatarCanvas(agent.seed, { look: agent.look, sub: agent.kind === 'sub', scale, parts: agent.parts, botCor: agent.botCor, objeto: agent.objeto, ...v });
     entry = { url: c.toDataURL('image/png'), w: c.width, h: c.height };
     cache.set(key, entry);
   }
@@ -38,7 +47,8 @@ export function createAvatarPlaceholder(size: AvatarSize): HTMLElement {
 
 /** Atualiza o avatar só se a aparência (semente, look, peças) mudou. */
 export function updateAvatar(box: HTMLElement, agent: AvatarSource, size: AvatarSize): void {
-  const sig = `${agent.seed}|${agent.look}|${agent.kind}|${partsKey(agent.parts)}|${agent.botCor ?? ''}|${agent.objeto ?? ''}`;
+  const v = visualDoRetrato(agent);
+  const sig = `${agent.seed}|${agent.look}|${agent.kind}|${partsKey(agent.parts)}|${agent.botCor ?? ''}|${agent.objeto ?? ''}|${v.equipe ?? ''}|${v.corAgente ?? ''}`;
   if (box.dataset.sig === sig) return;
   box.dataset.sig = sig;
   let img = box.querySelector('img');
