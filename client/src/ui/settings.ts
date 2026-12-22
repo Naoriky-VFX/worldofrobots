@@ -1,6 +1,5 @@
 // Configurações (popover): opções do mapa (escritório clássico e cidade), avisos, modo demonstração e Sobre (versão).
-// Opções marcadas "Só no Escritório clássico" não têm efeito nos temas da cidade (world/cidade-viva.ts). O Habblaud World tem a
-// janela própria (ui/world/world-dialog.ts); daqui só sai a dica do tema em Aparência, que também vai para o prédio.
+// Opções marcadas "Só no Escritório clássico" não têm efeito nos temas da cidade (world/cidade-viva.ts).
 import { access, remoteLogout } from '../net/access';
 import type { UiComponent, UiContext } from './context';
 import { h, iconButton, setAttr, setHidden, setText } from './dom';
@@ -12,7 +11,6 @@ import { SoundSettingsGroup } from './settings-sound';
 import type { SoundControl } from './sound';
 import { AboutGroup } from './version';
 import { CompartilharGroup } from './compartilhar';
-import type { WorldThemeLink } from './world/world-dialog';
 import { LOCALE_STORAGE_KEY, LOCALES, normalizeLocale, tr, type Locale } from '../../../shared/i18n';
 
 type LanguageChoice = 'auto' | Locale;
@@ -117,8 +115,6 @@ export class SettingsPopover implements UiComponent {
     private ctx: UiContext,
     private notifier: Notifier,
     sound: SoundControl,
-    /** A janela do Habblaud World: a dica do tema em Aparência e o envio do tema ao prédio. */
-    private readonly world: WorldThemeLink,
   ) {
     const sw = (key: BoolPref | 'demo', label: string, hint: string, onToggle: () => void) => {
       const r = switchRow(label, hint, onToggle);
@@ -158,11 +154,7 @@ export class SettingsPopover implements UiComponent {
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
       [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')]],
-      (v) => {
-        ctx.updatePrefs({ theme: v });
-        // Com o World ligado e a conta aprovada, o tema também vai para o prédio (clicar de novo reenvia).
-        void this.world.onThemePicked(v);
-      },
+      (v) => ctx.updatePrefs({ theme: v }),
     );
     this.theme.row.append(h('span', { class: 'ui-set__hint', text: `${tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.')} ${tr('Na cidade: neve, árvore e gorros no Natal; abóboras, morcegos e chapéus de bruxa no Halloween.')}` }));
     this.bubbles.row.append(h('span', { class: 'ui-set__hint', text: tr('Na cidade, Nenhum esconde as falas dos robôs.') }));
@@ -197,7 +189,7 @@ export class SettingsPopover implements UiComponent {
       (v) => pickLanguage(v),
     );
     this.language.row.append(
-      h('span', { class: 'ui-set__hint', text: tr('Os textos das atividades vêm do servidor: seguem HABBLAUD_LANG ou o idioma do sistema onde o Mundo dos Robôs roda (o inglês, só com HABBLAUD_LANG=en).') }),
+      h('span', { class: 'ui-set__hint', text: tr('Os textos das atividades vêm do servidor: seguem MUNDO_LANG ou o idioma do sistema onde o Mundo dos Robôs roda (o inglês, só com MUNDO_LANG=en).') }),
       h('span', { class: 'ui-set__hint', text: tr('Os botões e as falas da cidade continuam em português.') }),
     );
 
@@ -226,7 +218,6 @@ export class SettingsPopover implements UiComponent {
       ),
     );
 
-    this.theme.row.append(world.themeNote);
     this.about = new AboutGroup(ctx);
     this.share = new CompartilharGroup(ctx);
 

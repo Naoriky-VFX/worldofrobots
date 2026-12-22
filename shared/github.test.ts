@@ -6,13 +6,13 @@ const T0 = 1_700_000_000_000;
 
 describe('textos', () => {
   it('avisos no formato do escritório', () => {
-    expect(describeGitHubEvent({ kind: 'pr_opened', number: 12 }, 'Danilo', 'habblaud').notice).toBe('🎉 Danilo abriu o PR #12 em habblaud');
-    expect(describeGitHubEvent({ kind: 'pr_merged', number: 12 }, 'Danilo', 'habblaud').notice).toBe('🎉 Danilo mergeou o PR #12 em habblaud');
-    expect(describeGitHubEvent({ kind: 'pr_merged' }, 'Danilo', 'habblaud').notice).toBe('🎉 Danilo mergeou um PR em habblaud');
-    expect(describeGitHubEvent({ kind: 'ci_failed', branch: 'feat/x' }, 'Danilo', 'habblaud')).toMatchObject({ notice: '🚨 CI falhou em habblaud (feat/x)', level: 'warn' });
-    expect(describeGitHubEvent({ kind: 'ci_passed', number: 4 }, 'Danilo', 'habblaud').notice).toBe('✅ CI passou em habblaud (PR #4)');
-    expect(describeGitHubEvent({ kind: 'push', branch: 'main' }, 'Danilo', 'habblaud').notice).toBe('🚀 Danilo enviou commits para main em habblaud');
-    expect(describeGitHubEvent({ kind: 'release', tag: 'v1.2.0' }, 'Danilo', 'habblaud').notice).toBe('🎉 Danilo publicou a release v1.2.0 em habblaud');
+    expect(describeGitHubEvent({ kind: 'pr_opened', number: 12 }, 'Danilo', 'mundo-dos-robos').notice).toBe('🎉 Danilo abriu o PR #12 em mundo-dos-robos');
+    expect(describeGitHubEvent({ kind: 'pr_merged', number: 12 }, 'Danilo', 'mundo-dos-robos').notice).toBe('🎉 Danilo mergeou o PR #12 em mundo-dos-robos');
+    expect(describeGitHubEvent({ kind: 'pr_merged' }, 'Danilo', 'mundo-dos-robos').notice).toBe('🎉 Danilo mergeou um PR em mundo-dos-robos');
+    expect(describeGitHubEvent({ kind: 'ci_failed', branch: 'feat/x' }, 'Danilo', 'mundo-dos-robos')).toMatchObject({ notice: '🚨 CI falhou em mundo-dos-robos (feat/x)', level: 'warn' });
+    expect(describeGitHubEvent({ kind: 'ci_passed', number: 4 }, 'Danilo', 'mundo-dos-robos').notice).toBe('✅ CI passou em mundo-dos-robos (PR #4)');
+    expect(describeGitHubEvent({ kind: 'push', branch: 'main' }, 'Danilo', 'mundo-dos-robos').notice).toBe('🚀 Danilo enviou commits para main em mundo-dos-robos');
+    expect(describeGitHubEvent({ kind: 'release', tag: 'v1.2.0' }, 'Danilo', 'mundo-dos-robos').notice).toBe('🎉 Danilo publicou a release v1.2.0 em mundo-dos-robos');
   });
 
   it('atividade com o marcador, curta e mascarada; CI vermelho com error', () => {
@@ -36,7 +36,7 @@ describe('textos', () => {
   });
 
   it('mascara antes de cortar, mesmo com brancos de sobra antes do segredo', () => {
-    const ev = describeGitHubEvent({ kind: 'pr_opened', number: 1, url: `${' '.repeat(1190)}ghp_${'A'.repeat(36)}` }, 'Danilo', 'habblaud');
+    const ev = describeGitHubEvent({ kind: 'pr_opened', number: 1, url: `${' '.repeat(1190)}ghp_${'A'.repeat(36)}` }, 'Danilo', 'mundo-dos-robos');
     expect(ev.activity.detail).toBe('gh*_***');
   });
 });

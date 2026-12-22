@@ -7,7 +7,7 @@ import type { SessionCommand } from './types';
 /** Tamanho máximo de uma mensagem (caracteres). */
 export const MESSAGE_MAX = 20_000;
 /** `Activity.tool` da atividade "Mensagem pelo Mundo dos Robôs" (não é uma ferramenta do agente: é o seu texto entrando). */
-export const MESSAGE_TOOL = 'HabblaudMessage';
+export const MESSAGE_TOOL = 'MundoMessage';
 /** Detalhe da atividade: o começo do texto, mascarado e cortado (o texto inteiro vai só para a sessão). */
 const DETAIL_MAX = 300;
 
@@ -27,8 +27,8 @@ export interface SlashCommand {
 }
 
 /**
- * Mensagem que é um comando de barra (`/compact`, `/model opus`), lida como o plugin habblaud-mensagens a lê
- * (mod/habblaud-mensagens/hooks/register.ts, parseCommand): a barra é o primeiro caractere, o nome vai até o primeiro
+ * Mensagem que é um comando de barra (`/compact`, `/model opus`), lida como o plugin mundo-dos-robos-mensagens a lê
+ * (mod/mundo-dos-robos-mensagens/hooks/register.ts, parseCommand): a barra é o primeiro caractere, o nome vai até o primeiro
  * espaço e o resto são os argumentos.
  */
 export function slashCommandOf(text: string): SlashCommand | undefined {

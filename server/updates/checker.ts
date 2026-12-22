@@ -70,7 +70,7 @@ export interface UpdateCheckerOptions {
   current: string;
   /** "dono/nome"; ausente = verificação desligada. */
   repo?: string;
-  /** HABBLAUD_UPDATE_CHECK=0 desliga. */
+  /** MUNDO_UPDATE_CHECK=0 desliga. */
   enabled: boolean;
   /** Onde guardar o último resultado; null = só em memória (testes). */
   file: string | null;
@@ -190,7 +190,7 @@ export class UpdateChecker {
     const repo = this.opts.repo!;
     const headers: Record<string, string> = {
       Accept: 'application/vnd.github+json',
-      'User-Agent': `habblaud/${this.opts.current}`,
+      'User-Agent': `mundo-dos-robos/${this.opts.current}`,
       'X-GitHub-Api-Version': '2022-11-28',
     };
     if (this.cache?.etag) headers['If-None-Match'] = this.cache.etag;

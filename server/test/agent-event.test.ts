@@ -13,7 +13,7 @@ describe('agent-event: parseArgs', () => {
   });
 
   it('opções com espaço ou com =, input em JSON e a porta do ambiente', () => {
-    const r = parseArgs(['activity', '--tool=grok', '--session', 'abc', '--kind', 'read', '--tool-name', 'Read', '--input={"file_path":"a.ts"}', '--text', 'Lendo'], { HABBLAUD_PORT: '5000' }, CWD);
+    const r = parseArgs(['activity', '--tool=grok', '--session', 'abc', '--kind', 'read', '--tool-name', 'Read', '--input={"file_path":"a.ts"}', '--text', 'Lendo'], { MUNDO_PORT: '5000' }, CWD);
     expect(r.port).toBe(5000);
     expect(r.body).toMatchObject({ session: 'abc', kind: 'read', toolName: 'Read', input: { file_path: 'a.ts' }, text: 'Lendo' });
   });

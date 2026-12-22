@@ -3,7 +3,7 @@
 //   - placas, letreiros e textos desenhados no canvas (fillText/strokeText com o texto exato);
 //   - textos e rótulos da página (botões, áreas, nomes dos lugares, ajuda, cenas, falas e atividades conhecidas).
 // O idioma vem de ?lang=xx na URL (o aplicativo passa o dele), senão do idioma salvo pelo aplicativo
-// (localStorage 'habblaud:locale', mesma origem), senão pt-BR. Trocar depois: CidadePonte.idioma('en').
+// (localStorage 'mundo-dos-robos:locale', mesma origem), senão pt-BR. Trocar depois: CidadePonte.idioma('en').
 const IDIOMAS=['pt-BR','en','es','fr'];
 function idiomaNormal(v){
  v=String(v||'').trim().toLowerCase();
@@ -15,7 +15,7 @@ function idiomaNormal(v){
 let idiomaAtual=(()=>{
  if(typeof location==='undefined')return 'pt-BR';
  const q=idiomaNormal(new URLSearchParams(location.search).get('lang'));if(q)return q;
- try{const s=idiomaNormal(localStorage.getItem('habblaud:locale'));if(s)return s}catch{}
+ try{const s=idiomaNormal(localStorage.getItem('mundo-dos-robos:locale'));if(s)return s}catch{}
  return 'pt-BR'
 })();
 // pt|en|es|fr, uma entrada por linha. A versão em MAIÚSCULAS (letreiros) é gerada sozinha.

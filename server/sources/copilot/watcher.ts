@@ -9,7 +9,7 @@ import { VigiaCline, type ClineWatcherBase, type Estado } from '../cline/watcher
 
 /** Pasta das sessões do Copilot desta máquina, se existir. */
 export function pastaCopilot(env: NodeJS.ProcessEnv, home: string): string | undefined {
-  const candidatos = [env.HABBLAUD_COPILOT_DIR, env.COPILOT_HOME && join(env.COPILOT_HOME, 'session-state'), join(home, '.copilot', 'session-state')];
+  const candidatos = [env.MUNDO_COPILOT_DIR, env.COPILOT_HOME && join(env.COPILOT_HOME, 'session-state'), join(home, '.copilot', 'session-state')];
   return candidatos.find((p): p is string => !!p && existsSync(p));
 }
 

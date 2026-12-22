@@ -17,7 +17,7 @@ Onde paramos, para continuar na próxima sessão. A visão inteira do projeto es
 - **Quem vê o mundo** (em Configurações, só o dono vê):
   - um botão por família: "Visitantes veem" ou "Só você vê";
   - links pessoais (`?convite=`): mostram só a família escolhida e podem ser cancelados a qualquer hora;
-  - porta dos visitantes (`HABBLAUD_PUBLICO_PORTA`): só leitura e sempre filtrada, sem e-mail, pasta, uso das contas nem detalhes.
+  - porta dos visitantes (`MUNDO_PUBLICO_PORTA`): só leitura e sempre filtrada, sem e-mail, pasta, uso das contas nem detalhes.
 
 ### ⭐ PRIMEIRA COISA AO VOLTAR
 
@@ -48,12 +48,12 @@ Quando o dono chamar:
 
 ### Para lembrar na troca do site
 
-O site que está no ar (bspa.programer.site, porta 4747) ainda manda aos visitantes os dados sem filtro, incluindo e-mails e pastas. O dono decidiu deixar assim até o mundo novo entrar no ar. Nessa troca, o Caddy tem que apontar para a porta dos visitantes e **nunca** para a porta do dono. Também é preciso definir `HABBLAUD_PUBLICO_URL` com o endereço público que vai aparecer nos links.
+O site que está no ar (bspa.programer.site, porta 4747) ainda manda aos visitantes os dados sem filtro, incluindo e-mails e pastas. O dono decidiu deixar assim até o mundo novo entrar no ar. Nessa troca, o Caddy tem que apontar para a porta dos visitantes e **nunca** para a porta do dono. Também é preciso definir `MUNDO_PUBLICO_URL` com o endereço público que vai aparecer nos links.
 
 ### Como testar sem mexer no escritório que está no ar
 
 ```bash
-HABBLAUD_PORT=4790 HABBLAUD_DATA_DIR=<pasta de teste> HABBLAUD_PUBLICO_PORTA=4791 HABBLAUD_NO_OPEN=1 node dist/server/index.js
+MUNDO_PORT=4790 MUNDO_DATA_DIR=<pasta de teste> MUNDO_PUBLICO_PORTA=4791 MUNDO_NO_OPEN=1 node dist/server/index.js
 ```
 
 - A porta 4790 é a do dono, e a 4791 a dos visitantes.

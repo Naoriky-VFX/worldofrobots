@@ -140,7 +140,7 @@ export class CompartilharGroup {
     setHidden(this.convitesEl, d.convites.length === 0);
     // Sem a porta dos visitantes, o link não abre de fora.
     setHidden(this.aviso, d.portaPublica);
-    setText(this.aviso, tr('A porta dos visitantes está desligada (HABBLAUD_PUBLICO_PORTA): os links ficam guardados, mas só abrem com ela ligada.'));
+    setText(this.aviso, tr('A porta dos visitantes está desligada (MUNDO_PUBLICO_PORTA): os links ficam guardados, mas só abrem com ela ligada.'));
   }
 
   private botaoCopiar(link: string | null): HTMLButtonElement | null {

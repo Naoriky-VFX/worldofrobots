@@ -146,7 +146,7 @@ describe('PermissionRegistry: registro', () => {
     expect(registry.detail(q)!.plain).toBeUndefined();
   });
 
-  it('refino (HABBLAUD_EXPLICAR=claude): troca só o texto quando chega, se o pedido ainda está em aberto', async () => {
+  it('refino (MUNDO_EXPLICAR=claude): troca só o texto quando chega, se o pedido ainda está em aberto', async () => {
     let resolveIt: (s: string | undefined) => void = () => {};
     const refine = () => new Promise<string | undefined>((r) => (resolveIt = r));
     let now = 1_000_000;
@@ -634,7 +634,7 @@ describe('PermissionRegistry: registro com ninguém a ver e resposta que pode ch
     expect(registry.size).toBe(0);
   });
 
-  it('o padrão do hook são 300 s: sem HABBLAUD_PERMISSION_TIMEOUT, é esse o tempo que você tem', async () => {
+  it('o padrão do hook são 300 s: sem MUNDO_PERMISSION_TIMEOUT, é esse o tempo que você tem', async () => {
     const { registry, clock } = setup({ viewers: 0, answerLater: true, orphanMs: 60 * 60_000 });
     // Sem `timeout_ms` no corpo, o servidor usa DEFAULT_TIMEOUT_MS, que é o mesmo padrão do hook (o `hookInput`
     // desta bateria manda 60 s de propósito, para os outros testes não terem de avançar tanto).

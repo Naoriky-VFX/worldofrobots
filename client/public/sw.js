@@ -5,7 +5,7 @@
 // servidor o entrega com `no-cache` (server/http/static.ts), que é o que um service worker precisa para se atualizar.
 
 /** Texto de reserva se o corpo do push vier vazio ou ilegível (um push sem notificação faz o iOS cancelar a inscrição). */
-const FALLBACK = { title: 'Mundo dos Robôs', body: '', url: '/?app=1', tag: 'habblaud' };
+const FALLBACK = { title: 'Mundo dos Robôs', body: '', url: '/?app=1', tag: 'mundo-dos-robos' };
 
 /** Só caminho da própria origem: nada com esquema, nada começando por `//`. */
 function safePath(url) {
@@ -48,7 +48,7 @@ self.addEventListener('push', (event) => {
 });
 
 /** A página avisa que recebeu a mensagem; sem isso o service worker não sabe se ela a tratou. */
-const OPEN_MESSAGE = 'habblaud-push-open';
+const OPEN_MESSAGE = 'mundo-dos-robos-push-open';
 
 /**
  * Janela já aberta: foca e **pede à página para ir ela própria ao caminho**, por `postMessage`. No iPhone a PWA fica

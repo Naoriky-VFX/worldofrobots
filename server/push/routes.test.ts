@@ -56,7 +56,7 @@ async function serve(opts: { env?: NodeJS.ProcessEnv; withPush?: boolean; fetch?
     inDocker: false,
     push: push ? createPushRoutes(push) : undefined,
   });
-  const guard = createRequestGuard({ allowedHosts: new Set(['habblaud.lan']) });
+  const guard = createRequestGuard({ allowedHosts: new Set(['mundo-dos-robos.lan']) });
   const server = http.createServer((req, res) => {
     if (guard(req, res)) return;
     const url = new URL(req.url ?? '/', 'http://x');
@@ -97,8 +97,8 @@ describe('GET /api/push/status', () => {
     expect(JSON.stringify(body)).not.toContain('privateKey');
   });
 
-  it('com HABBLAUD_PUSH=0 nenhuma rota de push existe', async () => {
-    const s = await up({ env: { HABBLAUD_PUSH: '0' } });
+  it('com MUNDO_PUSH=0 nenhuma rota de push existe', async () => {
+    const s = await up({ env: { MUNDO_PUSH: '0' } });
     for (const path of ['/api/push/status', '/api/push/subscribe', '/api/push/test']) {
       expect((await request(s.base, path, { headers: LOCAL })).status).toBe(404);
     }
@@ -109,7 +109,7 @@ describe('GET /api/push/status', () => {
     // O guard do upstream apanha o Host desconhecido antes de a rota existir; com um Host permitido mas não
     // loopback, a trava da própria rota responde 403.
     expect((await request(s.base, '/api/push/status', { headers: { Host: 'mau.example' } })).status).toBe(403);
-    expect((await request(s.base, '/api/push/status', { headers: { Host: 'habblaud.lan' } })).status).toBe(403);
+    expect((await request(s.base, '/api/push/status', { headers: { Host: 'mundo-dos-robos.lan' } })).status).toBe(403);
   });
 
   it('só GET', async () => {
@@ -152,8 +152,8 @@ describe('POST /api/push/subscribe', () => {
     }
   });
 
-  it('HABBLAUD_PUSH_HOSTS alarga a lista', async () => {
-    const s = await up({ env: { HABBLAUD_PUSH_HOSTS: 'push.exemplo.pt' } });
+  it('MUNDO_PUSH_HOSTS alarga a lista', async () => {
+    const s = await up({ env: { MUNDO_PUSH_HOSTS: 'push.exemplo.pt' } });
     const r = await request(s.base, '/api/push/subscribe', { method: 'POST', headers: LOCAL, body: { endpoint: 'https://push.exemplo.pt/x', keys: KEYS } });
     expect(r.status).toBe(200);
   });
@@ -249,14 +249,14 @@ describe('POST /api/push/test', () => {
   });
 
   it('um corpo que não é JSON de motivo não vaza nem um pedaço na resposta', async () => {
-    const mau = '<html><body>Forbidden: /home/alguem/.habblaud/push-vapid.json</body></html>';
+    const mau = '<html><body>Forbidden: /home/alguem/.mundo-dos-robos/push-vapid.json</body></html>';
     const fetchMau = (async () => ({ status: 403, ok: false, text: async () => mau }) as Response) as unknown as typeof globalThis.fetch;
     const s = await up({ fetch: fetchMau });
     s.push!.subscribe({ endpoint: ENDPOINT, keys: KEYS });
     const r = await request(s.base, '/api/push/test', { method: 'POST', headers: LOCAL, body: { endpoint: ENDPOINT } });
     const body = r.json as { error: string };
     expect(body.error).toBe('sem motivo');
-    expect(JSON.stringify(r.json)).not.toContain('habblaud/push-vapid');
+    expect(JSON.stringify(r.json)).not.toContain('mundo-dos-robos/push-vapid');
   });
 });
 
@@ -302,10 +302,10 @@ describe('POST /api/push/state', () => {
     expect((await request(s.base, '/api/push/state', { method: 'POST', headers: LOCAL, body: { endpoint: 'https://192.0.2.1/x' } })).status).toBe(400);
   });
 
-  it('só POST, e com HABBLAUD_PUSH=0 não existe', async () => {
+  it('só POST, e com MUNDO_PUSH=0 não existe', async () => {
     const s = await up();
     expect((await request(s.base, '/api/push/state', { headers: LOCAL })).status).toBe(405);
-    const off = await up({ env: { HABBLAUD_PUSH: '0' } });
+    const off = await up({ env: { MUNDO_PUSH: '0' } });
     expect((await request(off.base, '/api/push/state', { method: 'POST', headers: LOCAL, body: { endpoint: ENDPOINT } })).status).toBe(404);
   });
 });

@@ -9,9 +9,9 @@
 //   o resto                       a página (dist/client) e a marca
 //
 // Configuração:
-//   HABBLAUD_PUBLICO_PORTA  liga a porta (ex.: 4749). Sem ela, desligada.
-//   HABBLAUD_PUBLICO_HOST   onde escuta (padrão 127.0.0.1: o Caddy no mesmo computador é quem publica).
-//   HABBLAUD_PUBLICO_URL    endereço que o público usa (ex.: https://mundo.programer.site): monta os links pessoais.
+//   MUNDO_PUBLICO_PORTA  liga a porta (ex.: 4749). Sem ela, desligada.
+//   MUNDO_PUBLICO_HOST   onde escuta (padrão 127.0.0.1: o Caddy no mesmo computador é quem publica).
+//   MUNDO_PUBLICO_URL    endereço que o público usa (ex.: https://mundo.programer.site): monta os links pessoais.
 import http, { type IncomingMessage, type ServerResponse } from 'node:http';
 import type { AccessInfo } from '../../shared/types';
 import type { Hub } from '../http/sse';
@@ -28,13 +28,13 @@ export interface PublicoConfig {
 
 /** Lê a configuração da porta pública. Undefined = desligada. Erro = valor inválido (o servidor avisa e não liga). */
 export function parsePublicoConfig(env: NodeJS.ProcessEnv): { config?: PublicoConfig; aviso?: string } {
-  const raw = env.HABBLAUD_PUBLICO_PORTA?.trim();
+  const raw = env.MUNDO_PUBLICO_PORTA?.trim();
   if (!raw) return {};
   const porta = Number.parseInt(raw, 10);
-  if (!/^\d+$/.test(raw) || porta < 1 || porta > 65535) return { aviso: `HABBLAUD_PUBLICO_PORTA inválida (${raw}): porta pública desligada.` };
-  const host = env.HABBLAUD_PUBLICO_HOST?.trim() || '127.0.0.1';
-  const url = env.HABBLAUD_PUBLICO_URL?.trim().replace(/\/+$/, '');
-  if (url && !/^https?:\/\/[^\s/]+/.test(url)) return { aviso: `HABBLAUD_PUBLICO_URL inválida (${url}): porta pública desligada.` };
+  if (!/^\d+$/.test(raw) || porta < 1 || porta > 65535) return { aviso: `MUNDO_PUBLICO_PORTA inválida (${raw}): porta pública desligada.` };
+  const host = env.MUNDO_PUBLICO_HOST?.trim() || '127.0.0.1';
+  const url = env.MUNDO_PUBLICO_URL?.trim().replace(/\/+$/, '');
+  if (url && !/^https?:\/\/[^\s/]+/.test(url)) return { aviso: `MUNDO_PUBLICO_URL inválida (${url}): porta pública desligada.` };
   return { config: { porta, host, ...(url ? { url } : {}) } };
 }
 
@@ -99,7 +99,7 @@ export function iniciarPortaPublica(config: PublicoConfig, deps: PortaPublicaDep
   server.on('error', (err: NodeJS.ErrnoException) => {
     log.error(
       err.code === 'EADDRINUSE'
-        ? `Porta pública: a porta ${config.porta} já está em uso (troque HABBLAUD_PUBLICO_PORTA).`
+        ? `Porta pública: a porta ${config.porta} já está em uso (troque MUNDO_PUBLICO_PORTA).`
         : `Porta pública: ${errMsg(err)}`,
     );
   });

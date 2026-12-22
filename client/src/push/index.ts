@@ -17,7 +17,7 @@ export interface PushStatus {
 }
 
 /** Mensagem do service worker a pedir à página que vá a um caminho (toque na notificação com a app já aberta). */
-export const OPEN_MESSAGE = 'habblaud-push-open';
+export const OPEN_MESSAGE = 'mundo-dos-robos-push-open';
 
 /**
  * O caminho que uma mensagem do service worker pede, ou undefined quando não é para nós. Função pura: é o que se pode

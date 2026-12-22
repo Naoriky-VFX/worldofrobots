@@ -1,11 +1,11 @@
 // (Mundo dos Robôs) Vigia do OpenCode pelo banco local, sem servidor e sem configurar nada: o app, o CLI e a extensão
-// do VS Code gravam tudo em ~/.local/share/opencode/opencode.db (ou OPENCODE_DATA_DIR / HABBLAUD_OPENCODE_DB).
+// do VS Code gravam tudo em ~/.local/share/opencode/opencode.db (ou OPENCODE_DATA_DIR / MUNDO_OPENCODE_DB).
 // A cada `intervaloMs` lê SÓ as tabelas session_v2 (sessões) e session_part (ferramentas) — nunca as de conta,
 // credencial ou segredo do mesmo banco — e manda pela fonte de agentes externos (sources/external/):
 //   - sessão mexida há pouco: `start` na sala da pasta dela (subagente = sessão com parent_id);
 //   - ferramenta nova: `activity` no formato do Claude Code (describeOpenCodeTool), o mesmo texto da fonte ao vivo;
 //   - sessão parada por `paradoMs`: `idle`.
-// Com HABBLAUD_OPENCODE_URL (a fonte ao vivo de sources/opencode/source.ts) este vigia não liga, para não duplicar.
+// Com MUNDO_OPENCODE_URL (a fonte ao vivo de sources/opencode/source.ts) este vigia não liga, para não duplicar.
 // O Kilo Code novo é derivado do OpenCode e grava igual em ~/.local/share/kilo/kilo.db, no esquema anterior
 // (tabelas session e part, com o tipo dentro do JSON): o mesmo vigia serve aos dois (opções tool/label).
 import { existsSync } from 'node:fs';
@@ -34,14 +34,14 @@ function esquemaDo(db: ReturnType<AbrirBanco>): Esquema | undefined {
 
 /** O banco do Kilo Code desta máquina, se existir. */
 export function bancoKilo(env: NodeJS.ProcessEnv, home: string): string | undefined {
-  const candidatos = [env.HABBLAUD_KILO_DB, env.XDG_DATA_HOME && join(env.XDG_DATA_HOME, 'kilo', 'kilo.db'), join(home, '.local', 'share', 'kilo', 'kilo.db')];
+  const candidatos = [env.MUNDO_KILO_DB, env.XDG_DATA_HOME && join(env.XDG_DATA_HOME, 'kilo', 'kilo.db'), join(home, '.local', 'share', 'kilo', 'kilo.db')];
   return candidatos.find((p): p is string => !!p && existsSync(p));
 }
 
 /** O banco do OpenCode desta máquina, se existir. */
 export function bancoOpenCode(env: NodeJS.ProcessEnv, home: string): string | undefined {
   const candidatos = [
-    env.HABBLAUD_OPENCODE_DB,
+    env.MUNDO_OPENCODE_DB,
     env.OPENCODE_DATA_DIR && join(env.OPENCODE_DATA_DIR, 'opencode.db'),
     env.XDG_DATA_HOME && join(env.XDG_DATA_HOME, 'opencode', 'opencode.db'),
     join(home, '.local', 'share', 'opencode', 'opencode.db'),

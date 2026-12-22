@@ -6,7 +6,7 @@ import { VISUAIS_MAPA, type VisualMapa } from './prefs';
 import { tr } from '../../../shared/i18n';
 
 /** Agente em foco guardado para depois do recarregamento (só nesta aba). */
-export const FOCO_KEY = 'habblaud:foco-ao-trocar-visual';
+export const FOCO_KEY = 'mundo:foco-ao-trocar-visual';
 
 export function nomeDoVisual(v: VisualMapa): string {
   return v === 'escritorio' ? tr('Escritório clássico') : v === 'cidade-2d' ? tr('Cidade 2D') : v === 'cidade-cartoon' ? tr('Cidade Cartoon HD') : tr('Cidade 3D');

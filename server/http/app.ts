@@ -59,12 +59,12 @@ export interface ApiDeps {
   /**
    * Rotas das mensagens pelo escritório (/api/messages, a caixa de entrada do plugin em /api/mod/inbox e a do auxiliar
    * do Codex em /api/codex/bridge/*, server/messages/http.ts). Só existem com ServerConfig.messages (a trava do
-   * terminal e HABBLAUD_MENSAGENS); a trava do Host local é conferida aqui antes de chamá-las.
+   * terminal e MUNDO_MENSAGENS); a trava do Host local é conferida aqui antes de chamá-las.
    */
   messages?: (req: IncomingMessage, res: ServerResponse, path: string) => void;
   /**
    * Terminal interativo e ações nos agentes (/api/pty/*, POST /api/agents/:id/stop|takeover; http/pty.ts).
-   * Ausente = desligado (sem HABBLAUD_PTY=1, Docker, sem node-pty ou sem bind local).
+   * Ausente = desligado (sem MUNDO_PTY=1, Docker, sem node-pty ou sem bind local).
    */
   pty?: (req: IncomingMessage, res: ServerResponse, path: string) => void;
   /**
@@ -75,18 +75,18 @@ export interface ApiDeps {
   codexLive?: CodexLive;
   /**
    * Agentes externos (ferramentas sem suporte próprio, ex.: Grok): recebe POST /api/external/events
-   * (server/external/http.ts). Ausente (HABBLAUD_EXTERNAL=0) = a rota responde 404. Mesma trava dos eventos do Codex.
+   * (server/external/http.ts). Ausente (MUNDO_EXTERNAL=0) = a rota responde 404. Mesma trava dos eventos do Codex.
    */
   externalLive?: ExternalLive;
   /**
    * (Mundo dos Robôs) Conector de bots: POST /api/bots/ola e /api/bots/evento (server/bots/http.ts). Ausente
-   * (HABBLAUD_BOTS=0) = as rotas respondem 404. Mesma trava dos eventos externos: só do próprio computador.
+   * (MUNDO_BOTS=0) = as rotas respondem 404. Mesma trava dos eventos externos: só do próprio computador.
    */
   botsLive?: BotsLive;
   /** (Mundo dos Robôs) Quem vê o quê de fora (server/publico/http.ts): só o dono, pelo próprio computador. */
   publico?: PublicoDeps;
   /**
-   * Chave local do hook do Codex (server/codex/key.ts): fora do Docker, ~/.habblaud/codex-hook.key; no Docker, o arquivo
+   * Chave local do hook do Codex (server/codex/key.ts): fora do Docker, ~/.mundo-dos-robos/codex-hook.key; no Docker, o arquivo
    * que o docker:up monta. Sem ela, nenhuma chamada do hook vinda de fora do loopback é aceita.
    */
   codexHookKey?: Buffer;
@@ -124,19 +124,14 @@ export interface ApiDeps {
   };
   /**
    * Porta remota com login (http/remote.ts): `is` diz se a requisição chegou por ela (já autenticada); `allows`, o que
-   * HABBLAUD_REMOTE_ALLOW libera. Requisição remota nunca vale pelo Host: só pelo que `allows` liberar.
+   * MUNDO_REMOTE_ALLOW libera. Requisição remota nunca vale pelo Host: só pelo que `allows` liberar.
    */
   remote?: { is(req: IncomingMessage): boolean; allows(feature: RemoteFeature): boolean };
   /**
-   * Rotas do Habblaud World (/api/world/*, server/world/http.ts). Ausente = HABBLAUD_WORLD=0: 404 em todas. Só pela porta
-   * local com Host local: pela porta do celular, nem com login (403 `local_only`).
-   */
-  world?: (req: IncomingMessage, res: ServerResponse, url: URL) => void;
-  /**
-   * Rotas das notificações push (/api/push/*, server/push/routes.ts). Ausente = HABBLAUD_PUSH=0 ou sem chave VAPID:
+   * Rotas das notificações push (/api/push/*, server/push/routes.ts). Ausente = MUNDO_PUSH=0 ou sem chave VAPID:
    * 404 em todas, e a página não mostra a seção. `allowed` leva a trava desta porta já conferida aqui (nenhum arquivo
    * de server/push/ lê o cabeçalho Host): na porta local, Host loopback; na remota, o login que o gate conferiu —
-   * receber avisos é o que a página remota já faz pelo SSE, então não há recurso novo em HABBLAUD_REMOTE_ALLOW.
+   * receber avisos é o que a página remota já faz pelo SSE, então não há recurso novo em MUNDO_REMOTE_ALLOW.
    */
   push?: (req: IncomingMessage, res: ServerResponse, url: URL, allowed: boolean) => boolean;
 }
@@ -318,12 +313,12 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
   const isRemote = (req: IncomingMessage): boolean => !!deps.remote?.is(req);
   /**
    * A trava "pelo próprio computador": na porta local, o Host precisa ser loopback (como antes); na porta remota, só o
-   * que HABBLAUD_REMOTE_ALLOW liberar (`feature` ausente = nunca pela porta remota).
+   * que MUNDO_REMOTE_ALLOW liberar (`feature` ausente = nunca pela porta remota).
    */
   const trusted = (req: IncomingMessage, feature?: RemoteFeature): boolean =>
     isRemote(req) ? !!feature && !!deps.remote?.allows(feature) : isLoopbackHost(req.headers.host);
   const denied = (req: IncomingMessage, localMessage: string): string =>
-    isRemote(req) ? tr('não liberado no acesso remoto (veja HABBLAUD_REMOTE_ALLOW)') : localMessage;
+    isRemote(req) ? tr('não liberado no acesso remoto (veja MUNDO_REMOTE_ALLOW)') : localMessage;
 
   const methodNotAllowed = (res: ServerResponse, allow: string) => {
     res.setHeader('Allow', allow);
@@ -389,18 +384,6 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       sendJson(res, 403, { error: tr('rota só do próprio computador (hooks, plugins e o auxiliar do host)') });
       return true;
     }
-    if (path === '/api/world' || path.startsWith('/api/world/')) {
-      // A conta do Habblaud World age em seu nome: só o próprio computador, como o terminal. O Host local sozinho não
-      // basta (o Tailscale chega pelo loopback e o Host se imita): a porta remota nunca passa, nem com login.
-      if (!deps.world) {
-        req.resume();
-        sendJson(res, 404, { error: tr('rota desconhecida') });
-      } else if (isRemote(req) || !isLoopbackHost(req.headers.host)) {
-        req.resume();
-        sendJson(res, 403, { error: { code: 'local_only', message: tr('o Habblaud World só é usado pelo próprio computador (http://localhost)') } });
-      } else deps.world(req, res, url);
-      return true;
-    }
     if (path === '/api/push' || path.startsWith('/api/push/')) {
       if (!deps.push) {
         req.resume();
@@ -458,7 +441,6 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
           messages: !!deps.messages && trusted(req, 'messages'),
           terminal: !!terminals && trusted(req, 'terminal'),
           spawn: !!deps.spawn && trusted(req, 'spawn'),
-          world: !!deps.world && !!deps.terminal && !remote && isLoopbackHost(req.headers.host),
         };
         sendJson(res, 200, access);
       }
@@ -726,7 +708,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
       // As mensagens entram na sessão como se você as tivesse digitado: a mesma trava (recurso ligado + Host local).
       if (!deps.messages) {
         sendJson(res, 403, {
-          error: tr('mensagens pelo escritório desligadas: só funcionam com o Mundo dos Robôs acessível apenas pelo próprio computador (e sem HABBLAUD_MENSAGENS=0)'),
+          error: tr('mensagens pelo escritório desligadas: só funcionam com o Mundo dos Robôs acessível apenas pelo próprio computador (e sem MUNDO_MENSAGENS=0)'),
         });
       } else if (!trusted(req, 'messages')) {
         sendJson(res, 403, { error: denied(req, tr('mensagens só são mandadas pelo próprio computador (http://localhost ou http://127.0.0.1)')) });
@@ -782,7 +764,7 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
     if (path === '/api/demo') {
       // Liga o modo demonstração para todo mundo: só pelo computador (o celular com login só vê o que foi liberado).
       if (method !== 'POST') methodNotAllowed(res, 'POST');
-      else if (isRemote(req)) sendJson(res, 403, { error: tr('não liberado no acesso remoto (veja HABBLAUD_REMOTE_ALLOW)') });
+      else if (isRemote(req)) sendJson(res, 403, { error: tr('não liberado no acesso remoto (veja MUNDO_REMOTE_ALLOW)') });
       else handleDemo(req, res).catch((err) => fail(res, err));
       return true;
     }

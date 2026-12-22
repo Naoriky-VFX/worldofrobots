@@ -15,7 +15,7 @@ export interface PublicoDeps {
   store: Compartilhamento;
   /** As famílias de agora (do snapshot), já com a visibilidade valendo. */
   familias: () => readonly FamiliaInfo[];
-  /** Endereço público (HABBLAUD_PUBLICO_URL ou a porta pública); ausente = porta pública desligada. */
+  /** Endereço público (MUNDO_PUBLICO_URL ou a porta pública); ausente = porta pública desligada. */
   endereco?: string;
 }
 

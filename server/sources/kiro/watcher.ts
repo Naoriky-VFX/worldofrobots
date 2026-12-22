@@ -12,7 +12,7 @@ import { VigiaCline, type ClineWatcherBase } from '../cline/watcher';
 /** Banco do Kiro CLI desta máquina, se existir. */
 export function bancoKiro(env: NodeJS.ProcessEnv, home: string): string | undefined {
   const candidatos = [
-    env.HABBLAUD_KIRO_DB,
+    env.MUNDO_KIRO_DB,
     env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'kiro-cli', 'data.sqlite3'),
     join(home, '.local', 'share', 'kiro-cli', 'data.sqlite3'),
     join(home, 'Library', 'Application Support', 'kiro-cli', 'data.sqlite3'),

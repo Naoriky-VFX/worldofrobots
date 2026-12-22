@@ -4,11 +4,11 @@
 //   - conversa nova com pasta de projeto: `start` (o robô chega na sala do projeto);
 //   - ferramenta nova: `activity` com o resumo que o Antigravity mostra (o robô trabalha);
 //   - banco parado por `paradoMs`: `idle` (o robô vai passear).
-// A conversa some sozinha pelo prazo da fonte externa (HABBLAUD_EXTERNAL_TTL). Subagentes (o navegador) entram como
+// A conversa some sozinha pelo prazo da fonte externa (MUNDO_EXTERNAL_TTL). Subagentes (o navegador) entram como
 // robôs próprios, com o título "Subagente do Antigravity".
 //
-// Pastas: ~/.gemini/antigravity/conversations e ~/.gemini/antigravity-cli/conversations, ou HABBLAUD_ANTIGRAVITY_DIRS
-// (separadas por `;` no Windows e `:` nos outros). HABBLAUD_ANTIGRAVITY=0 desliga.
+// Pastas: ~/.gemini/antigravity/conversations e ~/.gemini/antigravity-cli/conversations, ou MUNDO_ANTIGRAVITY_DIRS
+// (separadas por `;` no Windows e `:` nos outros). MUNDO_ANTIGRAVITY=0 desliga.
 import { existsSync, readdirSync, statSync } from 'node:fs';
 import { delimiter, join } from 'node:path';
 import type { ActivityKind } from '../../../shared/types';
@@ -23,7 +23,7 @@ const ID_RE = /^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.
 
 /** Pastas de conversas do Antigravity desta máquina (as que existem). */
 export function pastasAntigravity(env: NodeJS.ProcessEnv, home: string): string[] {
-  const dadas = env.HABBLAUD_ANTIGRAVITY_DIRS?.split(delimiter).map((s) => s.trim()).filter(Boolean);
+  const dadas = env.MUNDO_ANTIGRAVITY_DIRS?.split(delimiter).map((s) => s.trim()).filter(Boolean);
   const lista = dadas?.length
     ? dadas
     : [join(home, '.gemini', 'antigravity', 'conversations'), join(home, '.gemini', 'antigravity-cli', 'conversations')];

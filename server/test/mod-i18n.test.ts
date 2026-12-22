@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it } from 'vitest';
-import { setLanguage, tr } from '../../mod/habblaud/hooks/i18n';
+import { setLanguage, tr } from '../../mod/mundo-dos-robos/hooks/i18n';
 import { EN } from '../../shared/locales/en';
 import { ES } from '../../shared/locales/es';
 import { FR } from '../../shared/locales/fr';
@@ -8,7 +8,7 @@ import { FR } from '../../shared/locales/fr';
 afterEach(() => setLanguage(undefined));
 
 describe('traduções isoladas do mod', () => {
-  it('aceita HABBLAUD_LANG regional e preserva o português sem idioma suportado', () => {
+  it('aceita MUNDO_LANG regional e preserva o português sem idioma suportado', () => {
     setLanguage(' en_US.UTF-8 ');
     expect(tr('🏢 {0} precisa de você em {1}', ['Marina', 'shop'])).toBe('🏢 Marina needs you in shop');
     setLanguage('de');
@@ -18,7 +18,7 @@ describe('traduções isoladas do mod', () => {
   });
 
   it('mantém todas as chaves do mod iguais aos dicionários compartilhados', () => {
-    const source = readFileSync(new URL('../../mod/habblaud/hooks/register.ts', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('../../mod/mundo-dos-robos/hooks/register.ts', import.meta.url), 'utf8');
     const keys = [...source.matchAll(/\btr\('([^']+)'/g)].map((m) => m[1]);
     expect(keys.length).toBeGreaterThan(10);
     for (const [locale, dict] of Object.entries({ en: EN, es: ES, fr: FR })) {

@@ -1,6 +1,6 @@
 // Instala (ou remove) o Mundo dos Robôs como serviço de usuário do systemd (Linux e WSL com systemd). Roda no HOST, com tsx:
 //
-//   npm run service:install     # grava ~/.config/systemd/user/habblaud.service e liga o serviço
+//   npm run service:install     # grava ~/.config/systemd/user/mundo-dos-robos.service e liga o serviço
 //   npm run service:uninstall   # desliga o serviço e apaga a unit
 //   npm run service:status      # mostra a unit, se está ligada e se o linger está ativo
 //   (opções: --dry-run, --port <n>, --force)
@@ -8,7 +8,7 @@
 // A unit roda `node dist/server/index.js` (o mesmo que `npm start`), com o node que rodou o instalador, a pasta
 // deste projeto e o PATH de quem instalou (assim o servidor acha `claude` e `codex`). O instalador não roda o build:
 // antes, `npm run build`. Depois de um `git pull`: `npm install`, `npm run build` e
-// `systemctl --user restart habblaud` (ou o botão "Atualizar agora" do Sobre, que faz isso e sai com o código 75 para o
+// `systemctl --user restart mundo-dos-robos` (ou o botão "Atualizar agora" do Sobre, que faz isso e sai com o código 75 para o
 // Restart=on-failure religar).
 //
 // A primeira linha da unit é uma marca. Uma unit sem a marca (feita à mão) só é trocada ou apagada com --force.
@@ -23,9 +23,9 @@ import { tildify } from './statusline-install';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const SERVER_ENTRY = join(ROOT, 'dist', 'server', 'index.js');
-export const SERVICE_NAME = 'habblaud.service';
+export const SERVICE_NAME = 'mundo-dos-robos.service';
 /** Primeira linha da unit gerada aqui: é por ela que o instalador sabe que a unit é dele. */
-export const MARK = '# habblaud: npm run service:install';
+export const MARK = '# mundo-dos-robos: npm run service:install';
 export const DEFAULT_PORT = 4747;
 
 // ---------------------------------------------------------------------------------------------
@@ -61,8 +61,8 @@ export function buildUnit(o: UnitOptions): string {
   }
   // No ExecStart o `$` expande variáveis; `$$` é o `$` literal.
   const exec = [o.nodePath, o.serverEntry].map((w) => quoteWord(w.replace(/\$/g, () => '$$'))).join(' ');
-  // HABBLAUD_RESTART_ON_EXIT=1: o "Atualizar agora" pode encerrar o processo depois do build, porque o Restart= o religa.
-  const env = [`PATH=${o.pathEnv}`, 'HABBLAUD_RESTART_ON_EXIT=1', ...(o.port ? [`HABBLAUD_PORT=${o.port}`] : [])].map((e) => `Environment=${quoteWord(e)}`);
+  // MUNDO_RESTART_ON_EXIT=1: o "Atualizar agora" pode encerrar o processo depois do build, porque o Restart= o religa.
+  const env = [`PATH=${o.pathEnv}`, 'MUNDO_RESTART_ON_EXIT=1', ...(o.port ? [`MUNDO_PORT=${o.port}`] : [])].map((e) => `Environment=${quoteWord(e)}`);
   return [
     MARK,
     '[Unit]',
@@ -112,7 +112,7 @@ export function planUninstall(existing: string | undefined, force: boolean): Uni
 
 /** Porta gravada na unit por um install --port (a unit sem ela usa o padrão do servidor). */
 export function portOf(unit: string): number | undefined {
-  const m = /^Environment="HABBLAUD_PORT=(\d+)"$/m.exec(unit);
+  const m = /^Environment="MUNDO_PORT=(\d+)"$/m.exec(unit);
   return m ? Number(m[1]) : undefined;
 }
 
@@ -129,7 +129,7 @@ const USAGE = tr(`Uso: npm run service:<install|uninstall|status> [-- opções]
 Opções:
   --dry-run     mostra o que mudaria, sem gravar nem chamar o systemctl (install e uninstall)
   --port <n>    porta do Mundo dos Robôs no serviço (padrão: a do servidor, {0})
-  --force       troca ou apaga uma unit habblaud.service que não foi gerada por este instalador
+  --force       troca ou apaga uma unit mundo-dos-robos.service que não foi gerada por este instalador
   -h, --help    mostra esta ajuda
 
 Só Linux e WSL com systemd. A unit fica em ~/.config/systemd/user/{1}.`, [DEFAULT_PORT, SERVICE_NAME]);

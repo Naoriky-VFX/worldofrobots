@@ -28,7 +28,7 @@ A cidade tem três bairros:
 2. **Bairro dos Bots.** Cada **bot de IA** (por exemplo o Geralt, um bot de WhatsApp) tem **um prédio próprio**, e cada parte do "cérebro" dele é um robô.
 3. **Parque.** Brinquedos de todos: parque de diversões, clube de piscina, bar, quadras, fliperamas e o lounge.
 
-O código vem do projeto open source **habblaud** (licença MIT, em `trabalho/LICENSE`). É o mesmo de onde você partiu para fazer o Geralt.
+O código vem do projeto open source **mundo-dos-robos** (licença MIT, em `trabalho/LICENSE`). É o mesmo de onde você partiu para fazer o Geralt.
 
 ## 2. O mais importante: nada é fixo, tudo nasce na hora
 

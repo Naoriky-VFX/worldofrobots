@@ -1,7 +1,7 @@
 # Escritório BSPA (robozinhos)
 
 ## Iniciar no Windows
-Extraia o ZIP inteiro. Com Node.js 22.12 ou superior instalado, abra INICIAR-BSPA.cmd. Mantenha a janela aberta e visite http://127.0.0.1:4747. Ctrl+C encerra o servidor. Se a porta já estiver ocupada, escolha outra com HABBLAUD_PORT. O programa original pode detectar sessões locais das ferramentas compatíveis. Consulte README.pt-BR.md para configurações e privacidade.
+Extraia o ZIP inteiro. Com Node.js 22.12 ou superior instalado, abra INICIAR-BSPA.cmd. Mantenha a janela aberta e visite http://127.0.0.1:4747. Ctrl+C encerra o servidor. Se a porta já estiver ocupada, escolha outra com MUNDO_PORT. O programa original pode detectar sessões locais das ferramentas compatíveis. Consulte README.pt-BR.md para configurações e privacidade.
 
 ## Conectar o BSPA
 O escritório acompanha sessões reais. O BSPA precisa emitir eventos para tarefas que não aparecem nos coletores nativos. No diretório extraído, em outro terminal, substitua a pasta e os identificadores abaixo pelos dados da tarefa. Não envie credenciais. Use um ID por agente e mantenha a equipe e a pasta durante toda a sessão.

@@ -265,8 +265,8 @@ describe('guarda e filtro', () => {
 
   it('configuração da porta pública', () => {
     expect(parsePublicoConfig({})).toEqual({});
-    expect(parsePublicoConfig({ HABBLAUD_PUBLICO_PORTA: '4749' }).config).toEqual({ porta: 4749, host: '127.0.0.1' });
-    expect(parsePublicoConfig({ HABBLAUD_PUBLICO_PORTA: 'abc' }).aviso).toBeTruthy();
-    expect(parsePublicoConfig({ HABBLAUD_PUBLICO_PORTA: '4749', HABBLAUD_PUBLICO_URL: 'https://mundo.x/' }).config?.url).toBe('https://mundo.x');
+    expect(parsePublicoConfig({ MUNDO_PUBLICO_PORTA: '4749' }).config).toEqual({ porta: 4749, host: '127.0.0.1' });
+    expect(parsePublicoConfig({ MUNDO_PUBLICO_PORTA: 'abc' }).aviso).toBeTruthy();
+    expect(parsePublicoConfig({ MUNDO_PUBLICO_PORTA: '4749', MUNDO_PUBLICO_URL: 'https://mundo.x/' }).config?.url).toBe('https://mundo.x');
   });
 });

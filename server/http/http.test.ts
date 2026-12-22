@@ -49,7 +49,7 @@ async function start(extra: Partial<ApiDeps> = {}, officeExtra: Partial<OfficeDe
   hub.start();
   const api = createApiHandler({ office, hub, accounts, sources: () => [], version: '9.9.9', inDocker: false, ...extra });
   const serveStatic = createStaticHandler(dist);
-  const guard = createRequestGuard({ allowedHosts: new Set(['habblaud.lan']) });
+  const guard = createRequestGuard({ allowedHosts: new Set(['mundo-dos-robos.lan']) });
   const server = http.createServer((req, res) => {
     if (guard(req, res)) return;
     const url = new URL(req.url ?? '/', 'http://x');
@@ -178,11 +178,11 @@ describe('API HTTP', () => {
       expect(starts).toHaveLength(1);
       // Sem JSON (formulário de outro site): recusado antes de começar.
       expect((await fetch(`${own.base}/api/updates/apply`, { method: 'POST', body: '{}' })).status).toBe(415);
-      // Host liberado em HABBLAUD_ALLOWED_HOSTS (proxy, túnel, site público) não é o dono.
+      // Host liberado em MUNDO_ALLOWED_HOSTS (proxy, túnel, site público) não é o dono.
       const port = new URL(own.base).port;
-      const lan = await raw(own.base, '/api/updates/apply', { method: 'POST', headers: { Host: `habblaud.lan:${port}`, 'Content-Type': 'application/json' }, body: '{}' });
+      const lan = await raw(own.base, '/api/updates/apply', { method: 'POST', headers: { Host: `mundo-dos-robos.lan:${port}`, 'Content-Type': 'application/json' }, body: '{}' });
       expect(lan.status).toBe(403);
-      expect((await raw(own.base, '/api/updates/apply', { headers: { Host: `habblaud.lan:${port}` } })).status).toBe(403);
+      expect((await raw(own.base, '/api/updates/apply', { headers: { Host: `mundo-dos-robos.lan:${port}` } })).status).toBe(403);
       // Porta remota: nunca, nem com tudo liberado.
       expect((await fetch(`${remote.base}/api/updates/apply`, { method: 'POST', headers: JSON_HEADERS, body: '{}' })).status).toBe(403);
       expect((await fetch(`${remote.base}/api/updates/apply`)).status).toBe(403);
@@ -247,7 +247,7 @@ describe('API HTTP', () => {
     expect((await raw(env.base, '/api/health', { headers: { Host: `localhost:${port}` } })).status).toBe(200);
     expect((await raw(env.base, '/api/health', { headers: { Host: `[::1]:${port}` } })).status).toBe(200);
     expect((await raw(env.base, '/api/health', { headers: { Host: `192.168.0.10:${port}` } })).status).toBe(200);
-    expect((await raw(env.base, '/api/health', { headers: { Host: `habblaud.lan:${port}` } })).status).toBe(200);
+    expect((await raw(env.base, '/api/health', { headers: { Host: `mundo-dos-robos.lan:${port}` } })).status).toBe(200);
   });
 
   it('CSRF: POST exige JSON e origem local', async () => {
@@ -370,11 +370,11 @@ describe('personagem do projeto (PUT/DELETE /api/agents/:id/character)', () => {
     expect(((await res.json()) as { error: string }).error).toBe(`${other} já está no escritório em web`);
   });
 
-  it('403 com Host que não é local (mesmo liberado em HABBLAUD_ALLOWED_HOSTS); 405 para GET', async () => {
+  it('403 com Host que não é local (mesmo liberado em MUNDO_ALLOWED_HOSTS); 405 para GET', async () => {
     const port = new URL(env.base).port;
     const r = await raw(env.base, `/api/agents/${encodeURIComponent('.claude:1')}/character`, {
       method: 'PUT',
-      headers: { ...JSON_HEADERS, Host: `habblaud.lan:${port}` },
+      headers: { ...JSON_HEADERS, Host: `mundo-dos-robos.lan:${port}` },
       body: JSON.stringify({ name: 'Ana', seed: 1, parts: {} }),
     });
     expect(r.status).toBe(403);
@@ -451,10 +451,10 @@ describe('GET /api/mod/summary (mod do Claude Code)', () => {
 });
 
 describe('guarda de Host/Origin', () => {
-  const allowed = parseAllowedHosts(' Meu-Mac.local:4747 , habblaud.lan ');
+  const allowed = parseAllowedHosts(' Meu-Mac.local:4747 , mundo-dos-robos.lan ');
 
-  it('hostnameOf e HABBLAUD_ALLOWED_HOSTS', () => {
-    expect([...allowed]).toEqual(['meu-mac.local', 'habblaud.lan']);
+  it('hostnameOf e MUNDO_ALLOWED_HOSTS', () => {
+    expect([...allowed]).toEqual(['meu-mac.local', 'mundo-dos-robos.lan']);
     expect(hostnameOf('LocalHost:4747')).toBe('localhost');
     expect(hostnameOf('[::1]:4747')).toBe('::1');
     expect(hostnameOf('localhost:1')).toBe('localhost');
@@ -474,18 +474,18 @@ describe('guarda de Host/Origin', () => {
 
   it('isLoopbackHost: só localhost, *.localhost, 127.x e ::1 (terminal)', () => {
     for (const h of ['localhost:4747', 'LOCALHOST', 'app.localhost:1', '127.0.0.1:4747', '127.8.9.10', '[::1]:4747']) expect(isLoopbackHost(h)).toBe(true);
-    for (const h of [undefined, '', '10.0.0.5:4747', '192.168.0.10', '0.0.0.0:4747', 'habblaud.lan', 'meu-mac.local:4747', '[::]:4747', 'localhost.attacker.example', '127.0.0.1.nip.io', 'x y']) {
+    for (const h of [undefined, '', '10.0.0.5:4747', '192.168.0.10', '0.0.0.0:4747', 'mundo-dos-robos.lan', 'meu-mac.local:4747', '[::]:4747', 'localhost.attacker.example', '127.0.0.1.nip.io', 'x y']) {
       expect(isLoopbackHost(h)).toBe(false);
     }
   });
 
-  it('Origin: ausente, mesma origem ou HABBLAUD_ALLOWED_HOSTS; outra porta do localhost só no dev', () => {
+  it('Origin: ausente, mesma origem ou MUNDO_ALLOWED_HOSTS; outra porta do localhost só no dev', () => {
     expect(originAllowed(undefined, 'localhost:4747', allowed)).toBe(true);
     expect(originAllowed('http://localhost:4747', 'localhost:4747', allowed)).toBe(true);
     expect(originAllowed('http://localhost:5173', '127.0.0.1:4747', allowed)).toBe(false); // outra porta local
     expect(originAllowed('http://localhost:5173', '127.0.0.1:4747', allowed, true)).toBe(true); // modo dev (Vite)
     expect(originAllowed('http://127.0.0.1:8080', '127.0.0.1:4747', allowed)).toBe(false);
-    expect(originAllowed('http://habblaud.lan:9999', 'localhost:4747', allowed)).toBe(true); // nome liberado: porta ignorada
+    expect(originAllowed('http://mundo-dos-robos.lan:9999', 'localhost:4747', allowed)).toBe(true); // nome liberado: porta ignorada
     expect(originAllowed('http://192.168.0.10:4747', '192.168.0.10:4747', allowed)).toBe(true);
     expect(originAllowed('http://attacker.example', 'localhost:4747', allowed)).toBe(false);
     expect(originAllowed('http://1.2.3.4', 'localhost:4747', allowed)).toBe(false);

@@ -94,10 +94,10 @@ describe('salas', () => {
       new Map([
         ['1', '/p/empresa/applications/app'],
         ['2', '/p/outro/app'],
-        ['3', '/p/habblaud'],
+        ['3', '/p/mundo-dos-robos'],
       ]),
     );
-    expect([...names.values()]).toEqual(['applications/app', 'outro/app', 'habblaud']);
+    expect([...names.values()]).toEqual(['applications/app', 'outro/app', 'mundo-dos-robos']);
   });
 });
 

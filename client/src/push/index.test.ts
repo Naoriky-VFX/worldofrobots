@@ -31,6 +31,6 @@ describe('openRequestPath', () => {
 
   it('o nome da mensagem é o mesmo dos dois lados', () => {
     // O `sw.js` não passa pelo bundler, logo a cadeia está escrita lá à mão: se mudar, muda nos dois.
-    expect(OPEN_MESSAGE).toBe('habblaud-push-open');
+    expect(OPEN_MESSAGE).toBe('mundo-dos-robos-push-open');
   });
 });

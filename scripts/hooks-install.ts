@@ -5,18 +5,18 @@
 //   npm run hooks:status      # mostra, por conta, se está instalado, e se o Mundo dos Robôs está respondendo pedidos
 //   (opções: --dry-run, --node <caminho>, --port <n>, --timeout <s>)
 //
-// No Claude Code 2.1.287+ o mesmo hook vem pronto no plugin `habblaud-permissoes` do marketplace do
-// repositório (mod/habblaud-permissoes, que roda o MESMO script); este instalador fica para as versões
+// No Claude Code 2.1.287+ o mesmo hook vem pronto no plugin `mundo-dos-robos-permissoes` do marketplace do
+// repositório (mod/mundo-dos-robos-permissoes, que roda o MESMO script); este instalador fica para as versões
 // anteriores e para tirar instalações antigas.
 //
-// O hook (mod/habblaud-permissoes/hooks/permission-hook.mjs) deixa aprovar ou recusar pelo escritório os
+// O hook (mod/mundo-dos-robos-permissoes/hooks/permission-hook.mjs) deixa aprovar ou recusar pelo escritório os
 // pedidos de permissão ("Do you want to…"): o Claude Code continua mostrando o diálogo no terminal e vale o
 // que você responder primeiro. Sem o Mundo dos Robôs no ar ou sem nenhuma página aberta, o hook sai na hora e nada muda.
 //
 // Em <conta>/settings.json só a lista hooks.PermissionRequest muda: entra um grupo {matcher: "*", hooks:
-// [{type: "command", command: 'node "<Mundo dos Robôs>/mod/habblaud-permissoes/hooks/permission-hook.mjs"', timeout,
+// [{type: "command", command: 'node "<Mundo dos Robôs>/mod/mundo-dos-robos-permissoes/hooks/permission-hook.mjs"', timeout,
 // statusMessage}]} (os demais hooks e chaves ficam como estão). Antes de gravar, uma cópia vai para
-// settings.json.habblaud-backup-<data>. Rodar de novo atualiza o caminho/opções sem duplicar (e troca o
+// settings.json.mundo-dos-robos-backup-<data>. Rodar de novo atualiza o caminho/opções sem duplicar (e troca o
 // caminho antigo, scripts/permission-hook.mjs, de antes da 0.3, e o do nome antigo, mod/codetown-permissoes/).
 import { existsSync } from 'node:fs';
 import { homedir } from 'node:os';
@@ -27,12 +27,12 @@ import { detectNodeCommand, quotePath, readSettings, tildify, writeSettings, typ
 import { tr } from '../shared/i18n';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-export const HOOK_SCRIPT = join(ROOT, 'mod', 'habblaud-permissoes', 'hooks', 'permission-hook.mjs');
+export const HOOK_SCRIPT = join(ROOT, 'mod', 'mundo-dos-robos-permissoes', 'hooks', 'permission-hook.mjs');
 /** Onde o script ficava até a 0.2 (instalações antigas apontam para cá; o status avisa e manda reinstalar). */
 export const LEGACY_HOOK_SCRIPT = join(ROOT, 'scripts', 'permission-hook.mjs');
 /**
  * O hook é reconhecido pelo NOME do arquivo, em qualquer pasta: assim o caminho antigo (scripts/), o do nome
- * antigo (mod/codetown-permissoes/hooks/, que não existe mais) e o novo (mod/habblaud-permissoes/hooks/) contam
+ * antigo (mod/codetown-permissoes/hooks/, que não existe mais) e o novo (mod/mundo-dos-robos-permissoes/hooks/) contam
  * como "nosso", e install/uninstall trocam ou tiram qualquer um deles.
  */
 const HOOK_NAME = 'permission-hook.mjs';
@@ -43,7 +43,7 @@ export const DEFAULT_TIMEOUT_S = 300;
 const TIMEOUT_SLACK_S = 30;
 export const STATUS_MESSAGE = tr('Aguardando resposta no Mundo dos Robôs');
 
-const USAGE = tr('Uso: npm run hooks:<install|uninstall|status> [-- opções]\n\n  install     acrescenta o hook de permissão do Mundo dos Robôs em cada conta (faz backup do settings.json)\n  uninstall   tira o hook do Mundo dos Robôs de cada conta (os outros hooks ficam)\n  status      mostra se o hook está instalado e se o Mundo dos Robôs está respondendo pedidos\n\nOpções:\n  --dry-run        mostra o que mudaria, sem gravar nada\n  --node <cmd>     comando do node usado no hook (padrão: detectado no PATH)\n  --port <n>       porta do Mundo dos Robôs (padrão: HABBLAUD_PORT ou {0})\n  --timeout <s>    quanto o hook espera sua resposta no Mundo dos Robôs antes de devolver o pedido ao terminal\n                   (padrão: {1} s)\n  -h, --help       mostra esta ajuda\n\nContas: as mesmas do servidor (~/.claude* com projects/ ou sessions/, CLAUDE_CONFIG_DIR ou\nHABBLAUD_CLAUDE_DIRS).', [DEFAULT_PORT, DEFAULT_TIMEOUT_S]);
+const USAGE = tr('Uso: npm run hooks:<install|uninstall|status> [-- opções]\n\n  install     acrescenta o hook de permissão do Mundo dos Robôs em cada conta (faz backup do settings.json)\n  uninstall   tira o hook do Mundo dos Robôs de cada conta (os outros hooks ficam)\n  status      mostra se o hook está instalado e se o Mundo dos Robôs está respondendo pedidos\n\nOpções:\n  --dry-run        mostra o que mudaria, sem gravar nada\n  --node <cmd>     comando do node usado no hook (padrão: detectado no PATH)\n  --port <n>       porta do Mundo dos Robôs (padrão: MUNDO_PORT ou {0})\n  --timeout <s>    quanto o hook espera sua resposta no Mundo dos Robôs antes de devolver o pedido ao terminal\n                   (padrão: {1} s)\n  -h, --help       mostra esta ajuda\n\nContas: as mesmas do servidor (~/.claude* com projects/ ou sessions/, CLAUDE_CONFIG_DIR ou\nMUNDO_CLAUDE_DIRS).', [DEFAULT_PORT, DEFAULT_TIMEOUT_S]);
 
 // ---------------------------------------------------------------------------------------------
 // Funções puras (testadas em server/test/hooks-install.test.ts)
@@ -192,7 +192,7 @@ export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env):
   let command: RunOptions['command'] | undefined;
   let dryRun = false;
   let nodeCmd: string | undefined;
-  const envPort = Number.parseInt(env.HABBLAUD_PORT ?? '', 10);
+  const envPort = Number.parseInt(env.MUNDO_PORT ?? '', 10);
   let port = Number.isInteger(envPort) && envPort > 0 && envPort < 65_536 ? envPort : DEFAULT_PORT;
   let timeoutS = DEFAULT_TIMEOUT_S;
   for (let i = 0; i < argv.length; i++) {
@@ -230,7 +230,7 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
   const { env, home, out } = ctx;
   const dirs = discoverClaudeDirs(env, home);
   if (!dirs.length) {
-    out(tr('Nenhuma conta do Claude Code encontrada (~/.claude* com projects/ ou sessions/). Use HABBLAUD_CLAUDE_DIRS se estiverem em outro lugar.'));
+    out(tr('Nenhuma conta do Claude Code encontrada (~/.claude* com projects/ ou sessions/). Use MUNDO_CLAUDE_DIRS se estiverem em outro lugar.'));
     return 1;
   }
   const nodeCmd = opts.nodeCmd ?? detectNodeCommand(env, home);
@@ -288,7 +288,7 @@ export async function run(opts: RunOptions, ctx: RunContext): Promise<number> {
     const health = await (ctx.health ?? fetchHealth)(opts.port);
     if (!health) out(tr('Mundo dos Robôs em http://127.0.0.1:{0}: fora do ar (com ele parado, o hook sai na hora e o terminal segue normal).', [opts.port]));
     else if (health.permissions) out(tr('Mundo dos Robôs em http://127.0.0.1:{0}: respondendo pedidos de permissão (com alguma página aberta).', [opts.port]));
-    else out(tr('Mundo dos Robôs em http://127.0.0.1:{0}: no ar, mas responder pelo escritório está desligado (porta exposta na rede ou HABBLAUD_TERMINAL=0).', [opts.port]));
+    else out(tr('Mundo dos Robôs em http://127.0.0.1:{0}: no ar, mas responder pelo escritório está desligado (porta exposta na rede ou MUNDO_TERMINAL=0).', [opts.port]));
   }
   if (opts.command === 'install' && changed) {
     out('');

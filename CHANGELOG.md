@@ -8,10 +8,17 @@ O formato segue o [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), e
 [versionamento semântico](https://semver.org/lang/pt-BR/): correção sobe o último número (1.0.**1**), novidade sobe o
 do meio (1.**1**.0).
 
-O histórico anterior ao fork está no [repositório original](https://github.com/marmottajr/habblaud/blob/main/CHANGELOG.md).
+O histórico anterior ao fork não faz parte deste repositório (veja o crédito no fim do README).
 
 ## [Não lançado]
 
+- **Nomes próprios em tudo:** as variáveis de ambiente passam a ser `MUNDO_*` (ex.: `MUNDO_PORT`, `MUNDO_DATA_DIR`),
+  a pasta de dados padrão é `~/.mundo-dos-robos`, os plugins do Claude Code são `mundo-dos-robos`,
+  `mundo-dos-robos-permissoes` e `mundo-dos-robos-mensagens` (comando `/mundo-dos-robos`), o hook do Codex fica em
+  `mod/mundo-dos-robos-codex/` e o Docker usa o projeto, a imagem e o volume `mundo-dos-robos`. Depois de atualizar,
+  renomeie as variáveis e rode de novo `npm run mod:install` (e `npm run codex:install`, se usar o Codex).
+- **Saiu o serviço online herdado** (que vinha desligado): a conta, o prédio no mapa online, a cena da cidade online
+  e as rotas `/api/world/*`. Nada mais sai do computador para ele.
 - **Natal e Halloween na cidade** (2D, Cartoon HD e 3D): neve, árvore com presentes, luzinhas e gorros no Natal;
   abóboras, morcegos, céu arroxeado e chapéus de bruxa no Halloween. Segue a opção "Tema" das configurações.
 - **Cidade no idioma do app:** placas, botões, áreas e as falas mais comuns em inglês, espanhol e francês.
@@ -45,7 +52,7 @@ tempo real.
 ### Agentes que entram sozinhos
 
 Cada um é detectado pelos arquivos de sessão que ele mesmo grava, só leitura, sem nunca abrir credenciais. Todos podem
-ser desligados por uma variável `HABBLAUD_*=0`.
+ser desligados por uma variável `MUNDO_*=0`.
 
 - **Claude Code** (todas as contas do computador), **Codex** e **Grok Build**.
 - **Antigravity** (IDE e CLI): conversas em `~/.gemini/antigravity*/conversations`; o navegador entra como subagente.
@@ -73,7 +80,7 @@ ser desligados por uma variável `HABBLAUD_*=0`.
   ponto verde quando alguém trabalha; o mapa escurece as salas das outras famílias. No celular, viram uma lista.
 - **Conector de bots** (`POST /api/bots/ola` e `POST /api/bots/evento`, só do próprio computador): qualquer bot ganha
   prédio, botão e uma turma de robôs, cada um com nome, função, cor e objeto. Sem sinal de vida por 3 minutos, o bot é
-  dado como desligado. Guia em `docs/CONECTOR-DE-BOTS.md`. `HABBLAUD_BOTS=0` desliga.
+  dado como desligado. Guia em `docs/CONECTOR-DE-BOTS.md`. `MUNDO_BOTS=0` desliga.
 - **Adaptador do Geralt:** lê o servidor público (anônimo) do bot Geralt e põe a equipe dele no mundo, sem mudar nada
   no bot.
 - **Robôs de bot** com a cor do bot no mapa e no feed, e cartão sem as ações de sessão (terminal, mensagem, editar,
@@ -84,9 +91,9 @@ ser desligados por uma variável `HABBLAUD_*=0`.
 - **Tour** (a câmera passa de robô em robô, primeiro quem está trabalhando) e **Nomes** (liga e desliga os nomes).
 - **Quem vê o mundo:** em Configurações, cada família fica como "Visitantes veem" ou "Só você vê"; links pessoais
   (`?convite=`) mostram só uma família e podem ser cancelados a qualquer hora.
-- **Porta de visitantes** (`HABBLAUD_PUBLICO_PORTA`): só leitura e sempre filtrada, sem e-mail, pasta, uso das contas
+- **Porta de visitantes** (`MUNDO_PUBLICO_PORTA`): só leitura e sempre filtrada, sem e-mail, pasta, uso das contas
   nem detalhes.
-- O serviço online herdado (`HABBLAUD_WORLD`) vem **desligado**: o botão "Mundo" agora é o do Mundo dos Robôs.
+- O serviço online herdado vem **desligado**: o botão "Mundo" agora é o do Mundo dos Robôs.
 
 ### Nome, versão e instalação
 

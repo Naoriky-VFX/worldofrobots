@@ -36,7 +36,6 @@ import type { NameStore, StoredCharacter } from './names';
 import { ROOM_NAME_MAX } from './room-aliases';
 import { normalizeCwd, roomDisplayNames, SlotAllocator } from './rooms';
 import { tr } from '../../shared/i18n';
-import type { WorldMeta } from '../../shared/world/api';
 
 export const OFFLINE_GRACE_MS = 20_000;
 export const DONE_GRACE_MS = 25_000;
@@ -60,7 +59,7 @@ export interface OfficeDeps {
   names: NameStore;
   /** Nome escolhido pelo usuário para a sala da pasta (model/room-aliases.ts), se houver. */
   roomAlias?: (path: string) => string | undefined;
-  /** Nomeia a sala com o título da sessão do agente principal quando não há apelido (HABBLAUD_ROOM_TITLES). */
+  /** Nomeia a sala com o título da sessão do agente principal quando não há apelido (MUNDO_ROOM_TITLES). */
   roomTitles?: boolean;
   version: string;
   /** Build do cliente servido (ver OfficeSnapshot.meta.build); ausente no modo dev e nos testes. */
@@ -84,8 +83,6 @@ export interface OfficeDeps {
   updates?: () => UpdateStatus;
   /** Terminais interativos (PtyManager): estado do recurso e os abertos. */
   ptys?: () => { status: PtyStatus; list: PtyInfo[] };
-  /** Habblaud World (WorldService.meta; ver OfficeSnapshot.meta.world). */
-  world?: () => WorldMeta;
   /** (Mundo dos Robôs) Nomes dos robôs de bot: nunca sorteados para um agente de programação (nomes não se repetem). */
   reservedNames?: () => Iterable<string>;
   /** (Mundo dos Robôs) As famílias para o snapshot (BotsHub.familias), a partir dos agentes do snapshot. */
@@ -1142,7 +1139,6 @@ export class Office {
         messages: this.deps.messages !== undefined,
         ...(ptys ? { pty: ptys.status } : {}),
         updates: this.deps.updates?.(),
-        ...(this.deps.world ? { world: this.deps.world() } : {}),
       },
     };
   }

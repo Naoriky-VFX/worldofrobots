@@ -14,7 +14,7 @@ export const DEMO_COMMANDS: readonly SessionCommand[] = [
   { name: 'rename', description: 'Rename the current conversation', source: 'builtin' },
   { name: 'security-review', description: 'Complete a security review of the pending changes on the current branch', source: 'builtin' },
   { name: 'usage', description: 'Show session cost, plan usage, and activity stats', source: 'builtin' },
-  { name: 'habblaud', description: 'Resumo do escritório do Mundo dos Robôs', source: 'plugin' },
+  { name: 'mundo-dos-robos', description: 'Resumo do escritório do Mundo dos Robôs', source: 'plugin' },
   { name: 'revisar-pr', description: 'Revisa o pull request aberto no branch atual', source: 'user' },
 ];
 

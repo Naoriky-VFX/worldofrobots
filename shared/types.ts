@@ -5,7 +5,6 @@
 // Renomear/remover campos quebra servidor, mundo e UI ao mesmo tempo.
 
 import type { AppearanceParts } from './appearance';
-import type { WorldMeta } from './world/api';
 
 export type AgentKind = 'main' | 'sub';
 
@@ -224,7 +223,7 @@ export interface AgentInfo {
    */
   permission?: PermissionRequestInfo;
   /**
-   * Dá para mandar mensagem a este agente pelo Mundo dos Robôs (só principais): a sessão tem o plugin habblaud-mensagens
+   * Dá para mandar mensagem a este agente pelo Mundo dos Robôs (só principais): a sessão tem o plugin mundo-dos-robos-mensagens
    * e perguntou pela caixa de entrada há pouco. Ver POST /api/messages.
    */
   canMessage?: boolean;
@@ -314,7 +313,7 @@ export interface RoomEffect {
  */
 export interface UpdateStatus {
   /**
-   * - off: verificação desligada (HABBLAUD_UPDATE_CHECK=0 ou package.json sem repositório no GitHub);
+   * - off: verificação desligada (MUNDO_UPDATE_CHECK=0 ou package.json sem repositório no GitHub);
    * - pending: ainda não verificou;
    * - ok: verificou (com ou sem release publicada);
    * - error: a última tentativa falhou (sem internet, limite de consultas do GitHub...).
@@ -374,8 +373,8 @@ export interface AccountUsage {
   sevenDaySonnet?: UsageWindow;
   /**
    * Origem dos números (todas são arquivos locais gravados pela própria ferramenta):
-   * - 'statusline': capturado ao vivo e gravado em ~/.habblaud/usage/<conta>.json pelo mod do Mundo dos Robôs
-   *   (mod/habblaud, recomendado) ou pelo scripts/statusline-tap.mjs (campo rate_limits do statusline);
+   * - 'statusline': capturado ao vivo e gravado em ~/.mundo-dos-robos/usage/<conta>.json pelo mod do Mundo dos Robôs
+   *   (mod/mundo-dos-robos, recomendado) ou pelo scripts/statusline-tap.mjs (campo rate_limits do statusline);
    * - 'cache': `cachedUsageUtilization` gravado pelo próprio Claude Code (atualiza quando alguém roda /usage);
    * - 'codex': `rate_limits` dos arquivos de sessão do Codex (só se renovam enquanto alguma sessão roda).
    */
@@ -454,7 +453,7 @@ export interface OfficeSnapshot {
      */
     terminal?: boolean;
     /**
-     * Mensagens pelo escritório ligadas (POST /api/messages): a mesma trava do terminal e HABBLAUD_MENSAGENS sem
+     * Mensagens pelo escritório ligadas (POST /api/messages): a mesma trava do terminal e MUNDO_MENSAGENS sem
      * desligar. Quem recebe agora diz AgentInfo.canMessage. Ausente/false = recurso desligado.
      */
     messages?: boolean;
@@ -465,22 +464,12 @@ export interface OfficeSnapshot {
     pty?: PtyStatus;
     /** Verificação de versão nova no GitHub (ausente nos testes e no timelapse). */
     updates?: UpdateStatus;
-    /**
-     * Habblaud World (server/world/): `enabled` = a seção aparece (HABBLAUD_WORLD não é 0 e o servidor do mundo foi
-     * aceito: o padrão, server.habblaud.com, ou uma HABBLAUD_WORLD_URL válida; recusada, o recurso fica desligado e nada
-     * do World aparece); `configured` = servidor do mundo aceito; `state` = a
-     * conta neste computador; `building` (aditivo, só com a conta aprovada e o personagem criado) = o resumo do prédio
-     * no mundo: conectado, pausado, andares e agentes da última remessa e a hora dela, se saiu do mundo e se o servidor
-     * do mundo o parou (sem o motivo, que só vai no status). Nada da conta além disso (o snapshot também vai ao celular
-     * e à linha do tempo). Ausente nos testes e no timelapse.
-     */
-    world?: WorldMeta;
   };
 }
 
 /**
  * O que ESTA página pode fazer (GET /api/access): a porta local libera tudo pelo Host local; a porta remota com login
- * (server/http/remote.ts) só o que HABBLAUD_REMOTE_ALLOW liberar. `local` = aberta pelo próprio computador (editar
+ * (server/http/remote.ts) só o que MUNDO_REMOTE_ALLOW liberar. `local` = aberta pelo próprio computador (editar
  * personagem e renomear salas, que nunca valem pela porta remota).
  */
 export interface AccessInfo {
@@ -491,11 +480,6 @@ export interface AccessInfo {
   terminal: boolean;
   /** Pode abrir agentes novos no app do Claude (POST /api/spawn). */
   spawn: boolean;
-  /**
-   * Pode usar a conta do Habblaud World (/api/world/*): recurso ligado (HABBLAUD_WORLD), trava do terminal e porta local
-   * com Host local. Ausente em servidores antigos.
-   */
-  world?: boolean;
 }
 
 export interface FeedItem {
@@ -540,8 +524,8 @@ export interface AgentDetail {
 // ------------------------------------------------------------------ mod do Claude Code
 
 /**
- * Resposta de GET /api/mod/summary: o mínimo que o mod do Claude Code (mod/habblaud) precisa para a linha
- * "precisa de você" embaixo do prompt e para o comando /habblaud. Só agentes reais (o demo fica de fora)
+ * Resposta de GET /api/mod/summary: o mínimo que o mod do Claude Code (mod/mundo-dos-robos) precisa para a linha
+ * "precisa de você" embaixo do prompt e para o comando /mundo-dos-robos. Só agentes reais (o demo fica de fora)
  * e presentes (sem quem já encerrou ou entregou); com `?session=` (e `?account=`), sem a própria sessão
  * de quem pergunta: o agente principal dela e os subagentes.
  */
@@ -726,7 +710,7 @@ export type PlainRisk = 'baixo' | 'medio' | 'alto';
 
 /**
  * Explicação em linguagem de leigo de um pedido de permissão (shared/explain.ts): o que o agente quer fazer e onde,
- * em palavras (nunca só o caminho cru), o risco de aprovar e por quê. Montada sem modelo de IA; HABBLAUD_EXPLICAR=claude
+ * em palavras (nunca só o caminho cru), o risco de aprovar e por quê. Montada sem modelo de IA; MUNDO_EXPLICAR=claude
  * refina o `what` com o Claude Code local (server/permissions/explain-claude.ts), sem mudar o risco.
  */
 export interface PlainExplanation {
@@ -737,13 +721,13 @@ export interface PlainExplanation {
   risk: PlainRisk;
   /** "Logo antes, o agente estava: rodando testes." */
   context?: string;
-  /** O `what` foi refinado pelo Claude Code local (HABBLAUD_EXPLICAR=claude). */
+  /** O `what` foi refinado pelo Claude Code local (MUNDO_EXPLICAR=claude). */
   refined?: boolean;
 }
 
 /**
  * Pedido de permissão pendente que dá para responder pelo Mundo dos Robôs: o hook PermissionRequest do Claude Code
- * (mod/habblaud-permissoes/hooks/permission-hook.mjs) o registra e fica esperando a decisão. Só existe com bind local (a mesma
+ * (mod/mundo-dos-robos-permissoes/hooks/permission-hook.mjs) o registra e fica esperando a decisão. Só existe com bind local (a mesma
  * trava do terminal) e com alguma página do Mundo dos Robôs aberta.
  * No snapshot vai sem `input` (os argumentos completos só saem por GET /api/permissions/:id, com acesso
  * local); os pedidos fictícios do demo já vêm com ele.
@@ -863,7 +847,7 @@ export interface PtyInfo {
   exitCode?: number;
 }
 
-/** Mensagem entregue ao plugin habblaud-mensagens (POST /api/mod/inbox). */
+/** Mensagem entregue ao plugin mundo-dos-robos-mensagens (POST /api/mod/inbox). */
 export interface InboxMessage {
   id: string;
   /** O texto como foi digitado: o plugin o manda à sessão como se você o tivesse digitado. */
@@ -871,7 +855,7 @@ export interface InboxMessage {
 }
 
 /**
- * Comando de barra que uma sessão do Claude Code tem (o plugin habblaud-mensagens manda a lista junto da pergunta
+ * Comando de barra que uma sessão do Claude Code tem (o plugin mundo-dos-robos-mensagens manda a lista junto da pergunta
  * pela caixa de entrada; a página a busca em GET /api/messages/commands/:agentId para o menu da caixa de mensagem).
  */
 export interface SessionCommand {

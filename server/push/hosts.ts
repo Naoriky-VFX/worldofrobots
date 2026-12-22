@@ -6,7 +6,7 @@
 //. A lista é verificada na inscrição E antes de cada envio,
 // para uma linha gravada antes desta verificação não escapar por já estar no ficheiro.
 //
-// Alargável por `HABBLAUD_PUSH_HOSTS` (vírgulas), para o dia em que um navegador mudar de domínio.
+// Alargável por `MUNDO_PUSH_HOSTS` (vírgulas), para o dia em que um navegador mudar de domínio.
 
 /** Serviços de push dos navegadores que existem hoje. Sufixos: o anfitrião real leva prefixos variáveis. */
 export const DEFAULT_PUSH_HOSTS: readonly string[] = ['.push.apple.com', 'fcm.googleapis.com', '.push.services.mozilla.com'];

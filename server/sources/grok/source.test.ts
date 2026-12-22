@@ -19,14 +19,14 @@ afterEach(() => {
   cleanups = [];
 });
 
-const SECRET = 'sk-habblaud-teste-nao-ler';
+const SECRET = 'sk-mundo-dos-robos-teste-nao-ler';
 
 function line(v: unknown): string {
   return `${JSON.stringify(v)}\n`;
 }
 
 function harness() {
-  const tmp = tempDir('habblaud-grok-');
+  const tmp = tempDir('mundo-dos-robos-grok-');
   cleanups.push(tmp.cleanup);
   const grok = join(tmp.dir, '.grok');
   mkdirSync(join(grok, 'sessions'), { recursive: true });
@@ -171,7 +171,7 @@ describe('fonte do Grok Build', () => {
   });
 
   it('sem pasta do grok a fonte não inventa conta', () => {
-    const tmp = tempDir('habblaud-grok-vazio-');
+    const tmp = tempDir('mundo-dos-robos-grok-vazio-');
     cleanups.push(tmp.cleanup);
     const accounts = new AccountsService({ dirs: [], home: tmp.dir, env: {}, onChange: () => undefined });
     const office = new Office({
@@ -183,7 +183,7 @@ describe('fonte do Grok Build', () => {
       sources: () => [],
       accountName: (id) => accounts.find(id)?.detected.name,
     });
-    const source = new GrokSource({ accounts, office, dirs: [], home: tmp.dir, env: { HABBLAUD_GROK_DIRS: '' }, now: () => 0, isAlive: () => false });
+    const source = new GrokSource({ accounts, office, dirs: [], home: tmp.dir, env: { MUNDO_GROK_DIRS: '' }, now: () => 0, isAlive: () => false });
     source.poll();
     expect(source.sources()).toEqual([]);
     expect(accounts.allEntries().filter((a) => a.detected.provider === 'grok')).toEqual([]);

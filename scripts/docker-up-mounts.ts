@@ -1,5 +1,5 @@
 // Plano de montagens e override do Compose do `npm run docker:up`: o que do host entra no container e onde, os
-// metadados das contas que vão em HABBLAUD_ACCOUNTS e o texto do docker-compose.override.yml. São funções puras (a
+// metadados das contas que vão em MUNDO_ACCOUNTS e o texto do docker-compose.override.yml. São funções puras (a
 // resolução dos caminhos reais é injetável), sem efeitos na carga; quem fala com o Docker e com o disco é o
 // scripts/docker-up.ts, que reexporta tudo daqui.
 import { realpathSync, statSync } from 'node:fs';
@@ -11,7 +11,7 @@ import { HOOK_KEY_FILE } from '../server/codex/key';
 export const CONTAINER_USAGE_DIR = '/usage';
 /** Onde o container lê o certificado do acesso remoto (server/http/remote.ts). */
 export const CONTAINER_REMOTE_TLS_DIR = '/remote-tls';
-const SERVICE = 'habblaud';
+const SERVICE = 'mundo-dos-robos';
 /** Raiz das montagens dentro do container: /claude/<conta>/{projects,sessions}. */
 const CONTAINER_ROOT = '/claude';
 /** Somente estas subpastas de cada conta entram no container. */
@@ -31,7 +31,7 @@ export const CODEX_MOUNTED_SUBDIRS = ['sessions', 'archived_sessions', 'thread-w
 export const CODEX_MOUNTED_FILES = ['session_index.jsonl'] as const;
 /**
  * Onde a chave local do hook do Codex (server/codex/key.ts) aparece no container. O nome do arquivo tem de ser o
- * HOOK_KEY_FILE: o servidor lê a pasta de HABBLAUD_CODEX_HOOK_KEY com loadHookKey.
+ * HOOK_KEY_FILE: o servidor lê a pasta de MUNDO_CODEX_HOOK_KEY com loadHookKey.
  */
 export const CONTAINER_HOOK_KEY = posix.join('/keys', HOOK_KEY_FILE);
 /** uid do usuário `node` da imagem (Dockerfile: `USER node`), que lê a chave montada. */
@@ -171,7 +171,7 @@ export function planCodexMounts(
   return out;
 }
 
-/** Metadados das contas do Codex para HABBLAUD_ACCOUNTS: `provider: 'codex'` e a pasta do HOST em `configDir`. */
+/** Metadados das contas do Codex para MUNDO_ACCOUNTS: `provider: 'codex'` e a pasta do HOST em `configDir`. */
 export function codexAccountsPayload(mounts: AccountMount[]): AccountPayload[] {
   return mounts.map(({ account: a, hostDir, mountDir }) => {
     const p: AccountPayload = { id: a.id, provider: 'codex', configDir: hostDir, mountDir, short: a.short, name: a.name, color: a.color };
@@ -202,7 +202,7 @@ export function sanitizeCachedUsage(raw: unknown): CachedUsage | undefined {
   return Object.keys(out.utilization).length ? out : undefined;
 }
 
-/** Metadados das contas para HABBLAUD_ACCOUNTS (o container não enxerga o .claude.json do host). */
+/** Metadados das contas para MUNDO_ACCOUNTS (o container não enxerga o .claude.json do host). */
 export function accountsPayload(mounts: AccountMount[]): AccountPayload[] {
   return mounts.map(({ account: a, mountDir }) => {
     const p: AccountPayload = { id: a.id, configDir: a.configDir, mountDir, short: a.short, name: a.name, color: a.color };
@@ -245,7 +245,7 @@ export function hostTimeZone(env: NodeJS.ProcessEnv = process.env): string | und
  * Codex (planCodexMounts). `remoteTlsDir`: pasta do certificado do acesso remoto, montada em /remote-tls.
  * `extraPorts`: portas a publicar além das do docker-compose.yml. `hookKey`: caminho real, no host, da chave local do
  * hook do Codex (só o arquivo), montada somente leitura em /keys/codex-hook.key, com esse caminho em
- * HABBLAUD_CODEX_HOOK_KEY. `hookKeyGid`: o grupo da chave, acrescentado ao processo do container (group_add) quando ele
+ * MUNDO_CODEX_HOOK_KEY. `hookKeyGid`: o grupo da chave, acrescentado ao processo do container (group_add) quando ele
  * só a lê pelo grupo (keyNeedsGroup).
  */
 export function renderOverride(
@@ -260,12 +260,12 @@ export function renderOverride(
   hookKeyGid?: number,
 ): string {
   const env: Array<[string, string]> = [
-    ['HABBLAUD_CLAUDE_DIRS', mounts.map((m) => m.mountDir).join(',')],
-    ['HABBLAUD_ACCOUNTS', JSON.stringify([...accountsPayload(mounts), ...codexAccountsPayload(codex)])],
+    ['MUNDO_CLAUDE_DIRS', mounts.map((m) => m.mountDir).join(',')],
+    ['MUNDO_ACCOUNTS', JSON.stringify([...accountsPayload(mounts), ...codexAccountsPayload(codex)])],
   ];
-  if (codex.length) env.push(['HABBLAUD_CODEX_DIRS', codex.map((m) => m.mountDir).join(',')]);
-  if (hookKey) env.push(['HABBLAUD_CODEX_HOOK_KEY', CONTAINER_HOOK_KEY]);
-  if (usageDir) env.push(['HABBLAUD_USAGE_DIR', CONTAINER_USAGE_DIR]);
+  if (codex.length) env.push(['MUNDO_CODEX_DIRS', codex.map((m) => m.mountDir).join(',')]);
+  if (hookKey) env.push(['MUNDO_CODEX_HOOK_KEY', CONTAINER_HOOK_KEY]);
+  if (usageDir) env.push(['MUNDO_USAGE_DIR', CONTAINER_USAGE_DIR]);
   if (timeZone) env.push(['TZ', timeZone]);
   const lines = [
     `# Gerado por scripts/docker-up.ts em ${generatedAt.toISOString()} — não edite: é recriado a cada \`npm run docker:up\`.`,
@@ -274,7 +274,7 @@ export function renderOverride(
     ...(codex.length
       ? ['# Codex: SOMENTE <pasta>/sessions, <pasta>/archived_sessions, <pasta>/thread-writer-locks e <pasta>/session_index.jsonl, somente leitura.']
       : []),
-    ...(hookKey ? ['# Chave do hook do Codex: SOMENTE o arquivo ~/.habblaud/codex-hook.key, somente leitura.'] : []),
+    ...(hookKey ? ['# Chave do hook do Codex: SOMENTE o arquivo ~/.mundo-dos-robos/codex-hook.key, somente leitura.'] : []),
     ...(hookKey && hookKeyGid !== undefined ? ['# group_add: o grupo da chave (modo 0640), para o usuário do container ler a chave do host.'] : []),
     'services:',
     `  ${SERVICE}:`,

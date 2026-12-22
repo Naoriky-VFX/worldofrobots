@@ -80,7 +80,7 @@ O `rotulo` é opcional, até 80 caracteres (o mundo mostra 40).
 - `200 {"ok": true}`: deu certo.
 - `400 {"error": "..."}`: dado inválido, evento antes do olá ou robô desconhecido. O erro diz o que corrigir.
 - `403`: a chamada não veio do próprio computador.
-- `404`: o conector está desligado (`HABBLAUD_BOTS=0`).
+- `404`: o conector está desligado (`MUNDO_BOTS=0`).
 
 ## Dicas para quem implementa no bot
 
@@ -92,5 +92,5 @@ O `rotulo` é opcional, até 80 caracteres (o mundo mostra 40).
 
 O Geralt **não usa o conector**: o mundo tem um adaptador (`server/bots/geralt.ts`) que lê o servidor público dele (`http://127.0.0.1:8765/p/robos/...`). Esse servidor já é anônimo, então nada no bot precisou mudar.
 
-- `HABBLAUD_GERALT=0` desliga o adaptador.
-- `HABBLAUD_GERALT_URL` troca o endereço.
+- `MUNDO_GERALT=0` desliga o adaptador.
+- `MUNDO_GERALT_URL` troca o endereço.

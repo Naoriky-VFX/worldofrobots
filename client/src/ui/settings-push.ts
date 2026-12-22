@@ -60,7 +60,7 @@ export class PushSettingsGroup {
    */
   async load(): Promise<void> {
     const status = await this.push.load();
-    // 404 é o recurso desligado no servidor (HABBLAUD_PUSH=0): a seção não existe, como antes. Qualquer OUTRA falha
+    // 404 é o recurso desligado no servidor (MUNDO_PUSH=0): a seção não existe, como antes. Qualquer OUTRA falha
     // (sem resposta, sessão expirada, erro do servidor) mostra a seção com o diagnóstico — eram exactamente esses os
     // casos para que a linha de diagnóstico foi escrita, e eram os que ficavam escondidos.
     this.available = !!status?.publicKey || this.push.lastStatusCode !== 404;

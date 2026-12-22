@@ -18,7 +18,7 @@ const ARQUIVO = 'session.v4.jsonl.zstd';
 
 /** Pasta das sessões do DeepSeek Harness, se existir. */
 export function pastaDsh(env: NodeJS.ProcessEnv, home: string): string | undefined {
-  const candidatos = [env.HABBLAUD_DSH_DIR, env.DSH_HOME && join(env.DSH_HOME, 'sessions'), join(home, '.dsh', 'sessions')];
+  const candidatos = [env.MUNDO_DSH_DIR, env.DSH_HOME && join(env.DSH_HOME, 'sessions'), join(home, '.dsh', 'sessions')];
   return candidatos.find((p): p is string => !!p && existsSync(p));
 }
 

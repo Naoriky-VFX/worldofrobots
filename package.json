@@ -1,5 +1,5 @@
 {
-  "name": "habblaud",
+  "name": "mundo-dos-robos",
   "version": "1.0.0",
   "private": true,
   "description": "Mundo dos Robôs: uma cidade animada que mostra, em tempo real, o que seus agentes de IA estão fazendo.",
@@ -18,7 +18,6 @@
     "dev:client": "vite --config vite.config.ts",
     "demo": "npm run dev -- --demo",
     "demo:timeline": "tsx scripts/demo-timeline.ts",
-    "shots:world": "node scripts/world-shots.mjs",
     "build": "npm run build:cidade && npm run build:client && npm run build:server",
     "build:cidade": "node cidade/montar-app.cjs",
     "build:client": "vite build --config vite.config.ts",
@@ -29,7 +28,7 @@
     "i18n:check": "tsx scripts/i18n-check.ts",
     "docker:up": "tsx scripts/docker-up.ts",
     "docker:down": "tsx scripts/docker-up.ts --down",
-    "docker:logs": "docker compose logs -f habblaud",
+    "docker:logs": "docker compose logs -f mundo-dos-robos",
     "usage:install": "tsx scripts/statusline-install.ts install",
     "usage:uninstall": "tsx scripts/statusline-install.ts uninstall",
     "usage:status": "tsx scripts/statusline-install.ts status",

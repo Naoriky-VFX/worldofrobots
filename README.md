@@ -90,17 +90,17 @@ the small head, in the main agent's color.
 | Agent | Color | Where World of Robots reads from | Turn off |
 | --- | --- | --- | --- |
 | Claude Code | ![#F2A65A](https://img.shields.io/badge/-F2A65A-F2A65A) orange | sessions and transcripts of each account (`~/.claude*`) | — |
-| Codex | ![#5FD3B0](https://img.shields.io/badge/-5FD3B0-5FD3B0) mint | Codex sessions (`~/.codex*`) | `HABBLAUD_CODEX=0` |
-| Antigravity | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavender | `~/.gemini/antigravity*/conversations` | `HABBLAUD_ANTIGRAVITY=0` |
-| Grok Build | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavender | Grok sessions (`~/.grok*`) | `HABBLAUD_GROK=0` |
-| OpenCode | ![#4FA3FF](https://img.shields.io/badge/-4FA3FF-4FA3FF) blue | `~/.local/share/opencode/opencode.db` | `HABBLAUD_OPENCODE_LOCAL=0` |
-| Kilo Code | ![#F5D547](https://img.shields.io/badge/-F5D547-F5D547) yellow | `~/.local/share/kilo/kilo.db` | `HABBLAUD_KILO=0` |
-| Cline | ![#EDEFF5](https://img.shields.io/badge/-EDEFF5-EDEFF5) white | `~/.cline/data/db/sessions.db` (Cline 4+) and the editor's globalStorage | `HABBLAUD_CLINE=0` |
-| Roo Code | ![#FF6FB5](https://img.shields.io/badge/-FF6FB5-FF6FB5) pink | tasks in the globalStorage of VS Code, Cursor, Windsurf and VSCodium | `HABBLAUD_ROO=0` |
-| GitHub Copilot CLI | ![#A3E635](https://img.shields.io/badge/-A3E635-A3E635) lime | `~/.copilot/session-state/<id>/events.jsonl` | `HABBLAUD_COPILOT=0` |
-| Hermes | ![#E5484D](https://img.shields.io/badge/-E5484D-E5484D) red | `state.db` (only the `sessions` and `messages` tables) | `HABBLAUD_HERMES=0` |
-| Kiro | ![#C04CF0](https://img.shields.io/badge/-C04CF0-C04CF0) magenta | `data.sqlite3` (only the `conversations_v2` table) | `HABBLAUD_KIRO=0` |
-| DeepSeek Harness | ![#5B6CFF](https://img.shields.io/badge/-5B6CFF-5B6CFF) indigo | `~/.dsh/sessions` | `HABBLAUD_DSH=0` |
+| Codex | ![#5FD3B0](https://img.shields.io/badge/-5FD3B0-5FD3B0) mint | Codex sessions (`~/.codex*`) | `MUNDO_CODEX=0` |
+| Antigravity | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavender | `~/.gemini/antigravity*/conversations` | `MUNDO_ANTIGRAVITY=0` |
+| Grok Build | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavender | Grok sessions (`~/.grok*`) | `MUNDO_GROK=0` |
+| OpenCode | ![#4FA3FF](https://img.shields.io/badge/-4FA3FF-4FA3FF) blue | `~/.local/share/opencode/opencode.db` | `MUNDO_OPENCODE_LOCAL=0` |
+| Kilo Code | ![#F5D547](https://img.shields.io/badge/-F5D547-F5D547) yellow | `~/.local/share/kilo/kilo.db` | `MUNDO_KILO=0` |
+| Cline | ![#EDEFF5](https://img.shields.io/badge/-EDEFF5-EDEFF5) white | `~/.cline/data/db/sessions.db` (Cline 4+) and the editor's globalStorage | `MUNDO_CLINE=0` |
+| Roo Code | ![#FF6FB5](https://img.shields.io/badge/-FF6FB5-FF6FB5) pink | tasks in the globalStorage of VS Code, Cursor, Windsurf and VSCodium | `MUNDO_ROO=0` |
+| GitHub Copilot CLI | ![#A3E635](https://img.shields.io/badge/-A3E635-A3E635) lime | `~/.copilot/session-state/<id>/events.jsonl` | `MUNDO_COPILOT=0` |
+| Hermes | ![#E5484D](https://img.shields.io/badge/-E5484D-E5484D) red | `state.db` (only the `sessions` and `messages` tables) | `MUNDO_HERMES=0` |
+| Kiro | ![#C04CF0](https://img.shields.io/badge/-C04CF0-C04CF0) magenta | `data.sqlite3` (only the `conversations_v2` table) | `MUNDO_KIRO=0` |
+| DeepSeek Harness | ![#5B6CFF](https://img.shields.io/badge/-5B6CFF-5B6CFF) indigo | `~/.dsh/sessions` | `MUNDO_DSH=0` |
 | Helper / subagent | ![#9DB3C6](https://img.shields.io/badge/-9DB3C6-9DB3C6) gray | — | — |
 
 Colors and heads live in a single table, [`shared/visual-agentes.ts`](shared/visual-agentes.ts).
@@ -120,7 +120,7 @@ npm run build
 npm start
 ```
 
-Open **http://localhost:4747** (the default port; set `HABBLAUD_PORT` to change it). Then open any supported agent in
+Open **http://localhost:4747** (the default port; set `MUNDO_PORT` to change it). Then open any supported agent in
 a project and watch its robot arrive.
 
 **Optional:**
@@ -170,7 +170,7 @@ marked `"visivel": "dono"` (the default) are shown only to you.
 
 **Privacy rule:** the bot sends only generic labels, never conversation text, names, phone numbers, IDs or amounts.
 The full guide, with every field and object, is in [`docs/CONECTOR-DE-BOTS.md`](docs/CONECTOR-DE-BOTS.md) (in
-Portuguese). `HABBLAUD_BOTS=0` turns the connector off.
+Portuguese). `MUNDO_BOTS=0` turns the connector off.
 
 ## Privacy
 
@@ -179,11 +179,11 @@ Portuguese). `HABBLAUD_BOTS=0` turns the connector off.
 - **Read-only.** The detectors read sessions and the tools used; they never open credential files (`auth.json`,
   `.env`, `secrets.json`, `.credentials.yaml`, account tables) and never write to the agents' folders.
 - **Masked secrets.** Tokens and passwords in known formats become `***` before reaching the screen.
-- **Visitors see less.** The visitor port (`HABBLAUD_PUBLICO_PORTA`) is read-only and always filtered: no e-mails,
+- **Visitors see less.** The visitor port (`MUNDO_PUBLICO_PORTA`) is read-only and always filtered: no e-mails,
   folders, account usage or details. Terminal, messages, approvals and New agent exist only for the owner, on the same
   computer.
 - **The only outgoing call** is the new-version check on GitHub (every 6 hours, sending nothing about your sessions).
-  `HABBLAUD_UPDATE_CHECK=0` turns it off.
+  `MUNDO_UPDATE_CHECK=0` turns it off.
 
 ## Advanced configuration
 
@@ -191,25 +191,25 @@ Everything works without configuration. If you need to, use environment variable
 
 | Variable | Default | Purpose |
 | --- | --- | --- |
-| `HABBLAUD_PORT` | `4747` | Server port. |
-| `HABBLAUD_HOST` | `127.0.0.1` | Interface the server listens on. Outside the local computer, terminal and messages stay off. |
-| `HABBLAUD_DATA_DIR` | `~/.habblaud` | Where World of Robots keeps its data (names, rooms, timeline). |
-| `HABBLAUD_CLAUDE_DIRS` | auto-detected | Claude Code account folders, comma-separated. |
-| `HABBLAUD_CODEX_DIRS` | auto-detected | Codex folders, comma-separated. |
-| `HABBLAUD_ACCOUNTS` | — | JSON to give each account a name, letter or color. |
-| `HABBLAUD_LANG` | system language | Language of server texts: `pt-BR`, `en`, `es` or `fr`. |
-| `HABBLAUD_BOTS` | on | `0` turns off the bot connector. |
-| `HABBLAUD_GERALT` / `HABBLAUD_GERALT_URL` | on / `http://127.0.0.1:8765` | Adapter for the Geralt bot. |
-| `HABBLAUD_EXTERNAL` / `HABBLAUD_EXTERNAL_TTL` | on / `30` | External tool events, and minutes until the robot leaves on its own. |
-| `HABBLAUD_PUBLICO_PORTA` | off | Turns on the visitor port (e.g. `4749`). |
-| `HABBLAUD_PUBLICO_HOST` / `HABBLAUD_PUBLICO_URL` | `127.0.0.1` / — | Where the visitor port listens, and the public address used in links. |
-| `HABBLAUD_TERMINAL` | on (local only) | `0` turns off terminal, messages and character editor. |
-| `HABBLAUD_PTY` | off | `1` turns on the interactive terminal and New agent. |
-| `HABBLAUD_PUSH` | on | `0` turns off notifications. |
-| `HABBLAUD_TIMELINE` | on | `0` stops recording the day's timeline. |
-| `HABBLAUD_UPDATE_CHECK` | on | `0` turns off the new-version check. |
-| `HABBLAUD_OPENCODE_URL` | off | Address of an `opencode serve`, to read OpenCode live from its server. |
-| `HABBLAUD_DEMO` | off | `1` starts with demo robots. |
+| `MUNDO_PORT` | `4747` | Server port. |
+| `MUNDO_HOST` | `127.0.0.1` | Interface the server listens on. Outside the local computer, terminal and messages stay off. |
+| `MUNDO_DATA_DIR` | `~/.mundo-dos-robos` | Where World of Robots keeps its data (names, rooms, timeline). |
+| `MUNDO_CLAUDE_DIRS` | auto-detected | Claude Code account folders, comma-separated. |
+| `MUNDO_CODEX_DIRS` | auto-detected | Codex folders, comma-separated. |
+| `MUNDO_ACCOUNTS` | — | JSON to give each account a name, letter or color. |
+| `MUNDO_LANG` | system language | Language of server texts: `pt-BR`, `en`, `es` or `fr`. |
+| `MUNDO_BOTS` | on | `0` turns off the bot connector. |
+| `MUNDO_GERALT` / `MUNDO_GERALT_URL` | on / `http://127.0.0.1:8765` | Adapter for the Geralt bot. |
+| `MUNDO_EXTERNAL` / `MUNDO_EXTERNAL_TTL` | on / `30` | External tool events, and minutes until the robot leaves on its own. |
+| `MUNDO_PUBLICO_PORTA` | off | Turns on the visitor port (e.g. `4749`). |
+| `MUNDO_PUBLICO_HOST` / `MUNDO_PUBLICO_URL` | `127.0.0.1` / — | Where the visitor port listens, and the public address used in links. |
+| `MUNDO_TERMINAL` | on (local only) | `0` turns off terminal, messages and character editor. |
+| `MUNDO_PTY` | off | `1` turns on the interactive terminal and New agent. |
+| `MUNDO_PUSH` | on | `0` turns off notifications. |
+| `MUNDO_TIMELINE` | on | `0` stops recording the day's timeline. |
+| `MUNDO_UPDATE_CHECK` | on | `0` turns off the new-version check. |
+| `MUNDO_OPENCODE_URL` | off | Address of an `opencode serve`, to read OpenCode live from its server. |
+| `MUNDO_DEMO` | off | `1` starts with demo robots. |
 
 ## Development
 

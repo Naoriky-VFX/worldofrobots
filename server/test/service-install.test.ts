@@ -24,8 +24,8 @@ import { tempDir } from './fixtures';
 
 const OPTS: UnitOptions = {
   nodePath: '/usr/bin/node',
-  root: '/home/ana/habblaud',
-  serverEntry: '/home/ana/habblaud/dist/server/index.js',
+  root: '/home/ana/mundo-dos-robos',
+  serverEntry: '/home/ana/mundo-dos-robos/dist/server/index.js',
   pathEnv: '/usr/local/bin:/usr/bin',
 };
 
@@ -33,17 +33,17 @@ describe('service-install.ts: buildUnit', () => {
   it('SVC-01: a unit usa o node, a pasta e o PATH recebidos, sem caminho fixo', () => {
     expect(buildUnit(OPTS)).toBe(
       [
-        '# habblaud: npm run service:install',
+        '# mundo-dos-robos: npm run service:install',
         '[Unit]',
         'Description=Mundo dos Robôs (escritório dos agentes) em http://localhost:4747',
         'After=network.target',
         '',
         '[Service]',
         'Type=simple',
-        'WorkingDirectory=/home/ana/habblaud',
+        'WorkingDirectory=/home/ana/mundo-dos-robos',
         'Environment="PATH=/usr/local/bin:/usr/bin"',
-        'Environment="HABBLAUD_RESTART_ON_EXIT=1"',
-        'ExecStart="/usr/bin/node" "/home/ana/habblaud/dist/server/index.js"',
+        'Environment="MUNDO_RESTART_ON_EXIT=1"',
+        'ExecStart="/usr/bin/node" "/home/ana/mundo-dos-robos/dist/server/index.js"',
         'Restart=on-failure',
         'RestartSec=5',
         '',
@@ -54,11 +54,11 @@ describe('service-install.ts: buildUnit', () => {
     );
   });
 
-  it('SVC-01: com --port a unit leva HABBLAUD_PORT e a porta na descrição', () => {
+  it('SVC-01: com --port a unit leva MUNDO_PORT e a porta na descrição', () => {
     const unit = buildUnit({ ...OPTS, port: 4851 });
-    expect(unit).toContain('Environment="HABBLAUD_PORT=4851"\n');
+    expect(unit).toContain('Environment="MUNDO_PORT=4851"\n');
     expect(unit).toContain('Description=Mundo dos Robôs (escritório dos agentes) em http://localhost:4851\n');
-    expect(buildUnit(OPTS)).not.toContain('HABBLAUD_PORT');
+    expect(buildUnit(OPTS)).not.toContain('MUNDO_PORT');
   });
 
   it('SVC-01: quebra de linha em caminho ou PATH é recusada', () => {
@@ -82,7 +82,7 @@ describe('service-install.ts: unitDir e marca', () => {
   it('SVC-01: usa $XDG_CONFIG_HOME quando definido, senão ~/.config', () => {
     expect(unitDir({ XDG_CONFIG_HOME: '/x/cfg' }, '/home/ana')).toBe(join('/x/cfg', 'systemd', 'user'));
     expect(unitDir({}, '/home/ana')).toBe(join('/home/ana', '.config', 'systemd', 'user'));
-    expect(SERVICE_NAME).toBe('habblaud.service');
+    expect(SERVICE_NAME).toBe('mundo-dos-robos.service');
   });
 
   it('SVC-02: só a primeira linha com a marca torna a unit "nossa"', () => {
@@ -142,7 +142,7 @@ describe('service-install.ts: run', () => {
   const STATUS: RunOptions = { command: 'status', dryRun: false, force: false };
 
   beforeEach(() => {
-    tmp = tempDir('habblaud-service-');
+    tmp = tempDir('mundo-dos-robos-service-');
     calls = [];
     lines = [];
     answers = {};
@@ -181,7 +181,7 @@ describe('service-install.ts: run', () => {
     expect(calls).toEqual([
       'systemctl --user show-environment',
       'systemctl --user daemon-reload',
-      'systemctl --user enable --now habblaud.service',
+      'systemctl --user enable --now mundo-dos-robos.service',
       'loginctl show-user ana --property=Linger',
     ]);
     expect(text()).toContain('loginctl enable-linger ana');
@@ -227,8 +227,8 @@ describe('service-install.ts: run', () => {
     expect(calls.slice(0, 4)).toEqual([
       'systemctl --user show-environment',
       'systemctl --user daemon-reload',
-      'systemctl --user enable habblaud.service',
-      'systemctl --user restart habblaud.service',
+      'systemctl --user enable mundo-dos-robos.service',
+      'systemctl --user restart mundo-dos-robos.service',
     ]);
   });
 
@@ -278,7 +278,7 @@ describe('service-install.ts: run', () => {
   });
 
   it('SVC-03: unit nova com enable --now falhando é desfeita e o install seguinte liga tudo', () => {
-    answers['systemctl --user enable --now habblaud.service'] = { status: 1, stderr: 'Failed to enable unit: boom' };
+    answers['systemctl --user enable --now mundo-dos-robos.service'] = { status: 1, stderr: 'Failed to enable unit: boom' };
     expect(run(INSTALL, ctx)).toBe(1);
     expect(existsSync(file)).toBe(false);
     expect(calls[calls.length - 1]).toBe('systemctl --user daemon-reload');
@@ -286,20 +286,20 @@ describe('service-install.ts: run', () => {
     calls.length = 0;
     expect(run(INSTALL, ctx)).toBe(0);
     expect(readFileSync(file, 'utf8')).toBe(unitFor());
-    expect(calls).toContain('systemctl --user enable --now habblaud.service');
+    expect(calls).toContain('systemctl --user enable --now mundo-dos-robos.service');
   });
 
   it('SVC-03: unit antiga nossa com restart falhando volta ao conteúdo anterior', () => {
     const old = unitFor({ nodePath: '/antigo/node' });
     mkdirSync(join(file, '..'), { recursive: true });
     writeFileSync(file, old);
-    answers['systemctl --user restart habblaud.service'] = { status: 1, stderr: 'boom' };
+    answers['systemctl --user restart mundo-dos-robos.service'] = { status: 1, stderr: 'boom' };
     expect(run(INSTALL, ctx)).toBe(1);
     expect(readFileSync(file, 'utf8')).toBe(old);
   });
 
   it('SVC-03: falha do systemctl mostra o stderr dele e sai com 1', () => {
-    answers['systemctl --user enable --now habblaud.service'] = { status: 1, stderr: 'Failed to enable unit: boom' };
+    answers['systemctl --user enable --now mundo-dos-robos.service'] = { status: 1, stderr: 'Failed to enable unit: boom' };
     expect(run(INSTALL, ctx)).toBe(1);
     expect(text()).toContain('Failed to enable unit: boom');
   });
@@ -313,7 +313,7 @@ describe('service-install.ts: run', () => {
       return {};
     };
     expect(run(UNINSTALL, ctx)).toBe(0);
-    expect(calls).toEqual(['systemctl --user disable --now habblaud.service', 'systemctl --user daemon-reload']);
+    expect(calls).toEqual(['systemctl --user disable --now mundo-dos-robos.service', 'systemctl --user daemon-reload']);
     expect(existedAtReload).toBe(false);
     expect(existsSync(file)).toBe(false);
   });
@@ -328,7 +328,7 @@ describe('service-install.ts: run', () => {
     run(INSTALL, ctx);
     calls.length = 0;
     lines.length = 0;
-    answers['systemctl --user disable --now habblaud.service'] = { status: 1, stderr: 'falso: disable quebrou' };
+    answers['systemctl --user disable --now mundo-dos-robos.service'] = { status: 1, stderr: 'falso: disable quebrou' };
     expect(run(UNINSTALL, ctx)).toBe(1);
     expect(text()).toContain('falso: disable quebrou');
     expect(existsSync(file)).toBe(true);
@@ -348,7 +348,7 @@ describe('service-install.ts: run', () => {
     calls.length = 0;
     lines.length = 0;
     expect(run(INSTALL, ctx)).toBe(0);
-    expect(readFileSync(file, 'utf8')).toContain('Environment="HABBLAUD_PORT=5000"\n');
+    expect(readFileSync(file, 'utf8')).toContain('Environment="MUNDO_PORT=5000"\n');
     expect(calls).toEqual([]);
     expect(text()).toContain('já instalado');
   });
@@ -383,12 +383,12 @@ describe('service-install.ts: run', () => {
   it('SVC-04: status mostra a unit, is-enabled, is-active e o linger', () => {
     run(INSTALL, ctx);
     lines.length = 0;
-    answers['systemctl --user is-enabled habblaud.service'] = { stdout: 'enabled\n' };
-    answers['systemctl --user is-active habblaud.service'] = { stdout: 'active\n' };
+    answers['systemctl --user is-enabled mundo-dos-robos.service'] = { stdout: 'enabled\n' };
+    answers['systemctl --user is-active mundo-dos-robos.service'] = { stdout: 'active\n' };
     answers['loginctl show-user ana --property=Linger'] = { stdout: 'Linger=yes\n' };
     expect(run(STATUS, ctx)).toBe(0);
     const t = text();
-    expect(t).toContain('habblaud.service');
+    expect(t).toContain('mundo-dos-robos.service');
     expect(t).toContain('gerada por este instalador');
     expect(t).toContain('is-enabled): enabled');
     expect(t).toContain('is-active): active');

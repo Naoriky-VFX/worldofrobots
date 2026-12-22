@@ -10,7 +10,7 @@ const KEYS = { p256dh: 'BCVxsr7N_eNgVRqvHtD0zTZsEc6-VV-JvLexhqUzORcxaOzi6-AYWXvT
 const ENDPOINT = 'https://web.push.apple.com/abc123456789';
 
 function dir(): string {
-  return mkdtempSync(join(tmpdir(), 'habblaud-push-'));
+  return mkdtempSync(join(tmpdir(), 'mundo-dos-robos-push-'));
 }
 
 describe('PushStore', () => {

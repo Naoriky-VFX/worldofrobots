@@ -1,6 +1,6 @@
 // Contas do Grok Build (CLI `grok`): uma pasta GROK_HOME por conta (~/.grok, ~/.grok-trabalho...).
 //
-// Descoberta: HABBLAUD_GROK_DIRS (lista separada por vírgula) substitui tudo; senão GROK_HOME e `$HOME/.grok*`
+// Descoberta: MUNDO_GROK_DIRS (lista separada por vírgula) substitui tudo; senão GROK_HOME e `$HOME/.grok*`
 // que tenham cara de pasta do grok (isGrokHome). Letra: o alias `alias g='GROK_HOME=... grok'` (sem GROK_HOME = a
 // pasta padrão); sem alias, uma letra que não colide com as contas já registradas. Cor: da paleta, sem repetir.
 // Nome: "Grok" (ou "Grok X" com mais de uma conta).
@@ -63,11 +63,11 @@ export function isGrokHome(p: string): boolean {
 }
 
 /**
- * Pastas observadas. HABBLAUD_GROK_DIRS substitui a detecção e vale como veio (só precisa existir). Senão: GROK_HOME
+ * Pastas observadas. MUNDO_GROK_DIRS substitui a detecção e vale como veio (só precisa existir). Senão: GROK_HOME
  * e `$HOME/.grok*` que passem em isGrokHome. A padrão primeiro, depois alfabética.
  */
 export function discoverGrokDirs(env: NodeJS.ProcessEnv = process.env, home: string = env.HOME || homedir()): string[] {
-  const override = splitList(env.HABBLAUD_GROK_DIRS);
+  const override = splitList(env.MUNDO_GROK_DIRS);
   if (override.length) return [...new Set(override.map((p) => expandHome(p, home)))].filter(isDir);
   const found: string[] = [];
   const main = defaultGrokHome(env, home);
@@ -116,7 +116,7 @@ export interface GrokDetectOptions {
 export function detectGrokAccounts(dirs: string[], opts: GrokDetectOptions = {}): DetectedAccount[] {
   const env = opts.env ?? process.env;
   const home = opts.home ?? (env.HOME || homedir());
-  const overrides = grokOverrides(env.HABBLAUD_ACCOUNTS);
+  const overrides = grokOverrides(env.MUNDO_ACCOUNTS);
   const shortcuts = shortcutsByDir(readShellAliases(home, 'grok'), home, defaultGrokHome(env, home));
   const ids = accountIds(dirs);
   const usedShorts = new Set([...(opts.taken?.shorts ?? [])].map((s) => s.toUpperCase()));

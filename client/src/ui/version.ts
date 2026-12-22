@@ -12,7 +12,7 @@ import { tr } from '../../../shared/i18n';
 import { APPLY_INFO_TTL_MS, APPLY_POLL_MS, applySummary, shouldPoll, stepLines } from './update-apply';
 
 /** Última versão nova já avisada neste navegador (o aviso sai uma vez por versão). */
-export const UPDATE_SEEN_KEY = 'habblaud:update-seen';
+export const UPDATE_SEEN_KEY = 'mundo:update-seen';
 
 export const VERSION_ICONS = {
   up: pixelIcon(['...##...', '..####..', '.######.', '########', '..####..', '..####..', '..####..', '..####..']),
@@ -41,7 +41,7 @@ export function updateStatusLine(version: string, s: UpdateStatus | undefined, n
       return {
         tone: 'off',
         text: s.repo
-          ? tr('Verificação de versão nova desligada (HABBLAUD_UPDATE_CHECK=0).')
+          ? tr('Verificação de versão nova desligada (MUNDO_UPDATE_CHECK=0).')
           : tr('Verificação de versão nova desligada: o package.json não aponta um repositório no GitHub.'),
       };
     case 'pending':

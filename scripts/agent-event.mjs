@@ -16,7 +16,7 @@
 //   node scripts/agent-event.mjs end      --tool grok
 //
 // Sem --session, a sessão é uma por ferramenta e pasta (`<ferramenta>:<cwd>`): os eventos mandados da mesma pasta
-// caem no mesmo personagem. Sem --cwd, vale a pasta atual. A porta é a de --port, HABBLAUD_PORT ou 4747.
+// caem no mesmo personagem. Sem --cwd, vale a pasta atual. A porta é a de --port, MUNDO_PORT ou 4747.
 //
 // Regras: Node puro e sem dependências. Com o Mundo dos Robôs fora do ar, avisa no stderr e sai com 0 (um hook nunca quebra
 // a ferramenta por causa do Mundo dos Robôs); argumentos inválidos ou um evento recusado saem com 2.
@@ -57,7 +57,7 @@ const USAGE = `Uso: node scripts/agent-event.mjs <${EVENTS.join('|')}> --tool <f
   --detail <texto>     activity: detalhe (comando, caminho...)
   --tool-name <nome>   activity: ferramenta no formato do Claude Code (Bash, Read, Edit...), com --input
   --input <json>       activity: a entrada dessa ferramenta, em JSON
-  --port <n>           porta do Mundo dos Robôs (padrão: HABBLAUD_PORT ou ${DEFAULT_PORT})
+  --port <n>           porta do Mundo dos Robôs (padrão: MUNDO_PORT ou ${DEFAULT_PORT})
   -h, --help           mostra esta ajuda`;
 
 export class UsageError extends Error {}
@@ -95,7 +95,7 @@ export function parseArgs(argv, env = process.env, cwd = process.cwd()) {
   body.cwd = resolve(cwd, body.cwd ?? '.');
   // A sessão padrão cabe nos 200 caracteres do servidor: pasta longa vira um hash dela.
   body.session ??= body.cwd.length <= 150 ? `${body.tool}:${body.cwd}` : `${body.tool}:${createHash('sha256').update(body.cwd).digest('hex').slice(0, 32)}`;
-  const p = Number.parseInt(port ?? env.HABBLAUD_PORT ?? '', 10);
+  const p = Number.parseInt(port ?? env.MUNDO_PORT ?? '', 10);
   return { body, port: Number.isInteger(p) && p > 0 && p < 65536 ? p : DEFAULT_PORT };
 }
 
@@ -110,7 +110,7 @@ export async function send(body, port, err = (m) => process.stderr.write(`${m}\n
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (e) {
-    err(`habblaud: o Mundo dos Robôs não respondeu em http://127.0.0.1:${port} (${e?.cause?.code ?? e?.name ?? e}); evento ignorado.`);
+    err(`mundo-dos-robos: o Mundo dos Robôs não respondeu em http://127.0.0.1:${port} (${e?.cause?.code ?? e?.name ?? e}); evento ignorado.`);
     return 0;
   }
   if (res.ok) return 0;
@@ -120,7 +120,7 @@ export async function send(body, port, err = (m) => process.stderr.write(`${m}\n
   } catch {
     // sem corpo JSON
   }
-  err(`habblaud: evento recusado (HTTP ${res.status})${detail ? `: ${detail}` : ''}.`);
+  err(`mundo-dos-robos: evento recusado (HTTP ${res.status})${detail ? `: ${detail}` : ''}.`);
   return res.status === 404 ? 0 : 2;
 }
 
@@ -130,7 +130,7 @@ async function main() {
     parsed = parseArgs(process.argv.slice(2));
   } catch (e) {
     if (!(e instanceof UsageError)) throw e;
-    process.stderr.write(`habblaud: ${e.message}\n\n${USAGE}\n`);
+    process.stderr.write(`mundo-dos-robos: ${e.message}\n\n${USAGE}\n`);
     process.exit(2);
   }
   if (parsed === 'help') {

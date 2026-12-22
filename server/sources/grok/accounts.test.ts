@@ -26,7 +26,7 @@ function home() {
 }
 
 describe('contas do Grok Build', () => {
-  it('descoberta: ~/.grok* com cara de grok, GROK_HOME e HABBLAUD_GROK_DIRS; config.toml não precisa ser lido', () => {
+  it('descoberta: ~/.grok* com cara de grok, GROK_HOME e MUNDO_GROK_DIRS; config.toml não precisa ser lido', () => {
     const h = home();
     const main = h.grok('.grok');
     const work = h.grok('.grok-trabalho', 'config');
@@ -37,7 +37,7 @@ describe('contas do Grok Build', () => {
     expect(discoverGrokDirs({}, h.dir)).toEqual([main, work]);
     const other = h.grok('outra');
     expect(discoverGrokDirs({ GROK_HOME: other }, h.dir)).toEqual([other, main, work]);
-    expect(discoverGrokDirs({ HABBLAUD_GROK_DIRS: `~/.grok-vazia, ${other}, /nao/existe` }, h.dir)).toEqual([join(h.dir, '.grok-vazia'), other]);
+    expect(discoverGrokDirs({ MUNDO_GROK_DIRS: `~/.grok-vazia, ${other}, /nao/existe` }, h.dir)).toEqual([join(h.dir, '.grok-vazia'), other]);
   });
 
   it('letra pelo alias (GROK_HOME, grok e grok.exe); sem alias, uma letra livre', () => {
@@ -60,11 +60,11 @@ describe('contas do Grok Build', () => {
     expect(detectGrokAccounts([main], { home: h.dir, env: {} })[0]).toMatchObject({ short: 'G', name: 'Grok' });
   });
 
-  it('HABBLAUD_ACCOUNTS com provider grok casa a pasta e não vira conta do Claude Code', () => {
+  it('MUNDO_ACCOUNTS com provider grok casa a pasta e não vira conta do Claude Code', () => {
     const h = home();
     const mounted = h.grok('.grok');
     const env = {
-      HABBLAUD_ACCOUNTS: JSON.stringify([{ id: '.grok', provider: 'grok', configDir: 'C:\\Users\\ana\\.grok', mountDir: mounted, short: 'Q', name: 'Grok trabalho', color: '#222222' }]),
+      MUNDO_ACCOUNTS: JSON.stringify([{ id: '.grok', provider: 'grok', configDir: 'C:\\Users\\ana\\.grok', mountDir: mounted, short: 'Q', name: 'Grok trabalho', color: '#222222' }]),
     };
     expect(detectGrokAccounts([mounted], { home: '/nao/existe', env })).toEqual([
       { id: '.grok', provider: 'grok', configDir: 'C:\\Users\\ana\\.grok', short: 'Q', name: 'Grok trabalho', color: '#222222' },

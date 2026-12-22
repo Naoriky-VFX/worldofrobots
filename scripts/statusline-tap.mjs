@@ -5,10 +5,10 @@
 // ({five_hour:{used_percentage, resets_at}, seven_day:{...}}, resets_at em segundos). Este script
 // fica "na frente" do statusline original:
 //
-//   node /caminho/do/habblaud/scripts/statusline-tap.mjs -- <comando original do statusline>
+//   node /caminho/do/mundo-dos-robos/scripts/statusline-tap.mjs -- <comando original do statusline>
 //
 // 1. lê todo o stdin;
-// 2. se houver rate_limits, grava <HABBLAUD_USAGE_DIR ou ~/.habblaud/usage>/<pasta da conta>.json com
+// 2. se houver rate_limits, grava <MUNDO_USAGE_DIR ou ~/.mundo-dos-robos/usage>/<pasta da conta>.json com
 //    SÓ {accountId, configDir, fetchedAt, five_hour, seven_day} (nada mais do stdin, por privacidade);
 // 3. roda o comando original com o MESMO stdin, herdando stdout/stderr, e sai com o código dele (no shell em que o
 //    Claude Code o rodaria: ver originalShell).
@@ -73,8 +73,8 @@ export function usageRecord(input, now, env = process.env, home = env.HOME || ho
 }
 
 export function usageDirOf(env = process.env, home = env.HOME || homedir()) {
-  const d = (env.HABBLAUD_USAGE_DIR ?? '').trim();
-  return d ? resolve(d.replace(/^~(?=[\\/]|$)/, home)) : join(home, '.habblaud', 'usage');
+  const d = (env.MUNDO_USAGE_DIR ?? '').trim();
+  return d ? resolve(d.replace(/^~(?=[\\/]|$)/, home)) : join(home, '.mundo-dos-robos', 'usage');
 }
 
 /** Grava de forma atômica (tmp + rename, modo 600). Devolve false quando nada precisou mudar. */

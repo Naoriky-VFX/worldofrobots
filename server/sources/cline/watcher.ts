@@ -163,7 +163,7 @@ function lerJson(arquivo: string): unknown {
 
 /** Banco de sessões do Cline desta máquina, se existir. */
 export function bancoCline(env: NodeJS.ProcessEnv, home: string): string | undefined {
-  const candidatos = [env.HABBLAUD_CLINE_DB, env.CLINE_DIR && join(env.CLINE_DIR, 'data', 'db', 'sessions.db'), join(home, '.cline', 'data', 'db', 'sessions.db')];
+  const candidatos = [env.MUNDO_CLINE_DB, env.CLINE_DIR && join(env.CLINE_DIR, 'data', 'db', 'sessions.db'), join(home, '.cline', 'data', 'db', 'sessions.db')];
   return candidatos.find((p): p is string => !!p && existsSync(p));
 }
 

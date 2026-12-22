@@ -1,11 +1,11 @@
-// Preferências da interface, persistidas em localStorage ('habblaud:prefs').
+// Preferências da interface, persistidas em localStorage ('mundo:prefs').
 // Puro: o armazenamento é injetado (testável em node).
 import { DEFAULT_SOUND_SETTINGS, sanitizeSoundSettings, type SoundSettings } from '../audio/scheduler';
 import type { Dismissal } from './dismiss';
 import type { CoreLayout, DaylightMode, WorldOptions } from '../world/api';
 import { DEFAULT_WORLD_OPTIONS } from '../world/api';
 
-export const PREFS_KEY = 'habblaud:prefs';
+export const PREFS_KEY = 'mundo:prefs';
 
 export interface UiPrefs {
   showNames: boolean;
@@ -35,8 +35,6 @@ export interface UiPrefs {
   hiddenAccounts: string[];
   /** Agentes dispensados: saem do escritório desta página até a sessão fazer algo novo (ver ui/dismiss.ts). */
   dismissedAgents: Dismissal[];
-  /** Habblaud World: aviso quando o primeiro visitante entra no seu prédio (a cada conexão). Ligado por padrão. */
-  worldVisitNotify: boolean;
   /** (Mundo dos Robôs) Família escolhida na barra do topo: "mundo" (todas), "bspa" ou o slug de um bot. */
   familia: string;
   /** (Mundo dos Robôs) Visual do mapa: o escritório antigo ou um dos 3 temas da Cidade Viva (vale ao recarregar). */
@@ -64,7 +62,6 @@ export const DEFAULT_PREFS: UiPrefs = {
   termTasksOpen: true,
   hiddenAccounts: [],
   dismissedAgents: [],
-  worldVisitNotify: true,
   familia: 'mundo',
   visual: 'cidade-cartoon',
 };
@@ -98,7 +95,6 @@ export function sanitizePrefs(raw: unknown): UiPrefs {
     termTasksOpen: bool(o.termTasksOpen, d.termTasksOpen),
     hiddenAccounts: Array.isArray(o.hiddenAccounts) ? o.hiddenAccounts.filter((x): x is string => typeof x === 'string').slice(0, 20) : [],
     dismissedAgents: dismissals(o.dismissedAgents),
-    worldVisitNotify: bool(o.worldVisitNotify, d.worldVisitNotify),
     visual: oneOf(o.visual, VISUAIS_MAPA, d.visual),
     familia: typeof o.familia === 'string' && /^[a-z0-9][a-z0-9-]{0,31}$/.test(o.familia) ? o.familia : d.familia,
   };
@@ -152,11 +148,11 @@ export function safeLocalStorage(): Storage | null {
 
 /**
  * Migração do nome antigo (CodeTown, até a 0.3.2): as chaves eram `codetown:prefs`,
- * `codetown:update-seen`, `codetown.wallets.v1`... e passaram a começar com `habblaud`.
+ * `codetown:update-seen`, `codetown.wallets.v1`... e passaram a começar com `mundo`.
  */
 const LEGACY_NAME = 'codetown';
 const LEGACY_PREFIXES = [`${LEGACY_NAME}:`, `${LEGACY_NAME}.`];
-const NAME = 'habblaud';
+const NAME = 'mundo';
 
 type ListableStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
 

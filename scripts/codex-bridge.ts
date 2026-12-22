@@ -9,10 +9,10 @@
 // Enquanto ele roda, o escritório deixa mandar mensagens aos agentes do Codex (o Mundo dos Robôs o considera presente por até
 // 10 s depois da última rodada). Fora do Docker não precisa dele: o próprio servidor roda o comando.
 //
-// Binário: HABBLAUD_CODEX_BIN ou `codex` do PATH. Nunca roda o Codex com -c, --enable, --disable nem --no-daemon, e
+// Binário: MUNDO_CODEX_BIN ou `codex` do PATH. Nunca roda o Codex com -c, --enable, --disable nem --no-daemon, e
 // confere cada mensagem antes (id de thread, pasta do Codex que existe). O texto das mensagens nunca vai para a tela.
-// Também começa os agentes novos pedidos no escritório (com HABBLAUD_PTY=1 no Mundo dos Robôs; anexos gravados em
-// ~/.habblaud/attachments/), lê os arquivos das entregas (só de pastas de projeto conhecidas, da pasta temporária e dos
+// Também começa os agentes novos pedidos no escritório (com MUNDO_PTY=1 no Mundo dos Robôs; anexos gravados em
+// ~/.mundo-dos-robos/attachments/), lê os arquivos das entregas (só de pastas de projeto conhecidas, da pasta temporária e dos
 // anexos) e transcreve o ditado com o Whisper local (whisper-cli + ffmpeg + modelo; ver server/dictation/whisper.ts).
 // Arquivos e ditado usam rodadas com espera: o Mundo dos Robôs só responde quando chega trabalho (ou a cada 20 s).
 // Ctrl+C para parar.
@@ -41,7 +41,7 @@ export const WAIT_ROUND_MIN_MS = 500;
 export const REFUSED_RETRY_MS = 60_000;
 const REQUEST_TIMEOUT_MS = 5_000;
 
-const USAGE = tr('Uso: npm run codex:bridge [-- opções]\n\nEntrega as mensagens do escritório às sessões do Codex quando o Mundo dos Robôs roda no Docker (deixe rodando no computador).\n\nOpções:\n  --port <n>   porta do Mundo dos Robôs (padrão: HABBLAUD_PORT ou {0})\n  --once       faz uma rodada só e sai\n  -h, --help   mostra esta ajuda\n\nBinário do Codex: HABBLAUD_CODEX_BIN ou `codex` do PATH.', [DEFAULT_PORT]);
+const USAGE = tr('Uso: npm run codex:bridge [-- opções]\n\nEntrega as mensagens do escritório às sessões do Codex quando o Mundo dos Robôs roda no Docker (deixe rodando no computador).\n\nOpções:\n  --port <n>   porta do Mundo dos Robôs (padrão: MUNDO_PORT ou {0})\n  --once       faz uma rodada só e sai\n  -h, --help   mostra esta ajuda\n\nBinário do Codex: MUNDO_CODEX_BIN ou `codex` do PATH.', [DEFAULT_PORT]);
 
 export interface BridgeMessage {
   id: string;
@@ -69,7 +69,7 @@ function rec(v: unknown): Rec | undefined {
 class FatalError extends Error {}
 
 export function parseArgs(argv: string[], env: NodeJS.ProcessEnv = process.env): { port: number; once: boolean } | 'help' {
-  const envPort = Number.parseInt(env.HABBLAUD_PORT ?? '', 10);
+  const envPort = Number.parseInt(env.MUNDO_PORT ?? '', 10);
   let port = Number.isInteger(envPort) && envPort > 0 && envPort < 65_536 ? envPort : DEFAULT_PORT;
   let once = false;
   for (let i = 0; i < argv.length; i++) {
@@ -288,7 +288,7 @@ export async function dictationRound(post: Post, transcribe: Transcriber, log: (
   return { state: 'ok', results };
 }
 
-/** Grava os anexos de uma mensagem em ~/.habblaud/attachments/ e, antes, apaga as pastas de anexos antigas. */
+/** Grava os anexos de uma mensagem em ~/.mundo-dos-robos/attachments/ e, antes, apaga as pastas de anexos antigas. */
 function writeMessageAttachments(id: string, files: readonly Attachment[]): string[] {
   const root = attachmentsRoot();
   pruneAttachments(root);
@@ -301,7 +301,7 @@ function writeMessageAttachments(id: string, files: readonly Attachment[]): stri
  * em /api/host/files/ack. Um pedido com `list: true` é uma pasta de projeto para listar (o `@` da caixa de mensagem):
  * só as que `knownProject` aceita, e volta a lista de caminhos (deliveries/project-files.ts), sem ler arquivo nenhum.
  * Um pedido com `write: true` traz os anexos de uma mensagem da caixa do escritório: são conferidos (checkFiles),
- * gravados em ~/.habblaud/attachments/ e voltam os caminhos; as pastas de anexos com mais de uma semana são apagadas.
+ * gravados em ~/.mundo-dos-robos/attachments/ e voltam os caminhos; as pastas de anexos com mais de uma semana são apagadas.
  * Nunca lança.
  */
 export async function filesRound(
@@ -314,7 +314,7 @@ export async function filesRound(
     wait?: boolean;
     knownProject?: (root: string) => boolean;
     list?: typeof listProjectFiles;
-    /** Grava os anexos de uma mensagem e devolve os caminhos (padrão: ~/.habblaud/attachments/, com a limpeza das antigas). */
+    /** Grava os anexos de uma mensagem e devolve os caminhos (padrão: ~/.mundo-dos-robos/attachments/, com a limpeza das antigas). */
     write?: (id: string, files: readonly Attachment[]) => string[];
   } = {},
 ): Promise<RoundResult> {
@@ -394,9 +394,9 @@ async function main(): Promise<void> {
   log(
     bin
       ? tr('Entregando as mensagens do Mundo dos Robôs (http://127.0.0.1:{0}) às sessões do Codex com {1}, e começando os agentes novos pedidos no escritório. Ctrl+C para parar.', [parsed.port, bin])
-      : tr('Sem o Codex (codex no PATH ou HABBLAUD_CODEX_BIN): só começo os agentes novos pedidos no Mundo dos Robôs (http://127.0.0.1:{0}). Ctrl+C para parar.', [parsed.port]),
+      : tr('Sem o Codex (codex no PATH ou MUNDO_CODEX_BIN): só começo os agentes novos pedidos no Mundo dos Robôs (http://127.0.0.1:{0}). Ctrl+C para parar.', [parsed.port]),
   );
-  log(cli ? tr('Agentes novos rodam em segundo plano com {0} --bg (pasta confiável; senão, no app do Claude).', [claudeBin]) : tr('Sem o claude no PATH (ou HABBLAUD_CLAUDE_BIN): agentes novos abrem no app do Claude e esperam o Enter.'));
+  log(cli ? tr('Agentes novos rodam em segundo plano com {0} --bg (pasta confiável; senão, no app do Claude).', [claudeBin]) : tr('Sem o claude no PATH (ou MUNDO_CLAUDE_BIN): agentes novos abrem no app do Claude e esperam o Enter.'));
   const whisper = findWhisper(process.env);
   let transcribe: Transcriber | undefined;
   if ('missing' in whisper) log(tr('Ditado desligado: falta {0}.', [whisper.missing]));
@@ -419,7 +419,7 @@ async function main(): Promise<void> {
     }
   }
   let last = '';
-  // Agentes novos desligados no Mundo dos Robôs (sem HABBLAUD_PTY=1): pergunta de novo só a cada minuto.
+  // Agentes novos desligados no Mundo dos Robôs (sem MUNDO_PTY=1): pergunta de novo só a cada minuto.
   let spawnRetryAt = 0;
   let spawned: RoundResult = { state: 'ok', results: [] };
   for (;;) {

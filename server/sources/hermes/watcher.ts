@@ -13,7 +13,7 @@ import { VigiaCline, type ClineWatcherBase, type Estado } from '../cline/watcher
 /** Banco do Hermes desta máquina, se existir. */
 export function bancoHermes(env: NodeJS.ProcessEnv, home: string): string | undefined {
   const candidatos = [
-    env.HABBLAUD_HERMES_DB,
+    env.MUNDO_HERMES_DB,
     env.HERMES_HOME && join(env.HERMES_HOME, 'state.db'),
     env.LOCALAPPDATA && join(env.LOCALAPPDATA, 'hermes', 'state.db'),
     join(home, '.hermes', 'state.db'),

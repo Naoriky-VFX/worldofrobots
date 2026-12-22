@@ -91,17 +91,17 @@ subagentes aparecen con la cabeza pequeña, en el color del agente principal.
 | Agente | Color | De dónde lee el Mundo de los Robots | Desactivar |
 | --- | --- | --- | --- |
 | Claude Code | ![#F2A65A](https://img.shields.io/badge/-F2A65A-F2A65A) naranja | sesiones y transcripts de cada cuenta (`~/.claude*`) | — |
-| Codex | ![#5FD3B0](https://img.shields.io/badge/-5FD3B0-5FD3B0) menta | sesiones de Codex (`~/.codex*`) | `HABBLAUD_CODEX=0` |
-| Antigravity | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavanda | `~/.gemini/antigravity*/conversations` | `HABBLAUD_ANTIGRAVITY=0` |
-| Grok Build | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavanda | sesiones de Grok (`~/.grok*`) | `HABBLAUD_GROK=0` |
-| OpenCode | ![#4FA3FF](https://img.shields.io/badge/-4FA3FF-4FA3FF) azul | `~/.local/share/opencode/opencode.db` | `HABBLAUD_OPENCODE_LOCAL=0` |
-| Kilo Code | ![#F5D547](https://img.shields.io/badge/-F5D547-F5D547) amarillo | `~/.local/share/kilo/kilo.db` | `HABBLAUD_KILO=0` |
-| Cline | ![#EDEFF5](https://img.shields.io/badge/-EDEFF5-EDEFF5) blanco | `~/.cline/data/db/sessions.db` (Cline 4+) y el globalStorage del editor | `HABBLAUD_CLINE=0` |
-| Roo Code | ![#FF6FB5](https://img.shields.io/badge/-FF6FB5-FF6FB5) rosa | tareas en el globalStorage de VS Code, Cursor, Windsurf y VSCodium | `HABBLAUD_ROO=0` |
-| GitHub Copilot CLI | ![#A3E635](https://img.shields.io/badge/-A3E635-A3E635) verde lima | `~/.copilot/session-state/<id>/events.jsonl` | `HABBLAUD_COPILOT=0` |
-| Hermes | ![#E5484D](https://img.shields.io/badge/-E5484D-E5484D) rojo | `state.db` (solo las tablas `sessions` y `messages`) | `HABBLAUD_HERMES=0` |
-| Kiro | ![#C04CF0](https://img.shields.io/badge/-C04CF0-C04CF0) magenta | `data.sqlite3` (solo la tabla `conversations_v2`) | `HABBLAUD_KIRO=0` |
-| DeepSeek Harness | ![#5B6CFF](https://img.shields.io/badge/-5B6CFF-5B6CFF) añil | `~/.dsh/sessions` | `HABBLAUD_DSH=0` |
+| Codex | ![#5FD3B0](https://img.shields.io/badge/-5FD3B0-5FD3B0) menta | sesiones de Codex (`~/.codex*`) | `MUNDO_CODEX=0` |
+| Antigravity | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavanda | `~/.gemini/antigravity*/conversations` | `MUNDO_ANTIGRAVITY=0` |
+| Grok Build | ![#A98BFF](https://img.shields.io/badge/-A98BFF-A98BFF) lavanda | sesiones de Grok (`~/.grok*`) | `MUNDO_GROK=0` |
+| OpenCode | ![#4FA3FF](https://img.shields.io/badge/-4FA3FF-4FA3FF) azul | `~/.local/share/opencode/opencode.db` | `MUNDO_OPENCODE_LOCAL=0` |
+| Kilo Code | ![#F5D547](https://img.shields.io/badge/-F5D547-F5D547) amarillo | `~/.local/share/kilo/kilo.db` | `MUNDO_KILO=0` |
+| Cline | ![#EDEFF5](https://img.shields.io/badge/-EDEFF5-EDEFF5) blanco | `~/.cline/data/db/sessions.db` (Cline 4+) y el globalStorage del editor | `MUNDO_CLINE=0` |
+| Roo Code | ![#FF6FB5](https://img.shields.io/badge/-FF6FB5-FF6FB5) rosa | tareas en el globalStorage de VS Code, Cursor, Windsurf y VSCodium | `MUNDO_ROO=0` |
+| GitHub Copilot CLI | ![#A3E635](https://img.shields.io/badge/-A3E635-A3E635) verde lima | `~/.copilot/session-state/<id>/events.jsonl` | `MUNDO_COPILOT=0` |
+| Hermes | ![#E5484D](https://img.shields.io/badge/-E5484D-E5484D) rojo | `state.db` (solo las tablas `sessions` y `messages`) | `MUNDO_HERMES=0` |
+| Kiro | ![#C04CF0](https://img.shields.io/badge/-C04CF0-C04CF0) magenta | `data.sqlite3` (solo la tabla `conversations_v2`) | `MUNDO_KIRO=0` |
+| DeepSeek Harness | ![#5B6CFF](https://img.shields.io/badge/-5B6CFF-5B6CFF) añil | `~/.dsh/sessions` | `MUNDO_DSH=0` |
 | Ayudante / subagente | ![#9DB3C6](https://img.shields.io/badge/-9DB3C6-9DB3C6) gris | — | — |
 
 Los colores y las cabezas están en una sola tabla, [`shared/visual-agentes.ts`](shared/visual-agentes.ts).
@@ -121,7 +121,7 @@ npm run build
 npm start
 ```
 
-Abre **http://localhost:4747** (el puerto predeterminado; para cambiarlo, usa `HABBLAUD_PORT`). Después, abre
+Abre **http://localhost:4747** (el puerto predeterminado; para cambiarlo, usa `MUNDO_PORT`). Después, abre
 cualquier agente compatible en un proyecto y mira llegar a su robot.
 
 **Opcional:**
@@ -172,7 +172,7 @@ marcados como `"visivel": "dono"` (lo predeterminado) solo los ves tú.
 
 **Regla de privacidad:** el bot envía solo etiquetas genéricas, nunca texto de conversación, nombres, teléfonos,
 documentos ni montos. La guía completa, con todos los campos y objetos, está en
-[`docs/CONECTOR-DE-BOTS.md`](docs/CONECTOR-DE-BOTS.md) (en portugués). `HABBLAUD_BOTS=0` desactiva el conector.
+[`docs/CONECTOR-DE-BOTS.md`](docs/CONECTOR-DE-BOTS.md) (en portugués). `MUNDO_BOTS=0` desactiva el conector.
 
 ## Privacidad
 
@@ -182,11 +182,11 @@ documentos ni montos. La guía completa, con todos los campos y objetos, está e
   agentes.
 - **Secretos enmascarados.** Tokens y contraseñas con formato conocido se convierten en `***` antes de llegar a la
   pantalla.
-- **Los visitantes ven menos.** El puerto de visitantes (`HABBLAUD_PUBLICO_PORTA`) es de solo lectura y siempre
+- **Los visitantes ven menos.** El puerto de visitantes (`MUNDO_PUBLICO_PORTA`) es de solo lectura y siempre
   filtrado: sin correos, carpetas, uso de cuentas ni detalles. Terminal, mensajes, aprobaciones y Nuevo agente existen
   solo para el dueño, desde la misma computadora.
 - **La única llamada hacia afuera** es la comprobación de nueva versión en GitHub (cada 6 horas, sin enviar nada sobre
-  las sesiones). `HABBLAUD_UPDATE_CHECK=0` la desactiva.
+  las sesiones). `MUNDO_UPDATE_CHECK=0` la desactiva.
 
 ## Configuración avanzada
 
@@ -194,25 +194,25 @@ Todo funciona sin configurar nada. Si lo necesitas, usa variables de entorno:
 
 | Variable | Predeterminado | Para qué |
 | --- | --- | --- |
-| `HABBLAUD_PORT` | `4747` | Puerto del servidor. |
-| `HABBLAUD_HOST` | `127.0.0.1` | Interfaz donde escucha el servidor. Fuera de la computadora local, terminal y mensajes quedan apagados. |
-| `HABBLAUD_DATA_DIR` | `~/.habblaud` | Dónde guarda sus datos el Mundo de los Robots (nombres, salas, línea de tiempo). |
-| `HABBLAUD_CLAUDE_DIRS` | detección automática | Carpetas de las cuentas de Claude Code, separadas por comas. |
-| `HABBLAUD_CODEX_DIRS` | detección automática | Carpetas de Codex, separadas por comas. |
-| `HABBLAUD_ACCOUNTS` | — | JSON para dar nombre, letra o color a cada cuenta. |
-| `HABBLAUD_LANG` | idioma del sistema | Idioma de los textos del servidor: `pt-BR`, `en`, `es` o `fr`. |
-| `HABBLAUD_BOTS` | activado | `0` desactiva el conector de bots. |
-| `HABBLAUD_GERALT` / `HABBLAUD_GERALT_URL` | activado / `http://127.0.0.1:8765` | Adaptador del bot Geralt. |
-| `HABBLAUD_EXTERNAL` / `HABBLAUD_EXTERNAL_TTL` | activado / `30` | Eventos de herramientas externas y minutos hasta que el robot se va solo. |
-| `HABBLAUD_PUBLICO_PORTA` | desactivado | Activa el puerto de visitantes (p. ej. `4749`). |
-| `HABBLAUD_PUBLICO_HOST` / `HABBLAUD_PUBLICO_URL` | `127.0.0.1` / — | Dónde escucha el puerto de visitantes y la dirección pública usada en los enlaces. |
-| `HABBLAUD_TERMINAL` | activado (solo local) | `0` desactiva terminal, mensajes y editor de personaje. |
-| `HABBLAUD_PTY` | desactivado | `1` activa la terminal interactiva y Nuevo agente. |
-| `HABBLAUD_PUSH` | activado | `0` desactiva las notificaciones. |
-| `HABBLAUD_TIMELINE` | activado | `0` deja de grabar la línea de tiempo del día. |
-| `HABBLAUD_UPDATE_CHECK` | activado | `0` desactiva la comprobación de nueva versión. |
-| `HABBLAUD_OPENCODE_URL` | desactivado | Dirección de un `opencode serve`, para leer OpenCode en vivo desde su servidor. |
-| `HABBLAUD_DEMO` | desactivado | `1` abre con robots de demostración. |
+| `MUNDO_PORT` | `4747` | Puerto del servidor. |
+| `MUNDO_HOST` | `127.0.0.1` | Interfaz donde escucha el servidor. Fuera de la computadora local, terminal y mensajes quedan apagados. |
+| `MUNDO_DATA_DIR` | `~/.mundo-dos-robos` | Dónde guarda sus datos el Mundo de los Robots (nombres, salas, línea de tiempo). |
+| `MUNDO_CLAUDE_DIRS` | detección automática | Carpetas de las cuentas de Claude Code, separadas por comas. |
+| `MUNDO_CODEX_DIRS` | detección automática | Carpetas de Codex, separadas por comas. |
+| `MUNDO_ACCOUNTS` | — | JSON para dar nombre, letra o color a cada cuenta. |
+| `MUNDO_LANG` | idioma del sistema | Idioma de los textos del servidor: `pt-BR`, `en`, `es` o `fr`. |
+| `MUNDO_BOTS` | activado | `0` desactiva el conector de bots. |
+| `MUNDO_GERALT` / `MUNDO_GERALT_URL` | activado / `http://127.0.0.1:8765` | Adaptador del bot Geralt. |
+| `MUNDO_EXTERNAL` / `MUNDO_EXTERNAL_TTL` | activado / `30` | Eventos de herramientas externas y minutos hasta que el robot se va solo. |
+| `MUNDO_PUBLICO_PORTA` | desactivado | Activa el puerto de visitantes (p. ej. `4749`). |
+| `MUNDO_PUBLICO_HOST` / `MUNDO_PUBLICO_URL` | `127.0.0.1` / — | Dónde escucha el puerto de visitantes y la dirección pública usada en los enlaces. |
+| `MUNDO_TERMINAL` | activado (solo local) | `0` desactiva terminal, mensajes y editor de personaje. |
+| `MUNDO_PTY` | desactivado | `1` activa la terminal interactiva y Nuevo agente. |
+| `MUNDO_PUSH` | activado | `0` desactiva las notificaciones. |
+| `MUNDO_TIMELINE` | activado | `0` deja de grabar la línea de tiempo del día. |
+| `MUNDO_UPDATE_CHECK` | activado | `0` desactiva la comprobación de nueva versión. |
+| `MUNDO_OPENCODE_URL` | desactivado | Dirección de un `opencode serve`, para leer OpenCode en vivo desde su servidor. |
+| `MUNDO_DEMO` | desactivado | `1` abre con robots de demostración. |
 
 ## Desarrollo
 

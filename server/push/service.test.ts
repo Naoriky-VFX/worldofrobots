@@ -15,7 +15,7 @@ const ENDPOINT = 'https://web.push.apple.com/abc123456789';
 const TYPE = { id: 'needs-you', label: 'Alguém precisa de você', enabled: true, ttlS: 600, urgency: 'high' } as const;
 
 function dir(): string {
-  return mkdtempSync(join(tmpdir(), 'habblaud-push-'));
+  return mkdtempSync(join(tmpdir(), 'mundo-dos-robos-push-'));
 }
 
 /**
@@ -44,14 +44,14 @@ describe('loadVapidKeys', () => {
     const d = dir();
     const file = loadVapidKeys(d, {});
     const env = generateVapidKeys();
-    const used = loadVapidKeys(d, { HABBLAUD_PUSH_VAPID_PRIVATE: env.privateKey });
+    const used = loadVapidKeys(d, { MUNDO_PUSH_VAPID_PRIVATE: env.privateKey });
     expect(used.privateKey).toBe(env.privateKey);
     expect(used.publicKey).toBe(env.publicKey);
     expect(used.privateKey).not.toBe(file.privateKey);
   });
 
-  it('HABBLAUD_PUSH=0 desliga o serviço inteiro', () => {
-    expect(createPushService({ dataDir: dir(), env: { HABBLAUD_PUSH: '0' } })).toBeUndefined();
+  it('MUNDO_PUSH=0 desliga o serviço inteiro', () => {
+    expect(createPushService({ dataDir: dir(), env: { MUNDO_PUSH: '0' } })).toBeUndefined();
     expect(createPushService({ dataDir: dir(), env: {} })).toBeTruthy();
   });
 });
@@ -276,8 +276,8 @@ describe('endpoint deformado e anfitrião fora da lista', () => {
     expect(svc.accepts(undefined)).toBe(false);
   });
 
-  it('HABBLAUD_PUSH_HOSTS alarga a lista do serviço', () => {
-    const svc = new PushService(generateVapidKeys(), { dataDir: dir(), env: { HABBLAUD_PUSH_HOSTS: 'push.exemplo.pt' } });
+  it('MUNDO_PUSH_HOSTS alarga a lista do serviço', () => {
+    const svc = new PushService(generateVapidKeys(), { dataDir: dir(), env: { MUNDO_PUSH_HOSTS: 'push.exemplo.pt' } });
     expect(svc.accepts('https://push.exemplo.pt/x')).toBe(true);
     expect(svc.pushHosts).toContain('push.exemplo.pt');
   });
@@ -577,7 +577,7 @@ describe('loadVapidKeys: rasto da identidade gerada', () => {
     loadVapidKeys(d, {});
     const linhas: string[] = [];
     loadVapidKeys(d, {}, (m) => linhas.push(m));
-    loadVapidKeys(dir(), { HABBLAUD_PUSH_VAPID_PRIVATE: generateVapidKeys().privateKey }, (m) => linhas.push(m));
+    loadVapidKeys(dir(), { MUNDO_PUSH_VAPID_PRIVATE: generateVapidKeys().privateKey }, (m) => linhas.push(m));
     expect(linhas).toEqual([]);
   });
 

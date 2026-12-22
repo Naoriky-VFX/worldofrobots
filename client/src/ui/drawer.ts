@@ -236,7 +236,7 @@ class AgentView {
   private actTime: HTMLElement;
   private actDetails: HTMLDetailsElement;
   private actDetail: HTMLElement;
-  /** Mandar mensagem ao agente principal pelo Mundo dos Robôs (plugin habblaud-mensagens). */
+  /** Mandar mensagem ao agente principal pelo Mundo dos Robôs (plugin mundo-dos-robos-mensagens). */
   private composer: MessageComposer;
   private msgSec: ReturnType<typeof section>;
   /** Pergunta de fim de turno com os botões de resposta (ui/reply.ts), acima da caixa de mensagem. */
@@ -333,7 +333,7 @@ class AgentView {
 
     this.alertText = h('p', { class: 'ui-alert__text' });
     this.alertQuestions = h('div', { class: 'ui-ask', hidden: true });
-    this.alertAnswerHint = h('p', { class: 'ui-ask__answer-hint', hidden: true, text: tr('Com o plugin habblaud-permissoes (npm run mod:install), dá para responder as perguntas por aqui.') });
+    this.alertAnswerHint = h('p', { class: 'ui-ask__answer-hint', hidden: true, text: tr('Com o plugin mundo-dos-robos-permissoes (npm run mod:install), dá para responder as perguntas por aqui.') });
     const alertIcon = h('span', { class: 'ui-alert__icon', attrs: { 'aria-hidden': 'true' } });
     alertIcon.innerHTML = ICONS.hand;
     this.alert = h(
@@ -626,7 +626,7 @@ class AgentView {
       this.alertAnswerHint,
       hidden > 0
         ? tr('Esta pergunta só se responde no terminal: são {0} perguntas e o escritório mostra {1}.', [hidden + shown, shown])
-        : tr('Com o plugin habblaud-permissoes (npm run mod:install), dá para responder as perguntas por aqui.'),
+        : tr('Com o plugin mundo-dos-robos-permissoes (npm run mod:install), dá para responder as perguntas por aqui.'),
     );
     setHidden(this.alertAnswerHint, !answerable && !(hidden > 0 && !this.perm.visible));
 
@@ -769,7 +769,7 @@ class AgentView {
           ? this.ctx.store.replaying
             ? tr('Sem terminal no timelapse: a conversa é a de agora, não a do momento reproduzido.')
             : this.ctx.store.snapshot?.meta.terminal && access().remote
-              ? tr('O terminal não está liberado no acesso remoto (HABBLAUD_REMOTE_ALLOW).')
+              ? tr('O terminal não está liberado no acesso remoto (MUNDO_REMOTE_ALLOW).')
               : TERMINAL_UNAVAILABLE_HINT
           : !live
             ? tr('O agente já saiu do escritório.')
@@ -1045,7 +1045,7 @@ export class Drawer implements UiComponent {
       this.body,
     );
     // Arrastar pela barra solta a gaveta: flutuante, ela não cobre mais a lateral do escritório.
-    this.movable = new Movable(this.el, bar, { key: 'habblaud.move.drawer', enabled: () => !ctx.isNarrow(), onChange: () => this.onLayoutChange?.() });
+    this.movable = new Movable(this.el, bar, { key: 'mundo-dos-robos.move.drawer', enabled: () => !ctx.isNarrow(), onChange: () => this.onLayoutChange?.() });
     this.el.inert = true;
   }
 

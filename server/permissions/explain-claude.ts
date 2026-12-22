@@ -1,4 +1,4 @@
-// Refino opcional da explicação em linguagem de leigo (HABBLAUD_EXPLICAR=claude): o servidor pede ao Claude Code deste
+// Refino opcional da explicação em linguagem de leigo (MUNDO_EXPLICAR=claude): o servidor pede ao Claude Code deste
 // computador (`claude -p --model haiku`) uma frase melhor para o `what`, por cima da explicação automática de
 // shared/explain.ts. Desligado por padrão: usa o plano de quem roda o Mundo dos Robôs (uma chamada curta por pedido) e leva
 // alguns segundos. Regras:

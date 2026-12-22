@@ -6,16 +6,16 @@
 // chegou, nunca o cabeçalho Host (que um cliente da rede imita à vontade).
 //
 // Configuração (escrita por `npm run remote:setup`, scripts/remote-setup.ts):
-//   HABBLAUD_REMOTE_USER + HABBLAUD_REMOTE_PASSWORD_HASH  ligam a porta (o hash é scrypt, ver remote/password.ts;
+//   MUNDO_REMOTE_USER + MUNDO_REMOTE_PASSWORD_HASH  ligam a porta (o hash é scrypt, ver remote/password.ts;
 //                                                         senha em texto puro não é aceita)
-//   HABBLAUD_REMOTE_ALLOW   o que a sessão remota pode fazer além de ver: permissions, messages, terminal ("none" = só
+//   MUNDO_REMOTE_ALLOW   o que a sessão remota pode fazer além de ver: permissions, messages, terminal ("none" = só
 //                           ver). Padrão: permissions.
-//   HABBLAUD_REMOTE_TLS_DIR pasta com server.key, server.crt (e ca.crt, servido em /remote/ca.crt). Padrão:
-//                           /remote-tls no Docker, ~/.habblaud/remote-tls/server no Node. Sem certificado a porta não
-//                           sobe, a menos que HABBLAUD_REMOTE_INSECURE_HTTP=1 (HTTP puro: senha e cookie à vista na rede).
-//   HABBLAUD_REMOTE_PORT / HABBLAUD_REMOTE_HOST  só no Node (padrão 0.0.0.0:4748); no Docker o container escuta sempre
-//                           em 0.0.0.0:4748 e quem decide a exposição é a porta publicada (HABBLAUD_REMOTE_BIND).
-//   HABBLAUD_REMOTE_TRUST_PROXY  IPs de proxies (ex.: o Traefik) em que o X-Forwarded-For/-Proto valem; sem ela ignora os dois
+//   MUNDO_REMOTE_TLS_DIR pasta com server.key, server.crt (e ca.crt, servido em /remote/ca.crt). Padrão:
+//                           /remote-tls no Docker, ~/.mundo-dos-robos/remote-tls/server no Node. Sem certificado a porta não
+//                           sobe, a menos que MUNDO_REMOTE_INSECURE_HTTP=1 (HTTP puro: senha e cookie à vista na rede).
+//   MUNDO_REMOTE_PORT / MUNDO_REMOTE_HOST  só no Node (padrão 0.0.0.0:4748); no Docker o container escuta sempre
+//                           em 0.0.0.0:4748 e quem decide a exposição é a porta publicada (MUNDO_REMOTE_BIND).
+//   MUNDO_REMOTE_TRUST_PROXY  IPs de proxies (ex.: o Traefik) em que o X-Forwarded-For/-Proto valem; sem ela ignora os dois
 //
 // Sessão: cookie HttpOnly + SameSite=Strict (+ Secure com HTTPS, direto ou por proxy confiável) assinado com HMAC; chave = segredo aleatório em
 // <dataDir>/remote-secret misturado com usuário e hash da senha: trocar a senha derruba todas as sessões.
@@ -50,16 +50,16 @@ export interface RemoteConfig {
   /** Texto do hash como veio do ambiente (entra na chave das sessões). */
   passwordHashText: string;
   allow: ReadonlySet<RemoteFeature>;
-  /** Proxies (IPs exatos) em que o X-Forwarded-For e o X-Forwarded-Proto valem; vazio = nenhum (HABBLAUD_REMOTE_TRUST_PROXY). */
+  /** Proxies (IPs exatos) em que o X-Forwarded-For e o X-Forwarded-Proto valem; vazio = nenhum (MUNDO_REMOTE_TRUST_PROXY). */
   trustProxy: ReadonlySet<string>;
-  /** Entradas de HABBLAUD_REMOTE_TRUST_PROXY que não são IP (o servidor avisa no log). */
+  /** Entradas de MUNDO_REMOTE_TRUST_PROXY que não são IP (o servidor avisa no log). */
   trustProxyInvalid: readonly string[];
-  /** Ausente = HTTP puro (só com HABBLAUD_REMOTE_INSECURE_HTTP=1). */
+  /** Ausente = HTTP puro (só com MUNDO_REMOTE_INSECURE_HTTP=1). */
   tls?: RemoteTls;
 }
 
 export const DEFAULT_REMOTE_PORT = 4748;
-export const COOKIE = 'habblaud_remote';
+export const COOKIE = 'mundo_remote';
 export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 /** Prazo para o primeiro byte de uma conexão na porta remota (antes de saber se é HTTPS). */
 const FIRST_BYTE_MS = 15_000;
@@ -69,8 +69,8 @@ function truthy(v: string | undefined): boolean {
 }
 
 export function defaultTlsDir(env: NodeJS.ProcessEnv, inDocker: boolean): string {
-  if (env.HABBLAUD_REMOTE_TLS_DIR?.trim()) return env.HABBLAUD_REMOTE_TLS_DIR.trim();
-  return inDocker ? '/remote-tls' : join(env.HOME || homedir(), '.habblaud', 'remote-tls', 'server');
+  if (env.MUNDO_REMOTE_TLS_DIR?.trim()) return env.MUNDO_REMOTE_TLS_DIR.trim();
+  return inDocker ? '/remote-tls' : join(env.HOME || homedir(), '.mundo-dos-robos', 'remote-tls', 'server');
 }
 
 /** Liga o acesso remoto a partir do ambiente. `warning` explica por que ficou desligado quando parece intencional. */
@@ -79,23 +79,23 @@ export function parseRemoteConfig(
   inDocker: boolean,
   exists: (path: string) => boolean = existsSync,
 ): { config?: RemoteConfig; warning?: string } {
-  const user = env.HABBLAUD_REMOTE_USER?.trim() ?? '';
-  const hashText = env.HABBLAUD_REMOTE_PASSWORD_HASH?.trim() ?? '';
-  const plain = env.HABBLAUD_REMOTE_PASSWORD ?? '';
+  const user = env.MUNDO_REMOTE_USER?.trim() ?? '';
+  const hashText = env.MUNDO_REMOTE_PASSWORD_HASH?.trim() ?? '';
+  const plain = env.MUNDO_REMOTE_PASSWORD ?? '';
   if (!user && !hashText && !plain) return {};
-  if (plain && !hashText) return { warning: tr('acesso remoto desligado: senha em texto puro (HABBLAUD_REMOTE_PASSWORD) não é aceita; rode npm run remote:setup') };
-  if (!user || !hashText) return { warning: tr('acesso remoto desligado: faltam HABBLAUD_REMOTE_USER e HABBLAUD_REMOTE_PASSWORD_HASH; rode npm run remote:setup') };
+  if (plain && !hashText) return { warning: tr('acesso remoto desligado: senha em texto puro (MUNDO_REMOTE_PASSWORD) não é aceita; rode npm run remote:setup') };
+  if (!user || !hashText) return { warning: tr('acesso remoto desligado: faltam MUNDO_REMOTE_USER e MUNDO_REMOTE_PASSWORD_HASH; rode npm run remote:setup') };
   const passwordHash = parsePasswordHash(hashText);
-  if (!passwordHash) return { warning: tr('acesso remoto desligado: HABBLAUD_REMOTE_PASSWORD_HASH inválido; rode npm run remote:setup') };
+  if (!passwordHash) return { warning: tr('acesso remoto desligado: MUNDO_REMOTE_PASSWORD_HASH inválido; rode npm run remote:setup') };
   const dir = defaultTlsDir(env, inDocker);
   const tls: RemoteTls = { dir, keyFile: join(dir, 'server.key'), certFile: join(dir, 'server.crt'), caFile: join(dir, 'ca.crt') };
   const hasTls = exists(tls.keyFile) && exists(tls.certFile);
-  const insecure = truthy(env.HABBLAUD_REMOTE_INSECURE_HTTP);
+  const insecure = truthy(env.MUNDO_REMOTE_INSECURE_HTTP);
   if (!hasTls && !insecure) return { warning: tr('acesso remoto desligado: sem certificado em {0} (HTTPS é obrigatório); rode npm run remote:setup', [dir]) };
-  const rawPort = Number.parseInt(env.HABBLAUD_REMOTE_PORT ?? '', 10);
+  const rawPort = Number.parseInt(env.MUNDO_REMOTE_PORT ?? '', 10);
   const port = inDocker ? DEFAULT_REMOTE_PORT : Number.isInteger(rawPort) && rawPort > 0 && rawPort < 65536 ? rawPort : DEFAULT_REMOTE_PORT;
-  const host = inDocker ? '0.0.0.0' : env.HABBLAUD_REMOTE_HOST?.trim() || '0.0.0.0';
-  const trust = parseTrustProxy(env.HABBLAUD_REMOTE_TRUST_PROXY);
+  const host = inDocker ? '0.0.0.0' : env.MUNDO_REMOTE_HOST?.trim() || '0.0.0.0';
+  const trust = parseTrustProxy(env.MUNDO_REMOTE_TRUST_PROXY);
   return {
     config: {
       port,
@@ -103,7 +103,7 @@ export function parseRemoteConfig(
       user,
       passwordHash,
       passwordHashText: hashText,
-      allow: parseAllow(env.HABBLAUD_REMOTE_ALLOW),
+      allow: parseAllow(env.MUNDO_REMOTE_ALLOW),
       trustProxy: trust.ips,
       trustProxyInvalid: trust.invalid,
       tls: hasTls ? tls : undefined,
@@ -259,7 +259,7 @@ function sourceKey(ip: string): string {
 }
 
 /**
- * Lista de proxies confiáveis (HABBLAUD_REMOTE_TRUST_PROXY): IPs exatos separados por vírgula. `invalid` traz o que não
+ * Lista de proxies confiáveis (MUNDO_REMOTE_TRUST_PROXY): IPs exatos separados por vírgula. `invalid` traz o que não
  * é IP (o servidor avisa no log e ignora).
  */
 export function parseTrustProxy(raw: string | undefined): { ips: Set<string>; invalid: string[] } {
@@ -456,7 +456,7 @@ function esc(text: string): string {
 
 export function loginPage(opts: { caDownload: boolean }): string {
   const ca = opts.caDownload
-    ? `<p class="ca">${esc(tr('Primeira vez neste celular?'))} <a href="${CA_PATH}" download="habblaud-ca.crt">${esc(tr('Instale o certificado do Mundo dos Robôs'))}</a> ${esc(tr('para tirar o aviso de segurança (confira a impressão digital que o npm run remote:setup mostrou).'))}</p>`
+    ? `<p class="ca">${esc(tr('Primeira vez neste celular?'))} <a href="${CA_PATH}" download="mundo-dos-robos-ca.crt">${esc(tr('Instale o certificado do Mundo dos Robôs'))}</a> ${esc(tr('para tirar o aviso de segurança (confira a impressão digital que o npm run remote:setup mostrou).'))}</p>`
     : '';
   // Dentro do <script>: JSON com "<" escapado, para nenhum texto fechar a tag.
   const js = (text: string) => JSON.stringify(text).replace(/</g, '\\u003c');
@@ -636,7 +636,7 @@ export function createRemoteGate(deps: RemoteGateDeps): (req: IncomingMessage, r
         const pem = readFileSync(deps.caFile!);
         res.writeHead(200, {
           'Content-Type': 'application/x-x509-ca-cert',
-          'Content-Disposition': 'attachment; filename="habblaud-ca.crt"',
+          'Content-Disposition': 'attachment; filename="mundo-dos-robos-ca.crt"',
           'Content-Length': pem.length,
           'Cache-Control': 'no-store',
           'X-Content-Type-Options': 'nosniff',

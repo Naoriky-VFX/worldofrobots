@@ -1,6 +1,6 @@
 # Security Policy
 
-World of Robots (Mundo dos Robôs) is a local app maintained by one person. This policy covers the software in this repository: the Node server, the browser UI, the official Claude Code plugins (`habblaud`, `habblaud-permissoes`, `habblaud-mensagens`), and the installers. It does not promise a formal SLA.
+World of Robots (Mundo dos Robôs) is a local app maintained by one person. This policy covers the software in this repository: the Node server, the browser UI, the official Claude Code plugins (`mundo-dos-robos`, `mundo-dos-robos-permissoes`, `mundo-dos-robos-mensagens`), and the installers. It does not promise a formal SLA.
 
 ## Supported versions
 
@@ -30,7 +30,7 @@ There is no security contact email for this project.
 - The World of Robots version (the release tag, or the `version` field in `package.json`).
 - The affected part (server, UI, a plugin, the optional remote port, Docker, and so on).
 - What happens, and why it matters (who can do what, and from where).
-- Steps to reproduce, including OS, Node version, Docker or not, and any non-default bind or host settings (`HABBLAUD_HOST`, `HABBLAUD_BIND`, remote setup).
+- Steps to reproduce, including OS, Node version, Docker or not, and any non-default bind or host settings (`MUNDO_HOST`, `MUNDO_BIND`, remote setup).
 - A patch or a test is welcome, but not required.
 
 ### Response
@@ -50,15 +50,13 @@ World of Robots listens on `127.0.0.1` by default. Opening it to the network, or
 - Authentication or session issues on the optional remote (phone) port, including login bypass.
 - Forged plugin or hook events, or approving permissions / running commands without going through the documented safeguards.
 - Path traversal or reading files outside the folders World of Robots is supposed to touch.
-- The World *client* in this repository sending more off the machine than [docs/world/privacidade.md](docs/world/privacidade.md) describes.
 
 **Out of scope — usually not a vulnerability:**
 
-- The documented local model: any program or person that can open `http://localhost:4747` on the same machine can also answer permission prompts, send messages, or (if `HABBLAUD_PTY=1`) use the interactive terminal. Reports that only demonstrate this are not vulnerabilities.
-- Choosing to expose the port (`HABBLAUD_HOST=0.0.0.0` or `HABBLAUD_BIND=0.0.0.0`) or to run the remote port over plain HTTP (`HABBLAUD_REMOTE_INSECURE_HTTP=1`).
+- The documented local model: any program or person that can open `http://localhost:4747` on the same machine can also answer permission prompts, send messages, or (if `MUNDO_PTY=1`) use the interactive terminal. Reports that only demonstrate this are not vulnerabilities.
+- Choosing to expose the port (`MUNDO_HOST=0.0.0.0` or `MUNDO_BIND=0.0.0.0`) or to run the remote port over plain HTTP (`MUNDO_REMOTE_INSECURE_HTTP=1`).
 - Operational risks already warned about in the README (a weak remote password, or opening the remote port on a network you do not trust).
 - Bugs in Claude Code, Codex, OpenCode, or other third-party tools.
-- The World *server* (`server.habblaud.com`, a third-party service; it is not this repository). Account appeals and privacy requests for the World service are not handled by this policy.
 - Feature requests, or theoretical issues with no practical way to exploit them.
 
 ## Coordinated disclosure

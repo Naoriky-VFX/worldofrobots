@@ -1,0 +1,11 @@
+{
+  "name": "mundo-dos-robos",
+  "displayName": "Mundo dos Robôs",
+  "version": "1.0.0",
+  "description": "Liga a sessão ao Mundo dos Robôs: grava o uso do plano (5h e semanal) para o escritório, avisa embaixo do prompt quando outra sessão precisa de você e adiciona o comando /mundo-dos-robos.",
+  "author": { "name": "Naoriky", "url": "https://github.com/Naoriky-VFX" },
+  "homepage": "https://github.com/Naoriky-VFX/worldofrobots#readme",
+  "repository": "https://github.com/Naoriky-VFX/worldofrobots",
+  "license": "MIT",
+  "keywords": ["mundo-dos-robos", "escritorio", "uso", "rate-limits", "status"]
+}

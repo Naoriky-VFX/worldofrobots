@@ -45,11 +45,11 @@ npm run build
 Se a mudança alterar um plugin do Claude Code, valide também o plugin afetado:
 
 ```sh
-claude plugin validate mod/habblaud
-claude plugin test mod/habblaud
+claude plugin validate mod/mundo-dos-robos
+claude plugin test mod/mundo-dos-robos
 ```
 
-Use o caminho do plugin alterado (`mod/habblaud-permissoes` ou `mod/habblaud-mensagens`) quando for o caso.
+Use o caminho do plugin alterado (`mod/mundo-dos-robos-permissoes` ou `mod/mundo-dos-robos-mensagens`) quando for o caso.
 
 ## Abrir um pull request
 
@@ -58,9 +58,6 @@ Use o caminho do plugin alterado (`mod/habblaud-permissoes` ou `mod/habblaud-men
 - Para mudanças visuais, inclua uma captura de tela ou um GIF, se ajudar a mostrar o resultado. Faça as capturas no
   modo demonstração (`?mock=1` na URL ou `npm run demo`), que mostra só agentes fictícios.
 - Atualize a seção **Não lançado** do `CHANGELOG.md` quando a mudança trouxer algo visível para quem usa o Mundo dos Robôs.
-- PRs que tocam `shared/world/` ou `server/world/` (o serviço online World, desligado por padrão) explicam o que muda no que sai do computador, e a
-  revisão confere a lista de [`docs/world/privacidade.md`](docs/world/privacidade.md) contra o código. Leia antes o
-  [`shared/world/README.md`](shared/world/README.md).
 - Não inclua dados pessoais, credenciais ou conteúdo privado de sessões em capturas, exemplos ou logs.
 
 Se algo não estiver claro, pergunte na issue relacionada antes de seguir por uma direção que possa mudar o comportamento do projeto.

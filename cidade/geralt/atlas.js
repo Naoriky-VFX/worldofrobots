@@ -1,4 +1,4 @@
-// Arte adaptada de Habblaud (MIT) e personagens do Geralt. Ver LICENSE-Habblaud.txt.
+// Arte adaptada de projeto MIT (ver LICENSE-arte-original.txt) e personagens do Geralt.
 export const poses = {
   stand: [0, 2],
   walk: [2, 4],

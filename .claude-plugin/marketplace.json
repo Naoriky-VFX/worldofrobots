@@ -1,24 +1,24 @@
 {
-  "name": "habblaud",
+  "name": "mundo-dos-robos",
   "owner": { "name": "Naoriky", "url": "https://github.com/Naoriky-VFX" },
   "description": "Plugins do Mundo dos Robôs, a cidade animada dos seus agentes de IA.",
   "version": "1.0.0",
   "plugins": [
     {
-      "name": "habblaud",
-      "source": "./mod/habblaud",
-      "description": "Mod do Mundo dos Robôs: uso do plano (5h e semanal) para o escritório, aviso embaixo do prompt quando outra sessão precisa de você e o comando /habblaud.",
+      "name": "mundo-dos-robos",
+      "source": "./mod/mundo-dos-robos",
+      "description": "Mod do Mundo dos Robôs: uso do plano (5h e semanal) para o escritório, aviso embaixo do prompt quando outra sessão precisa de você e o comando /mundo-dos-robos.",
       "category": "productivity"
     },
     {
-      "name": "habblaud-permissoes",
-      "source": "./mod/habblaud-permissoes",
+      "name": "mundo-dos-robos-permissoes",
+      "source": "./mod/mundo-dos-robos-permissoes",
       "description": "Aprovar ou recusar pelo Mundo dos Robôs os pedidos de permissão do Claude Code e responder as perguntas do agente (hook PermissionRequest).",
       "category": "productivity"
     },
     {
-      "name": "habblaud-mensagens",
-      "source": "./mod/habblaud-mensagens",
+      "name": "mundo-dos-robos-mensagens",
+      "source": "./mod/mundo-dos-robos-mensagens",
       "description": "Mandar mensagens pelo Mundo dos Robôs: o que você digita no escritório entra na sessão como se você tivesse digitado no terminal.",
       "category": "productivity"
     }

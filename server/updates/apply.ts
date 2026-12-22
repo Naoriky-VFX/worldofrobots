@@ -10,7 +10,7 @@
 //   4. deps    npm ci, só se o package-lock.json mudou entre o commit atual e o da release (no Windows, com o lock
 //              mudado, recusa antes do merge: o npm ci com o servidor ligado pode travar num arquivo nativo em uso);
 //   5. build   npm run build;
-//   6. restart sob um serviço que religa (HABBLAUD_RESTART_ON_EXIT=1, gravado pela unit do systemd), encerra com o código
+//   6. restart sob um serviço que religa (MUNDO_RESTART_ON_EXIT=1, gravado pela unit do systemd), encerra com o código
 //              RESTART_EXIT_CODE e o serviço sobe a versão nova; sem serviço, não se encerra: pede para reiniciar à mão.
 //
 // Build que falha: o servidor em uso continua o mesmo (o código dele já está na memória). Antes do build o dist/ é
@@ -67,7 +67,7 @@ export interface UpdateApplierOptions {
   dev: boolean;
   /** Estado da verificação de versão nova (de onde sai a versão alvo). */
   status: () => UpdateStatus;
-  /** Há um serviço que religa o processo quando ele sai (HABBLAUD_RESTART_ON_EXIT=1). */
+  /** Há um serviço que religa o processo quando ele sai (MUNDO_RESTART_ON_EXIT=1). */
   supervised: boolean;
   /** Encerra o servidor com o código dado (index.ts: o mesmo shutdown do Ctrl+C). */
   exit: (code: number) => void;

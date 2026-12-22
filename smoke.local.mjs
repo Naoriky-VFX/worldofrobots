@@ -3,7 +3,7 @@ import {mkdtempSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 const dir=mkdtempSync(join(tmpdir(),'bspa-check-'));
-const env={...process.env,USERPROFILE:dir,HOME:dir,HABBLAUD_HOST:'127.0.0.1',HABBLAUD_PORT:'49731',HABBLAUD_WORLD:'0',HABBLAUD_DATA_DIR:dir};
+const env={...process.env,USERPROFILE:dir,HOME:dir,MUNDO_HOST:'127.0.0.1',MUNDO_PORT:'49731',MUNDO_DATA_DIR:dir};
 const child=spawn(process.execPath,['dist/server/index.js'],{env,stdio:'inherit',windowsHide:true});
 try{
 for(let i=0;i<60;i++){
