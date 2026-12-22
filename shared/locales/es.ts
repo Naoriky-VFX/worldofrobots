@@ -4101,4 +4101,7 @@ export const ES: Readonly<Record<string, string>> = {
   "o dist/ não voltou ({0}; rode: npm run build)": "dist/ no volvió ({0}; ejecuta: npm run build)",
   "Esta versão traz dependências novas. No Windows, pare o Mundo dos Robôs e rode: git pull && npm ci && npm run build": "Esta versión trae dependencias nuevas. En Windows, detén Mundo de los Robots y ejecuta: git pull && npm ci && npm run build",
   "Atualização para a v{0} falhou: {1}": "La actualización a la v{0} falló: {1}",
+  "uso não informado": "uso no informado",
+  "sem medidor": "sin medidor",
+  "Esta ferramenta não informa o uso do plano, então não há o que ativar. Os agentes dela aparecem no mapa normalmente.": "Esta herramienta no informa el uso del plan, así que no hay nada que activar. Sus agentes aparecen en el mapa con normalidad.",
 };

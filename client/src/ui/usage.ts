@@ -253,6 +253,8 @@ export function usageMessage(a: Pick<AccountInfo, 'usage' | 'usageStatus' | 'pro
   const state = cardState(a);
   if (state === 'noquota') return [tr('sem cota'), tr('sem cota')];
   if (isCodex(a)) return [tr('sem dados ainda'), tr('sem dados')];
+  // Agentes de fora (Antigravity, OpenCode...): a ferramenta não informa o uso do plano; não há o que ativar.
+  if (a.provider === 'external') return [tr('uso não informado'), tr('sem medidor')];
   return [tr('sem dados de uso'), tr('sem dados')];
 }
 
@@ -449,9 +451,17 @@ export class UsageCards {
     setText(r.msgLong, msgLong);
     setText(r.msgShort, msgShort);
     setHidden(r.msg, state !== 'empty' && state !== 'noquota');
-    setHidden(r.how, state === 'noquota');
+    const semMedidor = a.provider === 'external';
+    setHidden(r.how, state === 'noquota' || semMedidor);
     r.msg.classList.toggle('is-noquota', state === 'noquota');
-    setTitle(r.msg, state === 'noquota' ? codexUsageNote(a, now) : '');
+    setTitle(
+      r.msg,
+      state === 'noquota'
+        ? codexUsageNote(a, now)
+        : semMedidor
+          ? tr('Esta ferramenta não informa o uso do plano, então não há o que ativar. Os agentes dela aparecem no mapa normalmente.')
+          : '',
+    );
     setText(r.howLong, codex ? tr('Como funciona') : tr('Como ativar'));
     setText(r.howShort, codex ? tr('Saber') : tr('Ativar'));
     r.how.dataset.help = codex ? 'codex' : 'usage';

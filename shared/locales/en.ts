@@ -4100,4 +4100,7 @@ export const EN: Readonly<Record<string, string>> = {
   "o dist/ não voltou ({0}; rode: npm run build)": "dist/ did not go back ({0}; run: npm run build)",
   "Esta versão traz dependências novas. No Windows, pare o Mundo dos Robôs e rode: git pull && npm ci && npm run build": "This version brings new dependencies. On Windows, stop World of Robots and run: git pull && npm ci && npm run build",
   "Atualização para a v{0} falhou: {1}": "Update to v{0} failed: {1}",
+  "uso não informado": "usage not reported",
+  "sem medidor": "no meter",
+  "Esta ferramenta não informa o uso do plano, então não há o que ativar. Os agentes dela aparecem no mapa normalmente.": "This tool doesn't report plan usage, so there is nothing to turn on. Its agents show up on the map as usual.",
 };

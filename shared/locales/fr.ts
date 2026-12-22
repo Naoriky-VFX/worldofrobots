@@ -4117,4 +4117,7 @@ export const FR: Readonly<Record<string, string>> = {
   "o dist/ não voltou ({0}; rode: npm run build)": "dist/ n’est pas revenu ({0} ; lancez : npm run build)",
   "Esta versão traz dependências novas. No Windows, pare o Mundo dos Robôs e rode: git pull && npm ci && npm run build": "Cette version apporte de nouvelles dépendances. Sous Windows, arrêtez Monde des Robots et lancez : git pull && npm ci && npm run build",
   "Atualização para a v{0} falhou: {1}": "La mise à jour vers la v{0} a échoué : {1}",
+  "uso não informado": "usage non communiqué",
+  "sem medidor": "sans compteur",
+  "Esta ferramenta não informa o uso do plano, então não há o que ativar. Os agentes dela aparecem no mapa normalmente.": "Cet outil ne communique pas l'utilisation du forfait, il n'y a donc rien à activer. Ses agents apparaissent normalement sur la carte.",
 };
