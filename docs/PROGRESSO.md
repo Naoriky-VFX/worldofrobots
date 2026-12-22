@@ -2,7 +2,58 @@
 
 Onde paramos, para continuar na próxima sessão. A visão inteira do projeto está em [VISAO-MUNDO-DOS-ROBOS.md](VISAO-MUNDO-DOS-ROBOS.md).
 
-## Pausa de 20/12/2026
+## Pausa de 22/12/2026 (a mais recente: comece por aqui)
+
+### Pronto (21 e 22/12, tudo no GitHub, último commit d575875)
+
+- **Versão 1.0.0 lançada** (21/12): logo pixel "MUNDO DOS ROBÔS", botão "Atualizar agora", visual por tema (pixel, gel, vidro), README em 4 idiomas com prints.
+- **Repositório público.** Nenhuma chave ou senha sobe: `.gitignore` reforçado e trava local `.git/hooks/pre-commit`.
+- **Nome próprio em tudo** (22/12, decisão do dono: zero "Habblaud" no projeto):
+  - variáveis `MUNDO_*`, pasta de dados `~/.mundo-dos-robos`, plugins `mundo-dos-robos`, `mundo-dos-robos-permissoes`, `mundo-dos-robos-mensagens` e `mundo-dos-robos-codex`;
+  - o serviço online antigo foi apagado;
+  - README sem crédito no rodapé e sem o endereço `localhost`; o texto da release 1.0.0 foi corrigido;
+  - a origem fica só na linha de copyright do `LICENSE` (exigência da licença MIT, não aparece na tela);
+  - a arte do Geralt, a Cartoon e a 3D são nossas: sem licença de arte.
+- **Computador do dono migrado:**
+  - a porta 4748 vai pelo `"env": {"MUNDO_PORT": "4748"}` das 3 contas do Claude;
+  - os plugins antigos saíram e os novos entraram nas 3 contas;
+  - o hook do Codex aponta para `mod/mundo-dos-robos-codex/hook.mjs`;
+  - a pasta `~/.habblaud` continua sendo usada pelo escritório 4747. Não mexer.
+- **Cidade:** Natal e Halloween, idioma, sons, chegada de carro, movimento e Layout das salas (Completo, Compacto, Individual) funcionam nas 3 cidades. A mancha clara da 3D foi corrigida.
+- **Agentes ligados no mapa:** Claude Code (3 contas), Codex (hooks aprovados) e Antigravity (modo WAL corrigido; o cartão diz "uso não informado").
+- **Modo visitante ligado:** a porta 4749 é só leitura e filtrada e entra no `servico-mundo-dos-robos.bat`.
+  - Hoje escuta só no próprio computador (`127.0.0.1`).
+  - Testado: as rotas do dono estão bloqueadas, sem e-mail, pastas nem nome de usuário.
+
+### ⭐ PRIMEIRA COISA AO VOLTAR
+
+1. Perguntar ao dono se o modo visitante (http://localhost:4749/) ficou bom nas 3 cidades (2D, Cartoon, 3D), sem botões de dono.
+2. Revisar os interruptores "visitantes veem" das famílias. A regra antiga dizia que o BSPA começa público, e essa família agora é Engenhocas.
+
+### Esperando o dono
+
+- **Codex:** rodar `codex`, depois `/hooks`, apertar **t** e sair com `/exit`. O caminho do hook mudou em 22/12, então a aprovação precisa ser refeita.
+- **Claude Code:** abrir sessões novas para os plugins novos entrarem. Depois, conferir se o uso de 5h/semana aparece nos cartões.
+- **Barra do topo:** o dono autorizou reorganizar, mas ainda não disse o que quer. A proposta foi: famílias perto do nome, seletor de mapa junto do zoom.
+- **Pôr o mundo online:** apontar o site para a porta de visitantes 4749 (nunca a 4748), definir `MUNDO_PUBLICO_URL` e trocar o bspa.programer.site.
+
+### Próximos passos (Claudinho)
+
+1. **Ajustar os 4 testes da arte** em `client/src/art/art.test.ts`: variações de estilo, braços cruzados, cheer e laugh.
+   - Eles falham desde a cópia do BSPA porque conferem desenhos de pessoas, mas os personagens viraram robôs.
+   - Não é pacote faltando: o `@napi-rs/canvas` foi testado e não resolve.
+2. Lançar a **1.0.1** com as mudanças de 22/12 (o CHANGELOG está em [Não lançado]). Atenção: quem atualizar no Windows recebe o aviso de atualizar à mão se o `package-lock` mudar.
+3. Aviso quando um bot cair. Tour no celular (some em telas de até 600px).
+
+### Lembretes
+
+- A 4747 (escritório antigo, bspa.programer.site) não se mexe.
+- Não mexer na arte da cidade (`cidade/`); as mudanças de código devem ser mínimas.
+- Depois de cada implementação: commit e push.
+
+---
+
+## Histórico: pausa de 20/12/2026
 
 ### Pronto (último commit: 506f750, já no GitHub)
 
