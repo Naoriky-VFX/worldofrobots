@@ -12,6 +12,9 @@ O histórico anterior ao fork não faz parte deste repositório (veja o crédito
 
 ## [Não lançado]
 
+- **Touca de Natal e chapéu de bruxa na cabeça:** nos mapas 2D (pixel e Cartoon) os chapéus de época caíam na cara
+  dos robôs; agora ficam em cima da cabeça e do tamanho dela. O 3D já estava certo.
+
 - **O mapa se renova sozinho:** a cada minuto o aplicativo confere se a cidade tem versão nova; tendo, ou com o mapa
   aberto há mais de 3 horas, recarrega só o mapa numa hora calma (aba escondida ou sem mexer há 1 minuto) e volta a
   seguir o robô que estava seguido. Acabou o F5 e a cidade que “se perdia” depois de horas aberta.

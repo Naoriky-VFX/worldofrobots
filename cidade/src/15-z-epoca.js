@@ -227,7 +227,9 @@ function epocaChapeus(k,tipo){
  }
 }
 // Onde fica o alto da cabeça entre o rótulo (0) e o corpo (1), e o tamanho do chapéu em unidades do mundo.
-const EPOCA_CABECA=isPixel?[.28,.28,.62]:[.3,.3,.62];
+// Nos 2D (pixel e Cartoon) o rótulo fica logo acima da cabeça grande: a aba vai a .16 (borda de cima da cabeça)
+// e o chapéu é maior, do tamanho da cabeça (dono, 22/12: em .28 a touca caía na cara). O 3D já estava certo.
+const EPOCA_CABECA=isPixel?[.16,.16,.7]:[.3,.3,.62];
 function epocaGorro(g,estilo,x,y,s,u){
  const w=s,h=s*.9;
  g.beginPath();g.moveTo(x-w*.5,y);g.quadraticCurveTo(x-w*.1,y-h*1.15,x+w*.55,y-h*.75);g.quadraticCurveTo(x+w*.2,y-h*.55,x+w*.5,y);g.closePath();
