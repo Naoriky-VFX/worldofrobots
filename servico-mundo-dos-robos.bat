@@ -4,6 +4,7 @@ rem Dados em %USERPROFILE%\.mundo-dos-robos (separados do escritorio antigo da p
 rem Se cair, volta em 10 s; se ja estiver rodando, so espera.
 cd /d "%~dp0"
 set MUNDO_PORT=4748
+set MUNDO_PUBLICO_PORTA=4749
 set MUNDO_DATA_DIR=%USERPROFILE%\.mundo-dos-robos
 set MUNDO_NO_OPEN=1
 set MUNDO_RESTART_ON_EXIT=1
