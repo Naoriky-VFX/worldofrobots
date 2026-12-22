@@ -62,6 +62,7 @@ import { BotsHub } from './bots/hub';
 import { GeraltAdaptador } from './bots/geralt';
 import { createBuildReader, readBuildInfo } from './build';
 import { UpdateChecker } from './updates/checker';
+import { UpdateApplier } from './updates/apply';
 import { getLocale, tr } from '../shared/i18n';
 import type { PermissionRequestInfo, PlainExplanation } from '../shared/types';
 import type { WorldLocale } from '../shared/world/protocol';
@@ -117,6 +118,19 @@ const updates = new UpdateChecker({
   onChange: () => late.office?.markDirty(),
 });
 updates.load();
+// "Atualizar agora" (Configurações › Sobre): git fetch + fast-forward até a tag da release, npm ci se o lock mudou, build e
+// reinício. Só reinicia sozinho sob um serviço que religa o processo (HABBLAUD_RESTART_ON_EXIT=1: a unit do systemd grava;
+// no Windows, o .bat do serviço); sem ele, pede para reiniciar à mão.
+const updateApply = new UpdateApplier({
+  root: config.rootDir,
+  repo: config.repo,
+  inDocker: config.inDocker,
+  dev: config.dev,
+  status: () => updates.status(),
+  supervised: process.env.HABBLAUD_RESTART_ON_EXIT === '1',
+  backupDir: join(config.dataDir, 'update-backup', 'dist'),
+  exit: (code) => shutdown(tr('atualização'), code),
+});
 // Habblaud World (server/world/): a conta e o personagem neste computador. Ligado por padrão (server.habblaud.com, ou
 // HABBLAUD_WORLD_URL); nada sai do computador antes de a pessoa criar a conta e entrar. HABBLAUD_WORLD=0 esconde tudo
 // (rotas 404 e nada na interface); uma HABBLAUD_WORLD_URL recusada deixa o recurso desligado.
@@ -625,6 +639,7 @@ const api = createApiHandler({
   codexHookKey,
   stats,
   updates,
+  updateApply,
   remote: config.remote ? { is: isRemoteRequest, allows: (f) => config.remote!.allow.has(f) } : undefined,
   push: push ? createPushRoutes(push) : undefined,
   world: world ? createWorldRoutes(world, worldViewer, worldSocial) : undefined,
@@ -826,7 +841,7 @@ server.listen(config.port, config.host, () => {
 });
 
 let shuttingDown = false;
-function shutdown(signal: string): void {
+function shutdown(signal: string, code = 0): void {
   if (shuttingDown) return;
   shuttingDown = true;
   log.info(tr('Encerrando ({0})…', [signal]));
@@ -854,8 +869,8 @@ function shutdown(signal: string): void {
   void closeVite?.();
   remoteListener?.close();
   portaPublica?.close();
-  server.close(() => process.exit(0));
-  setTimeout(() => process.exit(0), 1_500).unref();
+  server.close(() => process.exit(code));
+  setTimeout(() => process.exit(code), 1_500).unref();
 }
 process.on('SIGINT', () => shutdown('SIGINT'));
 process.on('SIGTERM', () => shutdown('SIGTERM'));

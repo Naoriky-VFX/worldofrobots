@@ -25,6 +25,24 @@ export function paginaDoTema(tema: TemaCidade): string {
 /** O que a cidade expõe (window.CidadeRobos e window.CidadePonte dentro do iframe). */
 interface CidadeRobos {
   ligar(store: { snapshot: OfficeSnapshot | null; on(e: 'snapshot', cb: (s: OfficeSnapshot) => void): () => void }): unknown;
+  /** Iluminação: 0 = dia, 1 = entardecer, 2 = noite. */
+  luz?(n: 0 | 1 | 2): boolean;
+}
+
+/** Quadros por segundo da cidade com a "Economia de energia" ligada (acima de ~11,5 o relógio da cidade não atrasa). */
+export const QUADROS_ECONOMIA_CIDADE = 12;
+
+/**
+ * Luz da cidade para o "Ciclo dia/noite" das Configurações: sempre dia, sempre noite ou, no automático, pela hora
+ * local (as mesmas faixas do céu do escritório, em world/render/daylight.ts).
+ */
+export function luzDaCidade(modo: 'auto' | 'day' | 'night', data: Date): 0 | 1 | 2 {
+  if (modo === 'day') return 0;
+  if (modo === 'night') return 2;
+  const h = data.getHours() + data.getMinutes() / 60;
+  if (h >= 7.25 && h < 17.25) return 0;
+  if ((h >= 5.5 && h < 7.25) || (h >= 17.25 && h < 19.25)) return 1;
+  return 2;
 }
 interface CidadePonte {
   aoSelecionar(cb: ((id: string | null) => void) | null): void;
@@ -93,6 +111,59 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
   };
   desligar.push(store.on('snapshot', () => publicar()));
 
+  // Configurações que a cidade entende além dos nomes: ciclo dia/noite (luz), balões (as falas da cidade) e economia
+  // de energia (quadros por segundo). Luz e falas só são reaplicadas quando a escolha muda, para não desfazer o que a
+  // pessoa mexeu nos botões da própria cidade.
+  const janela = () => frame.contentWindow as JanelaCidade | null;
+  let luzAplicada: number | null = null;
+  let falasAplicadas: boolean | null = null;
+  let rafOriginal: ((cb: FrameRequestCallback) => number) | null = null;
+  const aplicarLuz = () => {
+    const luz = luzDaCidade(options.daylight ?? (options.dayNight ? 'auto' : 'day'), new Date());
+    if (luz !== luzAplicada && janela()?.CidadeRobos?.luz?.(luz)) luzAplicada = luz;
+  };
+  const aplicarFalas = () => {
+    const quer = options.bubbles !== 'none';
+    if (quer === falasAplicadas) return;
+    const botao = janela()?.document.getElementById('talk');
+    if (!botao) return;
+    if ((botao.getAttribute('aria-pressed') === 'true') !== quer) botao.click();
+    falasAplicadas = quer;
+  };
+  // O laço da cidade chama requestAnimationFrame a cada quadro: com a economia ligada, cada pedido espera o intervalo
+  // de QUADROS_ECONOMIA_CIDADE antes de ir ao navegador (com a aba oculta o navegador já para o laço sozinho).
+  const aplicarEconomia = () => {
+    const w = janela();
+    if (!w || typeof w.requestAnimationFrame !== 'function') return;
+    if (options.powerSave && !rafOriginal) {
+      const original = w.requestAnimationFrame.bind(w);
+      rafOriginal = original;
+      let ultimo = 0;
+      w.requestAnimationFrame = (cb) => {
+        const espera = Math.max(0, ultimo + 1000 / QUADROS_ECONOMIA_CIDADE - w.performance.now());
+        return w.setTimeout(
+          () =>
+            original((t) => {
+              ultimo = t;
+              cb(t);
+            }),
+          espera,
+        );
+      };
+    } else if (!options.powerSave && rafOriginal) {
+      w.requestAnimationFrame = rafOriginal;
+      rafOriginal = null;
+    }
+  };
+  const aplicarOpcoes = () => {
+    aplicarLuz();
+    aplicarFalas();
+    aplicarEconomia();
+  };
+  // No automático, a luz acompanha o relógio.
+  const relogio = setInterval(aplicarLuz, 60_000);
+  desligar.push(() => clearInterval(relogio));
+
   const seguir = (id: string) => {
     const p = ponte();
     if (p?.seguirAgente(id)) pendente = null;
@@ -116,6 +187,11 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     });
     w.CidadePonte.margens(insets);
     w.CidadePonte.nomes(options.showNames);
+    // Página (re)carregada: tudo volta ao padrão da cidade, então reaplica.
+    luzAplicada = null;
+    falasAplicadas = null;
+    rafOriginal = null;
+    aplicarOpcoes();
     if (pendente) seguir(pendente);
   });
 
@@ -140,6 +216,7 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     setOptions(o) {
       options = { ...options, ...o };
       if (o.showNames !== undefined) ponte()?.nomes(o.showNames);
+      aplicarOpcoes();
     },
     screenPositionOf: () => null,
     setViewInsets(m) {

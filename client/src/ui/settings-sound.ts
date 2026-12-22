@@ -72,8 +72,8 @@ export class SoundSettingsGroup {
         h(
           'div',
           { class: 'ui-set__text' },
-          h('span', { class: 'ui-set__label', text: tr('Sons do escritório'), attrs: { id } }),
-          h('span', { class: 'ui-set__hint', text: tr('Sintetizados no navegador e baixinhos. Com a aba oculta, só o sino de "precisa de você".') }),
+          h('span', { class: 'ui-set__label', text: tr('Sons do mapa'), attrs: { id } }),
+          h('span', { class: 'ui-set__hint', text: `${tr('Sintetizados no navegador e baixinhos. Com a aba oculta, só o sino de "precisa de você".')} ${tr('Na cidade, só os Avisos tocam: teclado, elevador, rodas e rua são do Escritório clássico.')}` }),
         ),
         this.master,
       ),

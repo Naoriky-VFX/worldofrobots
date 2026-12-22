@@ -12034,108 +12034,594 @@ html.is-replay #world {
 }
 
 /* ------------------------------------------------------------------ (Mundo dos Robôs) painéis no tema da Cidade Viva */
-/* A classe vem de app.ts (mapa-cidade-2d | mapa-cidade-cartoon | mapa-cidade-3d). As cores saem da própria cidade
-   (cidade/src/ilha.css e cidade/cartoon/tema.css); o escritório antigo não muda. */
+/* A classe vem de app.ts (html.mapa-cidade-2d | mapa-cidade-cartoon | mapa-cidade-3d); o escritório clássico não muda.
+   Cada tema fala a língua do próprio mapa, para os painéis parecerem parte da cidade e não uma janela por cima dela:
+   - 2D: placa de fliperama em pixel art. Moldura em pixels com cantos em degrau (border-image em SVG), relevo claro em
+     cima e à esquerda, sombra dura, títulos em Pixelify numa etiqueta menta.
+   - Cartoon HD: adesivo de gel, como os balões de nome da cidade (cidade/cartoon/01-traco.js, badge/gel): contorno
+     tinta grosso, base mais funda, brilho branco no topo, títulos num selo de gel colorido em fonte redonda.
+   - 3D: vidro da ilha. Vidro fosco que escurece o mapa por trás (o texto continua AA), borda fina com reflexo no topo,
+     cantos largos, títulos em Bahnschrift.
+   Só CSS: a estrutura dos painéis é a mesma do escritório. */
 
-/* Cidade 2D: placa de fliperama da ilha. Cantos quase retos, borda em relevo e sombra dura, como a pixel art. */
+/* ============================== Cidade 2D: placa de fliperama ============================== */
 html.mapa-cidade-2d .ui-root {
-  --ui-bg: rgba(12, 27, 41, 0.95);
+  --ui-bg: #0c1b29;
   --ui-bg-solid: #0c1b29;
-  --ui-bg-soft: rgba(134, 247, 214, 0.04);
-  --ui-bg-hover: rgba(134, 247, 214, 0.09);
+  --ui-bg-soft: #102536;
+  --ui-bg-hover: #163149;
   --ui-line: #1f3448;
-  --ui-line-strong: #2f5373;
+  --ui-line-strong: #3b6a8f;
   --ui-text: #effaff;
   --ui-muted: #acc0ce;
+  --ui-faint: #8ea6b8;
   --ui-accent: #86f7d6;
-  --ui-accent-soft: rgba(134, 247, 214, 0.14);
-  --radius: 4px;
-  --radius-sm: 3px;
+  --ui-accent-soft: rgba(134, 247, 214, 0.15);
+  --px-ink: #06111c;
+  --px-bevel: #3b6a8f;
+  --px-sun: #ffd166;
+  /* Moldura em pixels: contorno escuro com cantos em degrau, relevo claro em cima/esquerda e mais fundo embaixo/direita. */
+  --px-frame: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' shape-rendering='crispEdges'%3E%3Cpath fill='%2306111c' d='M2 0h6v2h2v6H8v2H2V8H0V2h2z'/%3E%3Cpath fill='%233b6a8f' d='M2 2h6v6H2z'/%3E%3Cpath fill='%231d3a52' d='M6 2h2v6H2V6h4z'/%3E%3C/svg%3E");
+  --radius: 0px;
+  --radius-sm: 0px;
 }
-html.mapa-cidade-2d .ui-panel {
+html.mapa-cidade-2d .ui-root :focus-visible {
+  border-radius: 0;
+}
+/* Pixel art não tem canto redondo: dentro dos painéis tudo fica reto (caixas, selos, campos, pontos de status). */
+html.mapa-cidade-2d .ui-root * {
+  border-radius: 0;
+}
+html.mapa-cidade-2d .ui-panel,
+html.mapa-cidade-2d .ui-usage-card {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 2px solid #1f3448;
-  box-shadow:
-    inset 0 0 0 1px #2c4b66,
-    4px 4px 0 #06111c;
+  border: 4px solid transparent;
+  border-image: var(--px-frame) 4 / 4px stretch;
+  border-radius: 0;
+  background-clip: padding-box;
+  box-shadow: 4px 4px 0 var(--px-ink);
 }
 html.mapa-cidade-2d .ui-topbar {
+  background: #0c1b29;
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-bottom: 2px solid #1f3448;
-  box-shadow: 0 4px 0 #06111c;
+  border-bottom: 2px solid var(--px-bevel);
+  box-shadow:
+    0 2px 0 #1d3a52,
+    0 4px 0 var(--px-ink);
 }
-html.mapa-cidade-2d .ui-usage-card {
-  border-radius: var(--radius-sm);
-  border-width: 2px;
+/* Títulos dos painéis: etiqueta menta em pixels, como as placas dos prédios. */
+html.mapa-cidade-2d .ui-side__title h2,
+html.mapa-cidade-2d .ui-feed__title h2,
+html.mapa-cidade-2d .ui-drawer__kind {
+  padding: 4px 8px 5px;
+  background: var(--ui-accent);
+  color: #0c1b29;
+  font: 600 14px/1 var(--font-px);
+  box-shadow:
+    inset 0 -2px 0 #4fc9a8,
+    2px 2px 0 var(--px-ink);
+}
+html.mapa-cidade-2d .ui-sec__title {
+  color: var(--ui-accent);
+}
+html.mapa-cidade-2d .ui-side__head,
+html.mapa-cidade-2d .ui-drawer__bar,
+html.mapa-cidade-2d .has-feed .ui-feed__head {
+  border-bottom: 2px solid var(--ui-line);
+}
+html.mapa-cidade-2d .ui-sec {
+  border-top: 2px dashed var(--ui-line);
+}
+/* Campos e botões: cantos retos, campo afundado e botão em relevo. */
+html.mapa-cidade-2d .ui-search {
+  border-radius: 0;
+  border: 2px solid var(--ui-line);
+  background: #071420;
+  box-shadow: inset 2px 2px 0 var(--px-ink);
+}
+html.mapa-cidade-2d .ui-search:focus-within {
+  border-color: var(--ui-accent);
+}
+html.mapa-cidade-2d .ui-btn,
+html.mapa-cidade-2d .ui-acc-filter {
+  border-radius: 0;
+  border: 2px solid var(--ui-line);
+  background: var(--ui-bg-soft);
+  box-shadow:
+    inset 2px 2px 0 rgba(255, 255, 255, 0.07),
+    inset -2px -2px 0 rgba(0, 0, 0, 0.3);
+}
+html.mapa-cidade-2d .ui-btn:hover,
+html.mapa-cidade-2d .ui-acc-filter:hover {
+  border-color: var(--px-bevel);
+  background: var(--ui-bg-hover);
+}
+html.mapa-cidade-2d .ui-btn:active {
+  box-shadow: inset 2px 2px 0 var(--px-ink);
+}
+html.mapa-cidade-2d .ui-btn.is-on {
+  border-color: var(--ui-accent);
+}
+html.mapa-cidade-2d .ui-icon-btn,
+html.mapa-cidade-2d .ui-familia {
+  border-radius: 0;
+}
+html.mapa-cidade-2d .ui-icon-btn[aria-pressed='true'],
+html.mapa-cidade-2d .ui-icon-btn[aria-expanded='true'] {
+  color: #0c1b29;
+  background: var(--ui-accent);
+  box-shadow: inset 0 -2px 0 #4fc9a8;
+}
+html.mapa-cidade-2d .ui-btn-group,
+html.mapa-cidade-2d .ui-counters {
+  border-radius: 0;
+  border: 2px solid var(--ui-line);
+  background: #071420;
+}
+html.mapa-cidade-2d .ui-counter {
+  border-radius: 0;
+}
+html.mapa-cidade-2d .ui-counter + .ui-counter {
+  box-shadow: inset 2px 0 0 var(--ui-line);
+}
+html.mapa-cidade-2d .ui-familia.is-active {
+  box-shadow: inset 0 -3px 0 var(--familia-cor);
+}
+/* Lista de moradores: projetos em caixas de canto reto, morador escolhido com faixa menta de pixel. */
+html.mapa-cidade-2d .ui-room {
+  border-radius: 0;
+  border: 2px solid var(--ui-line);
+  background: #0f2232;
+}
+html.mapa-cidade-2d .ui-room__head {
+  border-radius: 0;
+}
+html.mapa-cidade-2d .ui-room__head::before {
+  left: 4px;
+  width: 4px;
+  border-radius: 0;
+}
+html.mapa-cidade-2d .ui-room__count {
+  border-radius: 0;
+  background: #1d3a52;
+}
+html.mapa-cidade-2d .ui-agent {
+  border-radius: 0;
+}
+html.mapa-cidade-2d .ui-agent.is-selected {
+  background: var(--ui-accent-soft);
+  box-shadow: inset 4px 0 0 var(--ui-accent);
+}
+html.mapa-cidade-2d .ui-agent.is-waiting.is-selected {
+  box-shadow: inset 4px 0 0 var(--st-waiting);
+}
+html.mapa-cidade-2d .ui-room__head.is-selected {
+  background: var(--ui-accent-soft);
+}
+/* Barra de rolagem em pixels (o Firefox fica com a fina de sempre, na cor da cidade). */
+html.mapa-cidade-2d .ui-side__scroll,
+html.mapa-cidade-2d .ui-drawer__body,
+html.mapa-cidade-2d .ui-feed__scroll {
+  scrollbar-color: var(--px-bevel) #071420;
 }
 
-/* Cidade Cartoon HD: adesivo. Cantos redondos, borda grossa e base mais funda, como os balões da cidade. */
+/* ============================== Cidade Cartoon HD: adesivo de gel ============================== */
 html.mapa-cidade-cartoon .ui-root {
-  --ui-bg: rgba(32, 30, 64, 0.96);
-  --ui-bg-solid: #252141;
-  --ui-bg-soft: rgba(210, 187, 255, 0.06);
-  --ui-bg-hover: rgba(255, 145, 191, 0.12);
-  --ui-line: rgba(210, 187, 255, 0.26);
-  --ui-line-strong: rgba(210, 187, 255, 0.45);
-  --ui-text: #fbf7ff;
-  --ui-muted: #c2bcd6;
+  --ui-bg: #2a2456;
+  --ui-bg-solid: #2a2456;
+  --ui-bg-soft: rgba(171, 145, 255, 0.08);
+  --ui-bg-hover: rgba(171, 145, 255, 0.16);
+  --ui-line: rgba(171, 145, 255, 0.24);
+  --ui-line-strong: rgba(171, 145, 255, 0.46);
+  --ui-text: #fff9e8;
+  --ui-muted: #cfc6e6;
+  --ui-faint: #aea4cc;
   --ui-accent: #ff91bf;
-  --ui-accent-soft: rgba(255, 145, 191, 0.16);
-  --radius: 18px;
-  --radius-sm: 12px;
+  --ui-accent-soft: rgba(255, 145, 191, 0.17);
+  --gel-ink: #151733;
+  --gel-pink: #c93677;
+  --gel-blue: #2f6fd6;
+  --gel-gold: #ffbf37;
+  --gel-lilac: #ab91ff;
+  --font-gel: 'Arial Rounded MT Bold', 'Nunito', 'Varela Round', 'Trebuchet MS', system-ui, sans-serif;
+  /* A Pixelify é do escritório e da cidade 2D: aqui os rótulos fixos usam a fonte redonda dos balões. */
+  --font-px: var(--font-gel);
+  --radius: 24px;
+  --radius-sm: 14px;
+}
+html.mapa-cidade-cartoon .ui-root :focus-visible {
+  outline: 3px solid var(--gel-gold);
+  outline-offset: 2px;
+}
+html.mapa-cidade-cartoon :is(.ui-status, .ui-alert, .ui-shell, .ui-term-cta, .ui-usage-tip, .ui-ask, .ui-tasks) {
+  border-radius: 16px;
 }
 html.mapa-cidade-cartoon .ui-panel {
+  background: linear-gradient(180deg, #3a3171 0, #2c2659 96px, #2a2456 100%);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border: 2px solid rgba(210, 187, 255, 0.32);
-  border-bottom: 4px solid #41365e;
+  border: 3px solid var(--gel-ink);
+  border-radius: var(--radius);
   box-shadow:
-    0 10px 0 -4px #13142e,
-    0 16px 32px rgba(11, 10, 32, 0.5);
+    inset 0 3px 0 rgba(255, 255, 255, 0.13),
+    inset 0 -4px 0 rgba(21, 23, 51, 0.45),
+    0 6px 0 var(--gel-ink),
+    0 16px 30px rgba(11, 10, 32, 0.45);
 }
 html.mapa-cidade-cartoon .ui-topbar {
-  background: #201e40;
+  background: linear-gradient(180deg, #2f2a5e, #201e40);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
-  border-bottom: 3px solid #41365e;
+  border-bottom: 3px solid var(--gel-ink);
+  box-shadow:
+    inset 0 -3px 0 rgba(171, 145, 255, 0.12),
+    0 5px 0 rgba(21, 23, 51, 0.55);
+}
+/* Títulos: selo de gel em fonte redonda (rosa nos moradores, azul na atividade, dourado no cartão). */
+html.mapa-cidade-cartoon .ui-side__title h2,
+html.mapa-cidade-cartoon .ui-feed__title h2,
+html.mapa-cidade-cartoon .ui-drawer__kind {
+  --gel: var(--gel-pink);
+  padding: 6px 14px 7px;
+  border: 2.5px solid var(--gel-ink);
+  border-radius: 999px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gel) 74%, #fff) 0%, var(--gel) 48%, color-mix(in srgb, var(--gel) 78%, #282051) 100%);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.5),
+    0 3px 0 var(--gel-ink);
+  color: #fff9e8;
+  font: 900 14.5px/1 var(--font-gel);
+  letter-spacing: 0.01em;
+  text-shadow: 0 1.5px 0 var(--gel-ink);
+}
+html.mapa-cidade-cartoon .ui-feed__title h2 {
+  --gel: var(--gel-blue);
+  padding: 4px 12px 5px;
+  font-size: 13.5px;
+}
+html.mapa-cidade-cartoon .ui-drawer__kind {
+  --gel: var(--gel-gold);
+  padding: 5px 12px 6px;
+  color: var(--gel-ink);
+  font-size: 13px;
+  text-shadow: none;
+}
+html.mapa-cidade-cartoon .ui-sec__title,
+html.mapa-cidade-cartoon .ui-hero__name {
+  font-family: var(--font-gel);
+  font-weight: 900;
+}
+html.mapa-cidade-cartoon .ui-sec__title {
+  font-size: 14.5px;
+  color: #ffc4dc;
+}
+html.mapa-cidade-cartoon .ui-side__head,
+html.mapa-cidade-cartoon .ui-drawer__bar,
+html.mapa-cidade-cartoon .has-feed .ui-feed__head {
+  border-bottom: 2px solid rgba(21, 23, 51, 0.6);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+html.mapa-cidade-cartoon .ui-drawer__bar {
+  height: 46px;
+}
+html.mapa-cidade-cartoon .ui-sec {
+  border-top: 2px solid rgba(21, 23, 51, 0.55);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+/* Campo de busca e filtros: cápsulas afundadas; botões: gel com base escura que afunda ao apertar. */
+html.mapa-cidade-cartoon .ui-search {
+  border-radius: 999px;
+  border: 2.5px solid var(--gel-ink);
+  background: #1b1838;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.28);
+}
+html.mapa-cidade-cartoon .ui-search:focus-within {
+  border-color: var(--ui-accent);
+}
+html.mapa-cidade-cartoon .ui-acc-filter {
+  border-radius: 999px;
+  border: 2px solid var(--gel-ink);
+  background: #342d66;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12);
+}
+html.mapa-cidade-cartoon .ui-acc-filter:hover {
+  background: #40387a;
+}
+html.mapa-cidade-cartoon .ui-btn {
+  border-radius: 999px;
+  border: 2px solid var(--gel-ink);
+  background: linear-gradient(180deg, #4b4190, #372f6c);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.2),
+    0 2px 0 var(--gel-ink);
+  font-weight: 650;
+}
+html.mapa-cidade-cartoon .ui-btn:hover {
+  border-color: var(--gel-ink);
+  background: linear-gradient(180deg, #5a4fa6, #42397e);
+}
+html.mapa-cidade-cartoon .ui-btn:active {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.2);
+}
+html.mapa-cidade-cartoon .ui-btn.is-on {
+  border-color: var(--gel-ink);
+  background: linear-gradient(180deg, #ff7fb6, #c93677);
+  color: #fff9e8;
+}
+html.mapa-cidade-cartoon .ui-btn.is-on .ui-px-icon {
+  color: #fff9e8;
+}
+html.mapa-cidade-cartoon .ui-btn-group,
+html.mapa-cidade-cartoon .ui-counters {
+  border-radius: 999px;
+  border: 2.5px solid var(--gel-ink);
+  background: #1b1838;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.25);
+}
+html.mapa-cidade-cartoon .ui-counters {
+  border-radius: 18px;
+}
+html.mapa-cidade-cartoon .ui-counter {
+  border-radius: 14px;
+}
+html.mapa-cidade-cartoon .ui-counter__value {
+  font-family: var(--font-gel);
+  font-weight: 900;
+}
+html.mapa-cidade-cartoon .ui-icon-btn {
+  border-radius: 999px;
+}
+html.mapa-cidade-cartoon .ui-icon-btn[aria-pressed='true'],
+html.mapa-cidade-cartoon .ui-icon-btn[aria-expanded='true'] {
+  color: #fff9e8;
+  background: linear-gradient(180deg, #c7b4ff, var(--gel-lilac) 45%, #7150c9);
+  box-shadow:
+    inset 0 0 0 2px var(--gel-ink),
+    inset 0 4px 0 rgba(255, 255, 255, 0.35);
+}
+html.mapa-cidade-cartoon .ui-familia {
+  border-radius: 999px;
+}
+html.mapa-cidade-cartoon .ui-familia.is-active {
+  background: color-mix(in srgb, var(--familia-cor) 30%, #2a2456);
+  box-shadow:
+    inset 0 0 0 2px var(--gel-ink),
+    inset 0 3px 0 rgba(255, 255, 255, 0.18);
+}
+html.mapa-cidade-cartoon .ui-familia__dot {
+  border-radius: 999px;
+  box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.55), 0 0 0 1.5px var(--gel-ink);
 }
 html.mapa-cidade-cartoon .ui-usage-card {
-  border-radius: var(--radius-sm);
-  border-width: 2px;
-  border-bottom-width: 3px;
+  border-radius: 18px;
+  border: 2.5px solid var(--gel-ink);
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.1),
+    0 3px 0 var(--gel-ink);
+}
+/* Lista de moradores: projeto num cartão de gel, morador escolhido numa bolha lilás com contorno. */
+html.mapa-cidade-cartoon .ui-room {
+  border-radius: 20px;
+  border: 2px solid rgba(171, 145, 255, 0.3);
+  border-bottom: 4px solid #1a1838;
+  background: rgba(255, 255, 255, 0.045);
+}
+html.mapa-cidade-cartoon .ui-room__head {
+  border-radius: 18px 18px 0 0;
+}
+html.mapa-cidade-cartoon .ui-room__head::before {
+  left: 5px;
+  width: 5px;
+  border-radius: 999px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.5);
+}
+html.mapa-cidade-cartoon .ui-room__name {
+  font-family: var(--font-gel);
+  font-weight: 900;
+}
+html.mapa-cidade-cartoon .ui-room__count {
+  border-radius: 999px;
+  background: #1b1838;
+}
+html.mapa-cidade-cartoon .ui-agent {
+  border-radius: 16px;
+}
+html.mapa-cidade-cartoon .ui-agent.is-selected {
+  background: linear-gradient(180deg, rgba(199, 180, 255, 0.3), rgba(113, 80, 201, 0.3));
+  box-shadow:
+    inset 0 0 0 2px var(--gel-lilac),
+    inset 0 3px 0 rgba(255, 255, 255, 0.14);
+}
+html.mapa-cidade-cartoon .ui-agent.is-waiting.is-selected {
+  background: linear-gradient(180deg, rgba(255, 213, 110, 0.26), rgba(255, 181, 71, 0.16));
+  box-shadow:
+    inset 0 0 0 2px var(--gel-gold),
+    inset 0 3px 0 rgba(255, 255, 255, 0.14);
+}
+html.mapa-cidade-cartoon .ui-room__head.is-selected {
+  background: rgba(255, 145, 191, 0.16);
+}
+html.mapa-cidade-cartoon .ui-side__scroll,
+html.mapa-cidade-cartoon .ui-drawer__body,
+html.mapa-cidade-cartoon .ui-feed__scroll {
+  scrollbar-color: #5b4f9c transparent;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.mapa-cidade-cartoon .ui-btn:active {
+    transform: none;
+  }
 }
 
-/* Cidade 3D: vidro da ilha. Vidro fosco, borda fina e sombra longa, o mesmo .glass dos controles da cidade 3D. */
+/* ============================== Cidade 3D: vidro da ilha ============================== */
 html.mapa-cidade-3d .ui-root {
-  --ui-bg: rgba(10, 27, 44, 0.66);
-  --ui-bg-solid: rgba(10, 27, 44, 0.94);
-  --ui-bg-soft: rgba(255, 255, 255, 0.05);
-  --ui-bg-hover: rgba(255, 255, 255, 0.09);
-  --ui-line: rgba(255, 255, 255, 0.16);
-  --ui-line-strong: rgba(255, 255, 255, 0.3);
+  --ui-bg: rgba(12, 32, 52, 0.6);
+  --ui-bg-solid: rgba(10, 27, 44, 0.95);
+  --ui-bg-soft: rgba(255, 255, 255, 0.06);
+  --ui-bg-hover: rgba(255, 255, 255, 0.1);
+  --ui-line: rgba(255, 255, 255, 0.13);
+  --ui-line-strong: rgba(255, 255, 255, 0.28);
   --ui-text: #ffffff;
-  --ui-muted: #b6c9d6;
+  --ui-muted: #c9d8e3;
+  --ui-faint: #a9bccb;
   --ui-accent: #86f7d6;
-  --ui-accent-soft: rgba(134, 247, 214, 0.14);
-  --radius: 17px;
-  --radius-sm: 11px;
+  --ui-accent-soft: rgba(134, 247, 214, 0.15);
+  --glass-sky: #7cc8ff;
+  --font-glass: 'Bahnschrift', 'Segoe UI Variable Display', 'Segoe UI', system-ui, sans-serif;
+  --font-px: var(--font-glass);
+  --radius: 22px;
+  --radius-sm: 12px;
 }
+html.mapa-cidade-3d :is(.ui-status, .ui-alert, .ui-shell, .ui-term-cta, .ui-usage-tip, .ui-ask, .ui-tasks) {
+  border-radius: 14px;
+}
+/* O vidro escurece e desfoca o mapa por trás: o texto fica legível mesmo sobre a grama e a areia. */
 html.mapa-cidade-3d .ui-panel {
-  -webkit-backdrop-filter: blur(18px) saturate(1.4);
-  backdrop-filter: blur(18px) saturate(1.4);
-  border: 1px solid rgba(255, 255, 255, 0.2);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(0.72);
+  backdrop-filter: blur(22px) saturate(1.5) brightness(0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: var(--radius);
   box-shadow:
-    0 7px 30px rgba(0, 23, 33, 0.27),
-    0 2px 5px rgba(0, 23, 33, 0.15);
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(134, 247, 214, 0.18),
+    0 18px 40px rgba(0, 18, 30, 0.34),
+    0 2px 6px rgba(0, 18, 30, 0.2);
 }
 html.mapa-cidade-3d .ui-topbar {
-  background: rgba(10, 27, 44, 0.7);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(10, 28, 46, 0.58);
+  -webkit-backdrop-filter: blur(22px) saturate(1.5) brightness(0.72);
+  backdrop-filter: blur(22px) saturate(1.5) brightness(0.72);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 -1px 0 rgba(134, 247, 214, 0.12),
+    0 10px 30px rgba(0, 18, 30, 0.25);
+}
+html.mapa-cidade-3d .ui-side__title h2,
+html.mapa-cidade-3d .ui-feed__title h2,
+html.mapa-cidade-3d .ui-sec__title {
+  font-family: var(--font-glass);
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+html.mapa-cidade-3d .ui-side__title h2 {
+  font-size: 17px;
+}
+html.mapa-cidade-3d .ui-feed__title h2 {
+  font-size: 15px;
+}
+html.mapa-cidade-3d .ui-drawer__kind {
+  font: 500 13px/1 var(--font-glass);
+  letter-spacing: 0.02em;
+  color: var(--ui-muted);
+}
+html.mapa-cidade-3d .ui-hero__name,
+html.mapa-cidade-3d .ui-counter__value {
+  font-family: var(--font-glass);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+/* Sem linhas duras: as seções se separam por um fio de luz que some nas pontas. */
+html.mapa-cidade-3d .ui-side__head,
+html.mapa-cidade-3d .ui-drawer__bar,
+html.mapa-cidade-3d .has-feed .ui-feed__head {
+  border-bottom: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.22) 18%, rgba(255, 255, 255, 0.22) 82%, transparent) 1;
+}
+html.mapa-cidade-3d .ui-sec {
+  border-top: 1px solid transparent;
+  border-image: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.18) 15%, rgba(255, 255, 255, 0.18) 85%, transparent) 1;
+}
+html.mapa-cidade-3d .ui-search {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(0, 12, 24, 0.32);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+html.mapa-cidade-3d .ui-search:focus-within {
+  border-color: rgba(134, 247, 214, 0.7);
+  box-shadow: 0 0 0 3px rgba(134, 247, 214, 0.16);
+}
+html.mapa-cidade-3d .ui-acc-filter,
+html.mapa-cidade-3d .ui-btn {
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.07);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+html.mapa-cidade-3d .ui-acc-filter:hover,
+html.mapa-cidade-3d .ui-btn:hover {
+  background: rgba(255, 255, 255, 0.13);
+}
+html.mapa-cidade-3d .ui-btn.is-on {
+  border-color: rgba(134, 247, 214, 0.6);
+}
+html.mapa-cidade-3d .ui-btn-group,
+html.mapa-cidade-3d .ui-counters {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+html.mapa-cidade-3d .ui-counter {
+  border-radius: 12px;
+}
+html.mapa-cidade-3d .ui-icon-btn {
+  border-radius: 12px;
+}
+html.mapa-cidade-3d .ui-icon-btn[aria-pressed='true'],
+html.mapa-cidade-3d .ui-icon-btn[aria-expanded='true'] {
+  background: linear-gradient(160deg, rgba(134, 247, 214, 0.26), rgba(124, 200, 255, 0.12));
+  box-shadow: inset 0 0 0 1px rgba(134, 247, 214, 0.45);
+}
+html.mapa-cidade-3d .ui-familia {
+  border-radius: 999px;
+}
+html.mapa-cidade-3d .ui-familia.is-active {
+  background: color-mix(in srgb, var(--familia-cor) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--familia-cor) 60%, transparent);
+}
+html.mapa-cidade-3d .ui-familia__dot {
+  border-radius: 999px;
+  box-shadow: 0 0 8px var(--familia-cor);
 }
 html.mapa-cidade-3d .ui-usage-card {
-  border-radius: var(--radius-sm);
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+/* Lista de moradores: projetos como placas de vidro, morador escolhido com anel menta e reflexo azul. */
+html.mapa-cidade-3d .ui-room {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.025));
+}
+html.mapa-cidade-3d .ui-room__head {
+  border-radius: 15px 15px 0 0;
+}
+html.mapa-cidade-3d .ui-room__head::before {
+  border-radius: 999px;
+  box-shadow: 0 0 8px var(--room);
+}
+html.mapa-cidade-3d .ui-room__count {
+  border-radius: 999px;
+}
+html.mapa-cidade-3d .ui-agent {
+  border-radius: 13px;
+}
+html.mapa-cidade-3d .ui-agent.is-selected {
+  background: linear-gradient(100deg, rgba(134, 247, 214, 0.2), rgba(124, 200, 255, 0.07));
+  box-shadow: inset 0 0 0 1px rgba(134, 247, 214, 0.5);
+}
+html.mapa-cidade-3d .ui-agent.is-waiting.is-selected {
+  background: linear-gradient(100deg, rgba(255, 181, 71, 0.22), rgba(255, 181, 71, 0.06));
+  box-shadow: inset 0 0 0 1px rgba(255, 181, 71, 0.6);
+}
+html.mapa-cidade-3d .ui-side__scroll,
+html.mapa-cidade-3d .ui-drawer__body,
+html.mapa-cidade-3d .ui-feed__scroll {
+  scrollbar-color: rgba(255, 255, 255, 0.28) transparent;
 }
 
 /* Seletor do visual do mapa (ui/visual.ts) */
@@ -12152,4 +12638,56 @@ html.mapa-cidade-3d .ui-usage-card {
 .ui-visual:focus-visible {
   outline: 2px solid var(--ui-accent);
   outline-offset: 2px;
+}
+
+/* "Atualizar agora" na seção Sobre (ui/version.ts, ui/update-apply.ts) */
+.ui-about-apply__btn {
+  margin: 6px 0 4px;
+}
+.ui-about-apply__blocked {
+  color: var(--st-waiting);
+}
+.ui-about-apply {
+  margin: 0 0 10px;
+}
+.ui-about-apply__steps {
+  margin: 0 0 6px;
+  padding: 0;
+  list-style: none;
+  font-size: 11.5px;
+  color: var(--ui-muted);
+}
+.ui-about-apply__step {
+  display: flex;
+  gap: 7px;
+  padding: 1px 0;
+}
+.ui-about-apply__mark {
+  flex: none;
+  width: 1.2em;
+  text-align: center;
+  font-family: var(--font-mono);
+}
+.ui-about-apply__step.is-running,
+.ui-about-apply__step.is-done {
+  color: var(--ui-text);
+}
+.ui-about-apply__step.is-done .ui-about-apply__mark {
+  color: var(--st-working);
+}
+.ui-about-apply__step.is-failed {
+  color: var(--ui-danger, #ff8a8a);
+}
+.ui-about-apply__output {
+  max-height: 160px;
+  margin: 0;
+  padding: 6px 8px;
+  overflow: auto;
+  border: 1px solid var(--ui-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ui-bg-solid);
+  color: var(--ui-text);
+  font: 11px/1.4 var(--font-mono);
+  white-space: pre-wrap;
+  word-break: break-word;
 }

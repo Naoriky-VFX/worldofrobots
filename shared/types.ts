@@ -882,3 +882,41 @@ export interface SessionCommand {
   /** De onde vem: do Claude Code, de um plugin, um arquivo do usuário ou do projeto, ou um servidor MCP. */
   source: 'builtin' | 'plugin' | 'user' | 'mcp';
 }
+
+/** Passos do "Atualizar agora" (server/updates/apply.ts). */
+export type UpdateApplyStepId = 'check' | 'fetch' | 'merge' | 'deps' | 'build' | 'restart';
+
+/** Uma atualização pelo botão "Atualizar agora": os passos e o resultado (GET /api/updates/apply). */
+export interface UpdateApplyJob {
+  /** running: trabalhando; restarting: build pronto, o processo vai sair e o serviço o religa; done; failed. */
+  state: 'running' | 'restarting' | 'done' | 'failed';
+  /** Versão que está sendo instalada (sem o "v"). */
+  target: string;
+  startedAt: number;
+  finishedAt?: number;
+  steps: { id: UpdateApplyStepId; state: 'pending' | 'running' | 'done' | 'skipped' | 'failed' }[];
+  /** auto: o serviço religa sozinho; manual: falta reiniciar o Mundo dos Robôs à mão. */
+  restart?: 'auto' | 'manual';
+  /** Resultado legível (ex.: "reinicie o Mundo dos Robôs para terminar"). */
+  message?: string;
+  /** Motivo da falha, legível. */
+  error?: string;
+  /** Últimas linhas da saída do comando que falhou. */
+  output?: string;
+  /** Depois de uma falha: o código, as dependências e o dist/ voltaram ao que eram. */
+  rolledBack?: boolean;
+  /** O que não deu para desfazer (com o comando que resolve). */
+  rollbackProblems?: string[];
+}
+
+/** O que o botão "Atualizar agora" pode fazer neste servidor (GET /api/updates/apply, só o dono). */
+export interface UpdateApplyInfo {
+  /** A pasta é um clone git do nosso repositório: o botão aparece. */
+  supported: boolean;
+  /** Por que o botão não aparece (não é clone git, Docker, modo dev...). */
+  reason?: string;
+  /** O botão aparece, mas agora recusaria (mudanças locais, fora de um branch). */
+  blocked?: string;
+  /** A última atualização pedida desde que o servidor subiu. */
+  job?: UpdateApplyJob;
+}

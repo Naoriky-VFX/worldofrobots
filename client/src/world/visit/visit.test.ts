@@ -277,6 +277,7 @@ describe('bloqueio por construção', () => {
     const ui = [...files].filter((f) => f.startsWith('ui/'));
     expect(ui).toEqual(['ui/dom.ts']);
     // e, da rede, só o store (que nunca conecta): nem o cliente das rotas do World (net/world.ts) nem o stream
-    expect([...files].filter((f) => f.startsWith('net/')).sort()).toEqual(['net/store.ts']);
+    // (net/update-apply-parse.ts só valida JSON, sem rede.)
+    expect([...files].filter((f) => f.startsWith('net/')).sort()).toEqual(['net/store.ts', 'net/update-apply-parse.ts']);
   });
 });

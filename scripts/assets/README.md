@@ -1,6 +1,6 @@
-# Assets do Habblaud (imagens com IA + pixel art)
+# Assets do Mundo dos Robôs (imagens com IA + pixel art)
 
-Marca, ilustrações da UI e arte de parede do Habblaud. Os modelos de imagem da OpenRouter desenham
+Marca, ilustrações da UI e arte de parede do Mundo dos Robôs. Os modelos de imagem da OpenRouter desenham
 as imagens, que o pós-processamento em Python transforma em pixel art de verdade: grade nítida,
 paleta limitada, sem dithering, alfa binário e ampliações só com NEAREST. Personagens e móveis
 **não** estão aqui: são procedurais (`client/src/art`).

@@ -1,4 +1,5 @@
-// Configurações (popover): opções do escritório, avisos, modo demonstração e Sobre (versão). O Habblaud World tem a
+// Configurações (popover): opções do mapa (escritório clássico e cidade), avisos, modo demonstração e Sobre (versão).
+// Opções marcadas "Só no Escritório clássico" não têm efeito nos temas da cidade (world/cidade-viva.ts). O Habblaud World tem a
 // janela própria (ui/world/world-dialog.ts); daqui só sai a dica do tema em Aparência, que também vai para o prédio.
 import { access, remoteLogout } from '../net/access';
 import type { UiComponent, UiContext } from './context';
@@ -15,6 +16,9 @@ import type { WorldThemeLink } from './world/world-dialog';
 import { LOCALE_STORAGE_KEY, LOCALES, normalizeLocale, tr, type Locale } from '../../../shared/i18n';
 
 type LanguageChoice = 'auto' | Locale;
+
+/** Aviso das opções que só valem no mapa antigo (a cidade não tem esse recurso). */
+const SO_ESCRITORIO = (): string => tr('Só no Escritório clássico.');
 
 function richHint(text: string, labels: string[]): (Node | string)[] {
   return text.split(/(\{\d+\})/).map((part) => {
@@ -153,7 +157,7 @@ export class SettingsPopover implements UiComponent {
       ],
       (v) => ctx.updatePrefs({ daylight: v }),
     );
-    this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu, luzes e sol nas janelas seguem a hora local.') }));
+    this.daylight.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: céu e luzes seguem a hora local. Na cidade, a luz passa por dia, entardecer e noite.') }));
     this.theme = segmented<UiPrefs['theme']>(
       tr('Tema do escritório'),
       [['auto', tr('Automático')], ['none', tr('Nenhum')], ['christmas', tr('Natal')], ['halloween', tr('Halloween')]],
@@ -163,7 +167,9 @@ export class SettingsPopover implements UiComponent {
         void this.world.onThemePicked(v);
       },
     );
-    this.theme.row.append(h('span', { class: 'ui-set__hint', text: tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.') }));
+    this.theme.row.append(h('span', { class: 'ui-set__hint', text: `${tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.')} ${SO_ESCRITORIO()}` }));
+    this.bubbles.row.append(h('span', { class: 'ui-set__hint', text: tr('Na cidade, Nenhum esconde as falas dos robôs.') }));
+    this.liveliness.row.append(h('span', { class: 'ui-set__hint', text: SO_ESCRITORIO() }));
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
       tr('Layout do escritório'),
       [
@@ -179,7 +185,7 @@ export class SettingsPopover implements UiComponent {
       },
     );
     this.coreLayout.row.append(
-      h('span', { class: 'ui-set__hint ui-set__hint--multiline' }, ...richHint(tr('{0}: mantém todas as áreas comuns. {1}: recepção e lounge com copa. {2}: mantém todas as áreas comuns e divide a sala de projetos em três cubículos.\nAo mudar o layout, a página será recarregada.'), [tr('Completo'), tr('Compacto'), tr('Individual')])),
+      h('span', { class: 'ui-set__hint ui-set__hint--multiline' }, ...richHint(tr('{0}: mantém todas as áreas comuns. {1}: recepção e lounge com copa. {2}: mantém todas as áreas comuns e divide a sala de projetos em três cubículos.\nAo mudar o layout, a página será recarregada.'), [tr('Completo'), tr('Compacto'), tr('Individual')]), ` ${SO_ESCRITORIO()}`),
     );
     this.soundGroup = new SoundSettingsGroup(ctx, sound);
     // Notificações com o Mundo dos Robôs fechado (Web Push): a seção se esconde sozinha sem PushManager ou sem /api/push.
@@ -194,13 +200,14 @@ export class SettingsPopover implements UiComponent {
     );
     this.language.row.append(
       h('span', { class: 'ui-set__hint', text: tr('Os textos das atividades vêm do servidor: seguem HABBLAUD_LANG ou o idioma do sistema onde o Mundo dos Robôs roda (o inglês, só com HABBLAUD_LANG=en).') }),
+      h('span', { class: 'ui-set__hint', text: tr('Os botões e as falas da cidade continuam em português.') }),
     );
 
     this.demoGroup = h(
       'div',
       { class: 'ui-set-group' },
       h('h3', { text: tr('Dados') }),
-      sw('demo', tr('Modo demonstração'), tr('Coloca agentes fictícios no escritório, junto com os reais.'), () => void this.toggleDemo()),
+      sw('demo', tr('Modo demonstração'), tr('Coloca agentes fictícios no mapa, junto com os reais.'), () => void this.toggleDemo()),
     );
 
     this.logoutBtn = h('button', { class: 'ui-btn', type: 'button', text: tr('Sair'), on: { click: () => void this.logout() } }) as HTMLButtonElement;
@@ -234,7 +241,7 @@ export class SettingsPopover implements UiComponent {
       h(
         'div',
         { class: 'ui-set-group' },
-        h('h3', { text: tr('Escritório') }),
+        h('h3', { text: tr('Mapa') }),
         sw('showNames', tr('Mostrar nomes'), tr('Etiqueta com o nome acima de cada personagem.'), flip('showNames')),
         this.bubbles.row,
         this.liveliness.row,
@@ -243,10 +250,10 @@ export class SettingsPopover implements UiComponent {
         sw(
           'powerSave',
           tr('Economia de energia'),
-          tr('Escritório sempre a 10 quadros por segundo (5 com a janela sem foco), mesmo com gente andando, e cenário em resolução menor. Menos CPU e bateria; quem anda fica um pouco aos saltos.'),
+          tr('Mapa a poucos quadros por segundo, mesmo com gente andando (escritório: 10, ou 5 com a janela sem foco; cidade: 12), e cenário em resolução menor quando dá. Menos CPU e bateria; quem anda fica um pouco aos saltos.'),
           flip('powerSave'),
         ),
-        sw('carArrivals', tr('Chegada de carro'), tr('Alguns agentes chegam de carro pela rua; desligado, todos sobem pelo elevador.'), flip('carArrivals')),
+        sw('carArrivals', tr('Chegada de carro'), `${tr('Alguns agentes chegam de carro pela rua; desligado, todos sobem pelo elevador.')} ${SO_ESCRITORIO()}`, flip('carArrivals')),
       ),
       h(
         'div',

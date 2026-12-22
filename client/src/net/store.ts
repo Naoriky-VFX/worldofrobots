@@ -10,6 +10,8 @@ import { DEMO_COMMANDS, DEMO_FILES } from '../../../shared/demo/composer';
 import { rankFiles } from '../../../shared/messages';
 import { DemoSimulator } from '../../../shared/demo/simulator';
 import { tr } from '../../../shared/i18n';
+import type { UpdateApplyInfo, UpdateApplyJob } from '../../../shared/types';
+import { parseApplyInfo, parseApplyJob } from './update-apply-parse';
 
 export type ConnectionState = 'connecting' | 'open' | 'closed' | 'mock';
 
@@ -195,6 +197,34 @@ export class OfficeStore {
     if (this.mock) return false;
     const res = await fetch('/api/updates/check', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
     return res.ok;
+  }
+
+  /**
+   * "Atualizar agora": o que o servidor sabe fazer e o andamento (GET /api/updates/apply). null = não é o dono no próprio
+   * computador (403), servidor antigo (404) ou sem conexão: a página mostra só o "como atualizar" à mão.
+   */
+  async updateApplyInfo(): Promise<UpdateApplyInfo | null> {
+    if (this.mock || this.replay) return null;
+    try {
+      const res = await fetch('/api/updates/apply', { cache: 'no-store' });
+      return res.ok ? parseApplyInfo(await res.json()) : null;
+    } catch {
+      return null;
+    }
+  }
+
+  /** Pede ao servidor para atualizar agora (POST /api/updates/apply). */
+  async startUpdate(): Promise<{ job: UpdateApplyJob } | { error: string }> {
+    if (this.mock || this.replay) return { error: tr('Sem conexão com o Mundo dos Robôs.') };
+    try {
+      const res = await fetch('/api/updates/apply', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' });
+      const body = (await res.json().catch(() => ({}))) as { job?: unknown; error?: unknown };
+      const job = res.ok ? parseApplyJob(body.job) : undefined;
+      if (job) return { job };
+      return { error: typeof body.error === 'string' ? body.error : tr('erro {0}', [res.status]) };
+    } catch {
+      return { error: tr('Sem conexão com o Mundo dos Robôs.') };
+    }
   }
 
   // ---------------------------------------------------------------- timelapse

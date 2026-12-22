@@ -42,6 +42,7 @@ describe('service-install.ts: buildUnit', () => {
         'Type=simple',
         'WorkingDirectory=/home/ana/habblaud',
         'Environment="PATH=/usr/local/bin:/usr/bin"',
+        'Environment="HABBLAUD_RESTART_ON_EXIT=1"',
         'ExecStart="/usr/bin/node" "/home/ana/habblaud/dist/server/index.js"',
         'Restart=on-failure',
         'RestartSec=5',

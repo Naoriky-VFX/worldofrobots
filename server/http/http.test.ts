@@ -164,6 +164,50 @@ describe('API HTTP', () => {
     }
   });
 
+  it('/api/updates/apply: só o dono, pelo próprio computador (nem Host da rede, nem porta remota)', async () => {
+    expect((await fetch(`${env.base}/api/updates/apply`)).status).toBe(404);
+    const starts: number[] = [];
+    const job = { state: 'running' as const, target: '10.0.0', startedAt: 1, steps: [] };
+    const updateApply = { info: async () => ({ supported: true, job }), start: () => (starts.push(1), { job }) };
+    const own = await start({ updateApply });
+    const remote = await start({ updateApply, remote: { is: () => true, allows: () => true } });
+    try {
+      expect(await (await fetch(`${own.base}/api/updates/apply`)).json()).toEqual({ supported: true, job });
+      const post = await fetch(`${own.base}/api/updates/apply`, { method: 'POST', headers: JSON_HEADERS, body: '{}' });
+      expect(post.status).toBe(202);
+      expect(starts).toHaveLength(1);
+      // Sem JSON (formulário de outro site): recusado antes de começar.
+      expect((await fetch(`${own.base}/api/updates/apply`, { method: 'POST', body: '{}' })).status).toBe(415);
+      // Host liberado em HABBLAUD_ALLOWED_HOSTS (proxy, túnel, site público) não é o dono.
+      const port = new URL(own.base).port;
+      const lan = await raw(own.base, '/api/updates/apply', { method: 'POST', headers: { Host: `habblaud.lan:${port}`, 'Content-Type': 'application/json' }, body: '{}' });
+      expect(lan.status).toBe(403);
+      expect((await raw(own.base, '/api/updates/apply', { headers: { Host: `habblaud.lan:${port}` } })).status).toBe(403);
+      // Porta remota: nunca, nem com tudo liberado.
+      expect((await fetch(`${remote.base}/api/updates/apply`, { method: 'POST', headers: JSON_HEADERS, body: '{}' })).status).toBe(403);
+      expect((await fetch(`${remote.base}/api/updates/apply`)).status).toBe(403);
+      expect(starts).toHaveLength(1);
+      expect((await fetch(`${own.base}/api/updates/apply`, { method: 'PUT', headers: JSON_HEADERS, body: '{}' })).status).toBe(405);
+    } finally {
+      for (const e of [own, remote]) {
+        await e.close();
+        e.cleanup();
+      }
+    }
+  });
+
+  it('/api/updates/apply: recusa do serviço vira o status dela (409 já atualizando)', async () => {
+    const other = await start({ updateApply: { info: async () => ({ supported: true }), start: () => ({ error: 'uma atualização já está em andamento', status: 409 as const }) } });
+    try {
+      const res = await fetch(`${other.base}/api/updates/apply`, { method: 'POST', headers: JSON_HEADERS, body: '{}' });
+      expect(res.status).toBe(409);
+      expect(await res.json()).toEqual({ error: 'uma atualização já está em andamento' });
+    } finally {
+      await other.close();
+      other.cleanup();
+    }
+  });
+
   it('terminal desligado: 403 JSON e meta.terminal false', async () => {
     const res = await fetch(`${env.base}/api/agents/${encodeURIComponent('.claude:1')}/terminal`);
     expect(res.status).toBe(403);

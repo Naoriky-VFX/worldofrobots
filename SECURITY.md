@@ -1,6 +1,6 @@
 # Security Policy
 
-Habblaud is a local app maintained by one person. This policy covers the software in this repository: the Node server, the browser UI, the official Claude Code plugins (`habblaud`, `habblaud-permissoes`, `habblaud-mensagens`), and the installers. It does not promise a formal SLA.
+World of Robots (Mundo dos Robôs) is a local app maintained by one person. This policy covers the software in this repository: the Node server, the browser UI, the official Claude Code plugins (`habblaud`, `habblaud-permissoes`, `habblaud-mensagens`), and the installers. It does not promise a formal SLA.
 
 ## Supported versions
 
@@ -27,7 +27,7 @@ There is no security contact email for this project.
 
 ### What to include
 
-- The Habblaud version (the release tag, or the `version` field in `package.json`).
+- The World of Robots version (the release tag, or the `version` field in `package.json`).
 - The affected part (server, UI, a plugin, the optional remote port, Docker, and so on).
 - What happens, and why it matters (who can do what, and from where).
 - Steps to reproduce, including OS, Node version, Docker or not, and any non-default bind or host settings (`HABBLAUD_HOST`, `HABBLAUD_BIND`, remote setup).
@@ -39,7 +39,7 @@ This is a one-person project, so timing will vary. I will try to acknowledge a r
 
 ## Scope
 
-Habblaud listens on `127.0.0.1` by default. Opening it to the network, or turning on the phone/remote port, is optional and documented in the README section **Privacy and security**. Reports are assessed against that model.
+World of Robots listens on `127.0.0.1` by default. Opening it to the network, or turning on the phone/remote port, is optional and documented in the README section **Privacy and security**. Reports are assessed against that model.
 
 **In scope — please report:**
 
@@ -49,7 +49,7 @@ Habblaud listens on `127.0.0.1` by default. Opening it to the network, or turnin
 - Secrets from agent output, logs, or the UI reaching the browser unmasked, or being stored unsafely.
 - Authentication or session issues on the optional remote (phone) port, including login bypass.
 - Forged plugin or hook events, or approving permissions / running commands without going through the documented safeguards.
-- Path traversal or reading files outside the folders Habblaud is supposed to touch.
+- Path traversal or reading files outside the folders World of Robots is supposed to touch.
 - The World *client* in this repository sending more off the machine than [docs/world/privacidade.md](docs/world/privacidade.md) describes.
 
 **Out of scope — usually not a vulnerability:**
@@ -58,7 +58,7 @@ Habblaud listens on `127.0.0.1` by default. Opening it to the network, or turnin
 - Choosing to expose the port (`HABBLAUD_HOST=0.0.0.0` or `HABBLAUD_BIND=0.0.0.0`) or to run the remote port over plain HTTP (`HABBLAUD_REMOTE_INSECURE_HTTP=1`).
 - Operational risks already warned about in the README (a weak remote password, or opening the remote port on a network you do not trust).
 - Bugs in Claude Code, Codex, OpenCode, or other third-party tools.
-- The Habblaud World *server* (it is not this repository). Account appeals and privacy requests for the World service are not handled by this policy.
+- The World *server* (`server.habblaud.com`, a third-party service; it is not this repository). Account appeals and privacy requests for the World service are not handled by this policy.
 - Feature requests, or theoretical issues with no practical way to exploit them.
 
 ## Coordinated disclosure

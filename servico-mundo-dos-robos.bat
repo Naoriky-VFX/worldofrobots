@@ -7,7 +7,7 @@ set HABBLAUD_PORT=4748
 set HABBLAUD_DATA_DIR=%USERPROFILE%\.mundo-dos-robos
 set HABBLAUD_NO_OPEN=1
 set HABBLAUD_WORLD=0
-set HABBLAUD_UPDATE_CHECK=0
+set HABBLAUD_RESTART_ON_EXIT=1
 if not exist "%HABBLAUD_DATA_DIR%" mkdir "%HABBLAUD_DATA_DIR%"
 :loop
 netstat -ano | findstr /R /C:":4748 .*LISTENING" >nul && (timeout /t 30 /nobreak >nul & goto loop)

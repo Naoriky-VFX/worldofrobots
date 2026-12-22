@@ -2,7 +2,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { NAME_MAX, parseAppearanceParts, parseCharacterName, parseSeed } from '../../shared/appearance';
 import type { ProjectSize } from '../../shared/projects';
-import type { AccessInfo, AgentInfo, ModSummary, OfficeSnapshot, SourceInfo, UpdateStatus } from '../../shared/types';
+import type { AccessInfo, AgentInfo, ModSummary, OfficeSnapshot, SourceInfo, UpdateApplyInfo, UpdateApplyJob, UpdateStatus } from '../../shared/types';
 import type { AccountsService } from '../accounts/service';
 import { type CodexHookAuth, handleCodexEvent, handleCodexUsage, verifyHookCall } from '../codex/http';
 import { createProofChecker } from '../codex/key';
@@ -114,6 +114,15 @@ export interface ApiDeps {
     check(opts: { manual?: boolean }): Promise<UpdateStatus>;
   };
   /**
+   * "Atualizar agora" (GET|POST /api/updates/apply; updates/apply.ts): git, npm ci, build e reinício. Roda comandos no
+   * computador: a mesma trava de /api/publico (só o dono, pelo próprio computador: Host E endereço locais; nunca pela
+   * porta remota nem pela dos visitantes).
+   */
+  updateApply?: {
+    info(): Promise<UpdateApplyInfo>;
+    start(): { job: UpdateApplyJob } | { error: string; status: 400 | 409 };
+  };
+  /**
    * Porta remota com login (http/remote.ts): `is` diz se a requisição chegou por ela (já autenticada); `allows`, o que
    * HABBLAUD_REMOTE_ALLOW libera. Requisição remota nunca vale pelo Host: só pelo que `allows` liberar.
    */
@@ -165,6 +174,7 @@ function isLocalOnlyPath(path: string): boolean {
     path.startsWith('/api/bots/') ||
     path === '/api/publico' ||
     path.startsWith('/api/publico/') ||
+    path === '/api/updates/apply' ||
     path.startsWith('/api/host/')
   );
 }
@@ -794,6 +804,29 @@ export function createApiHandler(deps: ApiDeps): (req: IncomingMessage, res: Ser
             .then((status) => sendJson(res, 200, { version: deps.version, ...status }))
             .catch((err) => fail(res, err));
       }
+      return true;
+    }
+    if (path === '/api/updates/apply') {
+      // "Atualizar agora": baixa a versão nova, refaz o build e reinicia. Só o dono, no próprio computador (a trava de
+      // /api/publico: endereço E Host locais; o proxy do site público chega pelo loopback mas com o Host público).
+      const apply = deps.updateApply;
+      if (!apply) {
+        req.resume();
+        sendJson(res, 404, { error: tr('rota desconhecida') });
+      } else if (!trusted(req) || (!deps.inDocker && !isLoopbackAddress(req.socket.remoteAddress))) {
+        req.resume();
+        sendJson(res, 403, { error: denied(req, tr('o Mundo dos Robôs só é atualizado pelo próprio computador (http://localhost)')) });
+      } else if (isRead) {
+        apply.info().then((info) => sendJson(res, 200, info), (err) => fail(res, err));
+      } else if (method === 'POST') {
+        readJson(req)
+          .then(() => {
+            const r = apply.start();
+            if ('job' in r) sendJson(res, 202, { job: r.job });
+            else sendJson(res, r.status, { error: r.error });
+          })
+          .catch((err) => fail(res, err));
+      } else methodNotAllowed(res, 'GET, POST');
       return true;
     }
     if (deps.timeline?.(req, res, url)) return true;

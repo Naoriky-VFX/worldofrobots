@@ -8,7 +8,8 @@
 // A unit roda `node dist/server/index.js` (o mesmo que `npm start`), com o node que rodou o instalador, a pasta
 // deste projeto e o PATH de quem instalou (assim o servidor acha `claude` e `codex`). O instalador não roda o build:
 // antes, `npm run build`. Depois de um `git pull`: `npm install`, `npm run build` e
-// `systemctl --user restart habblaud`.
+// `systemctl --user restart habblaud` (ou o botão "Atualizar agora" do Sobre, que faz isso e sai com o código 75 para o
+// Restart=on-failure religar).
 //
 // A primeira linha da unit é uma marca. Uma unit sem a marca (feita à mão) só é trocada ou apagada com --force.
 // Rodar o install de novo, sem nada que mudar, não grava nem reinicia nada.
@@ -60,7 +61,8 @@ export function buildUnit(o: UnitOptions): string {
   }
   // No ExecStart o `$` expande variáveis; `$$` é o `$` literal.
   const exec = [o.nodePath, o.serverEntry].map((w) => quoteWord(w.replace(/\$/g, () => '$$'))).join(' ');
-  const env = [`PATH=${o.pathEnv}`, ...(o.port ? [`HABBLAUD_PORT=${o.port}`] : [])].map((e) => `Environment=${quoteWord(e)}`);
+  // HABBLAUD_RESTART_ON_EXIT=1: o "Atualizar agora" pode encerrar o processo depois do build, porque o Restart= o religa.
+  const env = [`PATH=${o.pathEnv}`, 'HABBLAUD_RESTART_ON_EXIT=1', ...(o.port ? [`HABBLAUD_PORT=${o.port}`] : [])].map((e) => `Environment=${quoteWord(e)}`);
   return [
     MARK,
     '[Unit]',
