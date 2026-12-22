@@ -140,7 +140,7 @@ export class SettingsPopover implements UiComponent {
       (v) => ctx.updatePrefs({ bubbles: v }),
     );
     this.liveliness = segmented<UiPrefs['liveliness']>(
-      tr('Movimento pelo escritório'),
+      tr('Movimento dos robôs'),
       [
         ['calm', tr('Calmo')],
         ['normal', tr('Normal')],
@@ -167,9 +167,9 @@ export class SettingsPopover implements UiComponent {
         void this.world.onThemePicked(v);
       },
     );
-    this.theme.row.append(h('span', { class: 'ui-set__hint', text: `${tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.')} ${SO_ESCRITORIO()}` }));
+    this.theme.row.append(h('span', { class: 'ui-set__hint', text: `${tr('Automático: Halloween em outubro e Natal de 1º de novembro a 26 de dezembro; no resto do ano, o visual original. Nenhum: sempre o original.')} ${tr('Na cidade: neve, árvore e gorros no Natal; abóboras, morcegos e chapéus de bruxa no Halloween.')}` }));
     this.bubbles.row.append(h('span', { class: 'ui-set__hint', text: tr('Na cidade, Nenhum esconde as falas dos robôs.') }));
-    this.liveliness.row.append(h('span', { class: 'ui-set__hint', text: SO_ESCRITORIO() }));
+    this.liveliness.row.append(h('span', { class: 'ui-set__hint', text: tr('Quanto os robôs sem tarefa passeiam. Na cidade, também a velocidade com que andam.') }));
     this.coreLayout = segmented<UiPrefs['coreLayout']>(
       tr('Layout do escritório'),
       [
@@ -253,7 +253,7 @@ export class SettingsPopover implements UiComponent {
           tr('Mapa a poucos quadros por segundo, mesmo com gente andando (escritório: 10, ou 5 com a janela sem foco; cidade: 12), e cenário em resolução menor quando dá. Menos CPU e bateria; quem anda fica um pouco aos saltos.'),
           flip('powerSave'),
         ),
-        sw('carArrivals', tr('Chegada de carro'), `${tr('Alguns agentes chegam de carro pela rua; desligado, todos sobem pelo elevador.')} ${SO_ESCRITORIO()}`, flip('carArrivals')),
+        sw('carArrivals', tr('Chegada de carro'), `${tr('Alguns agentes chegam de carro pela rua; desligado, todos sobem pelo elevador.')} ${tr('Na cidade, o agente novo desce de um carro na rua mais perto do prédio dele.')}`, flip('carArrivals')),
       ),
       h(
         'div',

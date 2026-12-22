@@ -7,10 +7,12 @@
 import type { OfficeSnapshot } from '../../../shared/types';
 import type { OfficeStore } from '../net/store';
 import { visualDoAgente } from '../../../shared/visual-agentes';
-import { DEFAULT_WORLD_OPTIONS, type Selection, type ViewInsets, type WorldApi, type WorldOptions } from './api';
+import { getLocale } from '../../../shared/i18n';
+import { DEFAULT_WORLD_OPTIONS, seasonalThemeFor, type Selection, type SoundCue, type ViewInsets, type WorldApi, type WorldOptions } from './api';
+import { SonsDaCidade, type AmbienteCidade } from './cidade-sons';
 
 /** Versão da Cidade Viva (cidade/src/15-viewer.js, CidadeRobos.versao) mais a da ponte. */
-export const VERSAO_CIDADE = '4.0.0-1';
+export const VERSAO_CIDADE = '4.0.0-2';
 
 export type TemaCidade = 'cidade-2d' | 'cidade-cartoon' | 'cidade-3d';
 export const TEMAS_CIDADE: readonly TemaCidade[] = ['cidade-2d', 'cidade-cartoon', 'cidade-3d'];
@@ -19,7 +21,8 @@ export const TEMAS_CIDADE: readonly TemaCidade[] = ['cidade-2d', 'cidade-cartoon
 export function paginaDoTema(tema: TemaCidade): string {
   const arquivo = tema === 'cidade-3d' ? 'Cidade-Viva-3D.html' : tema === 'cidade-cartoon' ? 'Cidade-Viva-2D-Cartoon-HD.html' : 'Cidade-Viva-2D.html';
   // `v` muda a cada versão da cidade: o navegador não reaproveita uma página antiga (ou bloqueada) do cache.
-  return `/cidade/${arquivo}?embed=1&v=${VERSAO_CIDADE}`;
+  // `lang`: a cidade mostra placas, botões e nomes no idioma do app (cidade/src/00-idioma.js).
+  return `/cidade/${arquivo}?embed=1&v=${VERSAO_CIDADE}&lang=${encodeURIComponent(getLocale())}`;
 }
 
 /** O que a cidade expõe (window.CidadeRobos e window.CidadePonte dentro do iframe). */
@@ -44,6 +47,14 @@ export function luzDaCidade(modo: 'auto' | 'day' | 'night', data: Date): 0 | 1 |
   if ((h >= 5.5 && h < 7.25) || (h >= 17.25 && h < 19.25)) return 1;
   return 2;
 }
+/** Ritmo dos passeios da cidade para o "Movimento dos robôs" (valor desconhecido cai no normal). */
+export function ritmoDaCidade(l: WorldOptions['liveliness'] | undefined): 'calm' | 'normal' | 'lively' {
+  return l === 'calm' || l === 'lively' ? l : 'normal';
+}
+
+/** Intervalo (ms) em que o adaptador olha o teclado e o ambiente para os sons. */
+const TIQUE_SONS_MS = 250;
+
 interface CidadePonte {
   aoSelecionar(cb: ((id: string | null) => void) | null): void;
   seguirAgente(id: string): boolean;
@@ -53,6 +64,16 @@ interface CidadePonte {
   nomes(v: boolean): void;
   margens(m: Partial<ViewInsets>): void;
   temAgente(id: string): boolean;
+  /** (ponte nova) Chegada de carro do agente novo. */
+  chegadaDeCarro?(v: boolean): void;
+  /** (ponte nova) Velocidade e pausas dos passeios. */
+  ritmo?(nivel: 'calm' | 'normal' | 'lively'): boolean;
+  /** (ponte nova) O que está à vista, para os sons das rodas e da rua. */
+  ambiente?(): AmbienteCidade;
+  /** (ponte nova) Decoração de época (cidade/src/15-z-epoca.js). */
+  epoca?(nome?: 'nenhum' | 'natal' | 'halloween'): unknown;
+  /** (ponte nova) Idioma da cidade (recarrega a página dela). */
+  idioma?(codigo?: string): unknown;
 }
 interface JanelaCidade extends Window {
   CidadeRobos?: CidadeRobos;
@@ -118,6 +139,8 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
   let luzAplicada: number | null = null;
   let falasAplicadas: boolean | null = null;
   let rafOriginal: ((cb: FrameRequestCallback) => number) | null = null;
+  let ritmoAplicado: string | null = null;
+  let carroAplicado: boolean | null = null;
   const aplicarLuz = () => {
     const luz = luzDaCidade(options.daylight ?? (options.dayNight ? 'auto' : 'day'), new Date());
     if (luz !== luzAplicada && janela()?.CidadeRobos?.luz?.(luz)) luzAplicada = luz;
@@ -155,13 +178,67 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
       rafOriginal = null;
     }
   };
+  // Movimento dos robôs (velocidade e pausas dos passeios) e chegada de carro: funções da ponte da cidade.
+  const aplicarRitmo = () => {
+    const nivel = ritmoDaCidade(options.liveliness);
+    if (nivel !== ritmoAplicado && ponte()?.ritmo?.(nivel)) ritmoAplicado = nivel;
+  };
+  const aplicarCarro = () => {
+    const quer = options.carArrivals !== false;
+    const p = ponte();
+    if (quer === carroAplicado || !p?.chegadaDeCarro) return;
+    p.chegadaDeCarro(quer);
+    carroAplicado = quer;
+  };
+  // Natal / Halloween: a mesma regra do escritório (Automático segue o calendário).
+  const aplicarEpoca = () => {
+    const e = seasonalThemeFor(options.theme, new Date());
+    try {
+      ponte()?.epoca?.(e === 'christmas' ? 'natal' : e === 'halloween' ? 'halloween' : 'nenhum');
+    } catch {
+      // cidade ainda carregando: o load chama de novo
+    }
+  };
   const aplicarOpcoes = () => {
+    aplicarEpoca();
     aplicarLuz();
     aplicarFalas();
     aplicarEconomia();
+    aplicarRitmo();
+    aplicarCarro();
   };
+  // Sons: chegadas e saídas pelo estado; teclado e ambiente (rodas, rua) num tique curto, só com alguém ouvindo.
+  const sons = new SonsDaCidade();
+  const ouvintesSom = new Set<(c: SoundCue) => void>();
+  const tocar = (cues: readonly SoundCue[]) => {
+    for (const c of cues) for (const cb of ouvintesSom) cb(c);
+  };
+  if (store.snapshot) sons.chegadas(store.snapshot);
+  desligar.push(store.on('snapshot', (s) => tocar(sons.chegadas(s))));
+  const tiqueSons = setInterval(() => {
+    if (!ouvintesSom.size) return;
+    const agora = Date.now();
+    const visivel = document.visibilityState !== 'hidden';
+    const s = semDispensados(store.snapshot, dispensados);
+    if (s && visivel) {
+      const tecla = sons.teclado(s.agents, agora);
+      if (tecla) tocar([tecla]);
+    }
+    let amb: AmbienteCidade | null = null;
+    try {
+      amb = ponte()?.ambiente?.() ?? null;
+    } catch {
+      amb = null;
+    }
+    tocar(sons.ambiente(agora, amb, { visivel, economia: options.powerSave === true }));
+  }, TIQUE_SONS_MS);
+  desligar.push(() => clearInterval(tiqueSons));
+
   // No automático, a luz acompanha o relógio.
-  const relogio = setInterval(aplicarLuz, 60_000);
+  const relogio = setInterval(() => {
+    aplicarLuz();
+    aplicarEpoca();
+  }, 60_000);
   desligar.push(() => clearInterval(relogio));
 
   const seguir = (id: string) => {
@@ -187,10 +264,15 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     });
     w.CidadePonte.margens(insets);
     w.CidadePonte.nomes(options.showNames);
+    // O navegador só libera o áudio depois de um gesto, e o clique dentro da cidade (iframe) não chega à janela do
+    // aplicativo: repassa o aviso para os sons (ui/sound.ts) poderem tocar também quando só se clica no mapa.
+    w.addEventListener('pointerdown', () => window.dispatchEvent(new Event('pointerdown')), { passive: true });
     // Página (re)carregada: tudo volta ao padrão da cidade, então reaplica.
     luzAplicada = null;
     falasAplicadas = null;
     rafOriginal = null;
+    ritmoAplicado = null;
+    carroAplicado = null;
     aplicarOpcoes();
     if (pendente) seguir(pendente);
   });
@@ -213,6 +295,10 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     overview: () => ponte()?.visaoGeral(),
     zoomBy: (f) => ponte()?.zoom(f),
     getOptions: () => options,
+    onSound(cb) {
+      ouvintesSom.add(cb);
+      return () => ouvintesSom.delete(cb);
+    },
     setOptions(o) {
       options = { ...options, ...o };
       if (o.showNames !== undefined) ponte()?.nomes(o.showNames);
@@ -231,6 +317,7 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
       for (const d of desligar) d();
       ouvintes.clear();
       ouvintesEstado.clear();
+      ouvintesSom.clear();
       frame.remove();
     },
   };

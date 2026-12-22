@@ -12,6 +12,17 @@ O histórico anterior ao fork está no [repositório original](https://github.co
 
 ## [Não lançado]
 
+- **Natal e Halloween na cidade** (2D, Cartoon HD e 3D): neve, árvore com presentes, luzinhas e gorros no Natal;
+  abóboras, morcegos, céu arroxeado e chapéus de bruxa no Halloween. Segue a opção "Tema" das configurações.
+- **Cidade no idioma do app:** placas, botões, áreas e as falas mais comuns em inglês, espanhol e francês.
+- **Sons na cidade:** teclado quando um agente escreve ou roda comandos, "Chegadas" (ex-Elevador) quando um agente
+  entra ou sai, e rodas e rua como ambiente baixo.
+- **Chegada de carro na cidade:** o agente novo chega de carro, que para perto do prédio dele.
+- **Movimento dos robôs** (Calmo, Normal, Agitado) muda a velocidade e as pausas dos passeios na cidade.
+- **Antigravity:** quem estava trabalhando aparecia parado (o Antigravity grava em modo WAL); o cartão da conta não
+  mostra mais o botão "Ativar", porque ele não informa o uso do plano.
+- **Cidade 3D sem a mancha clara** no mar e no aeroporto: a luz lilás vale só dentro das salas do Império do Geralt.
+
 ## [1.0.0] - 2026-12-21
 
 Primeira versão do Mundo dos Robôs: uma cidade animada onde cada agente de IA do computador vira um robô morador, em

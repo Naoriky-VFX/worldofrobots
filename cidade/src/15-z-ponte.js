@@ -34,6 +34,59 @@ if(ponteEmbutida){
  const soltarRobo=unfollow;
  unfollow=function(){soltarRobo();ponteAvisar(null)};
 }
+// Configurações do aplicativo que a cidade entende (só dentro do aplicativo; a cidade sozinha fica igual):
+//   - chegada de carro: o agente novo desce de um carro que para na rua do anel mais perto do prédio dele;
+//   - ritmo dos passeios (Movimento dos robôs): velocidade de quem anda e a pausa entre um passeio e outro;
+//   - ambiente(): o que está acontecendo à vista, para o aplicativo tocar os sons das rodas e da rua.
+const ponteAnel=[[-60.64,14.66],[60.64,14.66],[60.64,-41.31],[94.66,-41.31],[94.66,-88.62],[-94.66,-88.62],[-94.66,-41.31],[-60.64,-41.31]].map(([x,z],i,c)=>{const [X,Z]=c[(i+1)%c.length];return {x,z,u:X-x,v:Z-z,l:hypot(X-x,Z-z)}});
+const ponteVolta=ponteAnel.reduce((n,e)=>n+e.l,0),PONTE_CHEGA=3.2,PONTE_PARADO=3.4,PONTE_SAI=3.2;
+const ponteRitmos={calm:[.82,1],normal:[1,0],lively:[1.2,-1]};
+let ponteComCarro=true,ponteCarros=[],ponteNovos=[],pontePortas=0,ponteVelocidade=1,pontePausa=0;
+// Ponto do anel (o mesmo trajeto e sentido dos carros de traffic) a `d` unidades do começo.
+function ponteNoAnel(d){d=ciclo(d,ponteVolta);for(const e of ponteAnel){if(d>e.l){d-=e.l;continue}return {x:e.x+e.u*d/e.l,z:e.z+e.v*d/e.l,a:atan2(-e.u,-e.v)}}const e=ponteAnel[0];return {x:e.x,z:e.z,a:atan2(-e.u,-e.v)}}
+function ponteParada(p){let melhor=null,soma=0;for(const e of ponteAnel){const s=sat(((p.x-e.x)*e.u+(p.z-e.z)*e.v)/(e.l*e.l)),x=e.x+e.u*s,z=e.z+e.v*s,d=hypot(p.x-x,p.z-z);if(!melhor||d<melhor.d)melhor={d,at:soma+s*e.l,x,z};soma+=e.l}return melhor}
+// Depois do estado aplicado (prédios novos já na planta): carro para no anel e o agente desce dele até a mesa.
+function ponteDescer(subs){
+ const agora=worldTime;
+ for(const r of ponteNovos.splice(0)){
+  // Como no escritório, só o agente principal chega de carro; o subagente sai a pé.
+  if(!ponteComCarro||!r.desk||subs.has(r.job)||!characters.includes(r))continue;
+  const s=ponteParada(r.desk);if(!s)continue;
+  let dx=r.desk.x-s.x,dz=r.desk.z-s.z;const n=hypot(dx,dz)||1;dx/=n;dz/=n;
+  ponteCarros.push({at:s.at,t:agora,cor:[CORAL,ICE,TEAL,LEMON,BLUE,'a971da'][ponteCarros.length%6]});
+  const calcada=motion(s.x+dx*1.25,.23,s.z+dz*1.25,atan2(dx,dz),'stand',{hidden:true});
+  const rota=makePath('rua',calcada,'desk',r.desk,0,r);
+  if(!rota.blocked)r.returning={at:agora+PONTE_CHEGA+.45,route:rota}
+ }
+}
+function pontePausar(par,t){
+ if(!pontePausa)return;
+ for(const r of par)if(r&&r.freeAt>=t)r.freeAt=pontePausa>0?r.freeAt+12+Math.random()*18:max(t+.3,r.freeAt-4)
+}
+if(ponteEmbutida){
+ const contratar=hire;
+ hire=function(...a){const r=contratar(...a);if(!demo)ponteNovos.push(r);return r};
+ const lerEstadoPonte=liveSnapshot;
+ liveSnapshot=function(s){const ok=lerEstadoPonte(s);if(ok)ponteDescer(new Set(s.agents.filter(a=>a?.kind==='sub').map(a=>a.id)));else ponteNovos.length=0;return ok};
+ const trafego=traffic;
+ traffic=function(t){
+  trafego(t);
+  ponteCarros=ponteCarros.filter(c=>t>=c.t-1&&t<c.t+PONTE_CHEGA+PONTE_PARADO+PONTE_SAI);
+  for(const c of ponteCarros){
+   const u=t-c.t;let d=c.at;
+   if(u<PONTE_CHEGA){const k=1-sat(u/PONTE_CHEGA);d+=14*k*k}
+   else if(u<PONTE_CHEGA+PONTE_PARADO){if(!c.porta){c.porta=true;pontePortas++}}
+   else{const k=(u-PONTE_CHEGA-PONTE_PARADO)/PONTE_SAI;d-=14*k*k}
+   const p=ponteNoAnel(d);vehicleBody(p.x,p.z,p.a,0,c.cor)
+  }
+ };
+ const caminho=makePath;
+ makePath=function(...a){const r=caminho(...a);if(ponteVelocidade!==1&&r)r.speed*=ponteVelocidade;return r};
+ const soltarPar=release;
+ release=function(q,t){const par=q?.pair?[...q.pair]:[];const v=soltarPar(q,t);pontePausar(par,t);return v};
+ const voltarPar=goHome;
+ goHome=function(q,t){const par=q?.pair?[...q.pair]:[];const v=voltarPar(q,t);pontePausar(par,t);return v};
+}
 window.CidadePonte=Object.freeze({
  embutida:ponteEmbutida,
  /** O aplicativo recebe o id do agente seguido (ou null ao soltar). */
@@ -54,4 +107,17 @@ window.CidadePonte=Object.freeze({
  },
  /** O robô do agente está na cidade (para o aplicativo saber se dá para focar). */
  temAgente:id=>characters.some(r=>ponteAgenteDe(r)===id),
+ /** Chegada de carro: o agente novo desce de um carro na rua mais perto do prédio dele. */
+ chegadaDeCarro(v){ponteComCarro=!!v;if(!ponteComCarro)ponteNovos.length=0},
+ /** Movimento dos robôs: 'calm' (devagar, pausas longas entre passeios), 'normal' (o da cidade) ou 'lively'. */
+ ritmo(nivel){const r=ponteRitmos[nivel];if(!r)return false;[ponteVelocidade,pontePausa]=r;return true},
+ /** À vista agora: pingue-pongue, fliperamas e quantos carros de chegada já pararam (para os sons do aplicativo). */
+ ambiente(){
+  const ver=k=>{const v=venues[k];return !!v&&sessions.some(q=>q.kind===k&&q.time>=0)&&showActor({x:v[1],z:v[2]})};
+  return {pingue:ver('ping'),fliperama:['arcade','game','g_arcade','g_console'].filter(ver).length,portas:pontePortas}
+ },
+ /** Tema de época (cidade/src/15-z-epoca.js): 'nenhum' | 'natal' | 'halloween'. Sem argumento, diz o atual. */
+ epoca(nome){return nome===undefined?epocaAtual:epocaTrocar(nome)},
+ /** Idioma (cidade/src/00-idioma.js): 'pt-BR' | 'en' | 'es' | 'fr'. Sem argumento, diz o atual. Trocar recarrega a página com ?lang=. */
+ idioma(codigo){return codigo===undefined?idiomaAtual:idiomaTrocar(codigo)},
 });

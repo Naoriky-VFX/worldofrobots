@@ -155,7 +155,9 @@ void main(){
  vec3 reflection=reflect(-eye,n);
  float spec=pow(max(dot(n,H),0.),expo);
  float side=pow(max(dot(n,normalize(vec3(.32,.69,-.65))),0.),14.);
- if(wp.z< -46.&&wp.x>1.)lightness=mix(lightness,vec3(.71,.735,.948)*(.76+.32*sky),.51);
+ // Luz lilás só dentro das salas do Império do Geralt (x 1..101, depois da rua do aeroporto em z=-87,3); antes valia
+ // para tudo com z<-46 e x>1 e manchava o mar e a pista do aeroporto num retângulo mais claro.
+ if(mt!=5&&wp.z< -88.&&wp.z> -158.&&wp.x>1.&&wp.x<101.)lightness=mix(lightness,vec3(.71,.735,.948)*(.76+.32*sky),.51);
  vec3 result=base*lightness;
  result+=gloss*(.82*spec*sh*warm+side*vec3(.38,.52,.57));
  result+=f*fres*vec3(.73,.91,1.)*(.46+.54*sky);
