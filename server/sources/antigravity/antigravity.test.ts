@@ -1,5 +1,5 @@
 // (Mundo dos Robôs) Antigravity: leitura das conversas (SQLite) e eventos para a fonte externa.
-import { mkdtempSync, rmSync, utimesSync } from 'node:fs';
+import { mkdtempSync, rmSync, utimesSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -105,6 +105,30 @@ describe('vigia do Antigravity', () => {
     expect(eventos).toEqual([expect.objectContaining({ event: 'idle', session: MAE })]);
     w.varrer();
     expect(eventos).toHaveLength(1);
+  });
+
+  it('conta o .db-wal: com o .db parado e o WAL mudando, o agente continua trabalhando', () => {
+    const p = mkdtempSync(join(tmpdir(), 'agy-'));
+    pastas.push(p);
+    const f = criar(p, MAE, Buffer.from(`>${URI}`), [[0, 132, passo('run_command', 'Rodar testes')]]);
+    let agora = Date.now();
+    utimesSync(f, (agora - 10 * 60_000) / 1000, (agora - 10 * 60_000) / 1000);
+    const wal = `${f}-wal`;
+    writeFileSync(wal, '');
+    const tocaWal = (t: number) => utimesSync(wal, t / 1000, t / 1000);
+    tocaWal(agora);
+    const eventos: ExternalEvent[] = [];
+    const w = new AntigravityWatcher({ live: { applyEvent: (ev) => (eventos.push(ev), { ok: true }) }, pastas: [p], abrir, now: () => agora, paradoMs: 45_000 });
+    w.varrer();
+    expect(eventos.map((e) => e.event)).toEqual(['start', 'activity']);
+    eventos.length = 0;
+    agora += 30_000;
+    tocaWal(agora);
+    w.varrer();
+    expect(eventos.map((e) => e.event)).not.toContain('idle');
+    agora += 60_000;
+    w.varrer();
+    expect(eventos.map((e) => e.event)).toEqual(['idle']);
   });
 
   it('ignora conversas antigas e as sem pasta; subagente ganha título próprio', () => {

@@ -112,6 +112,13 @@ export class AntigravityWatcher {
         } catch {
           continue;
         }
+        // O Antigravity grava em modo WAL: enquanto trabalha, só o <id>.db-wal muda; o .db só muda quando o SQLite
+        // passa o WAL para ele (minutos depois). A hora que vale é a mais nova dos dois.
+        try {
+          mtime = Math.max(mtime, statSync(`${arquivo}-wal`).mtimeMs);
+        } catch {
+          // sem WAL: vale a hora do .db
+        }
         const chave = `${pasta}|${id}`;
         const e = this.estados.get(chave);
         if (!e && agora - mtime > this.janelaMs) continue;
