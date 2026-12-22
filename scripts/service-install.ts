@@ -1,4 +1,4 @@
-// Instala (ou remove) o Habblaud como serviço de usuário do systemd (Linux e WSL com systemd). Roda no HOST, com tsx:
+// Instala (ou remove) o Mundo dos Robôs como serviço de usuário do systemd (Linux e WSL com systemd). Roda no HOST, com tsx:
 //
 //   npm run service:install     # grava ~/.config/systemd/user/habblaud.service e liga o serviço
 //   npm run service:uninstall   # desliga o serviço e apaga a unit
@@ -64,7 +64,7 @@ export function buildUnit(o: UnitOptions): string {
   return [
     MARK,
     '[Unit]',
-    `Description=Habblaud (escritório dos agentes) em http://localhost:${o.port ?? DEFAULT_PORT}`,
+    `Description=Mundo dos Robôs (escritório dos agentes) em http://localhost:${o.port ?? DEFAULT_PORT}`,
     'After=network.target',
     '',
     '[Service]',
@@ -97,7 +97,7 @@ export type UninstallPlan = { action: 'remove' | 'none' | 'skip'; message: strin
 export function planInstall(existing: string | undefined, wanted: string, force: boolean): InstallPlan {
   if (existing === undefined) return { action: 'write', message: tr('unit criada') };
   if (existing === wanted) return { action: 'none', message: tr('já instalado') };
-  if (isOurUnit(existing) || force) return { action: 'update', message: tr('unit atualizada (novo caminho do Habblaud, do node ou das opções)') };
+  if (isOurUnit(existing) || force) return { action: 'update', message: tr('unit atualizada (novo caminho do Mundo dos Robôs, do node ou das opções)') };
   return { action: 'skip', message: tr('já existe uma unit {0} que não foi gerada por este instalador; nada foi alterado (use --force para trocá-la)', [SERVICE_NAME]) };
 }
 
@@ -126,7 +126,7 @@ const USAGE = tr(`Uso: npm run service:<install|uninstall|status> [-- opções]
 
 Opções:
   --dry-run     mostra o que mudaria, sem gravar nem chamar o systemctl (install e uninstall)
-  --port <n>    porta do Habblaud no serviço (padrão: a do servidor, {0})
+  --port <n>    porta do Mundo dos Robôs no serviço (padrão: a do servidor, {0})
   --force       troca ou apaga uma unit habblaud.service que não foi gerada por este instalador
   -h, --help    mostra esta ajuda
 

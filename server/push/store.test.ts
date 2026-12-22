@@ -1,5 +1,5 @@
 // O arquivo de inscrições guarda o endereço de push e as chaves de cifra de cada aparelho. Quem o tiver, com a chave
-// privada VAPID, manda notificação para o celular de quem roda o Habblaud: o modo 600 é requisito, não detalhe.
+// privada VAPID, manda notificação para o celular de quem roda o Mundo dos Robôs: o modo 600 é requisito, não detalhe.
 import { mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';

@@ -40,7 +40,7 @@ describe('pastas sugeridas no Novo agente', () => {
       { project: 'c:\\projetos\\vitrine', lastAt: 300 },
       { project: 'c:\\Users\\a\\projetos\\vitrine', lastAt: 50 },
     ];
-    // A sala de uma sessão do Windows vista pelo Habblaud no WSL (sources/watcher.ts traduz o cwd).
+    // A sala de uma sessão do Windows vista pelo Mundo dos Robôs no WSL (sources/watcher.ts traduz o cwd).
     const rooms = [{ path: '/mnt/c/projetos/vitrine', lastAt: 400 }];
     expect(recentFolders(sessions, rooms)).toEqual([
       { path: 'c:\\projetos\\vitrine', name: 'vitrine', lastAt: 400, sessions: 2 },

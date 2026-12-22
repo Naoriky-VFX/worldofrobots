@@ -1,4 +1,4 @@
-// Grava dist/build.json com o commit do Habblaud e se a cópia estava modificada (`npm run build:server` chama). O
+// Grava dist/build.json com o commit do Mundo dos Robôs e se a cópia estava modificada (`npm run build:server` chama). O
 // server/build.ts lê o arquivo (readBuildInfo), e o `hello` do Habblaud World manda {commit, dirty} para o servidor
 // saber se é uma release oficial (shared/world/protocol.ts, BuildInfo).
 //

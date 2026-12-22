@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Manda um evento de agente externo ao Habblaud (POST /api/external/events): leva ao escritório uma ferramenta sem
+// Manda um evento de agente externo ao Mundo dos Robôs (POST /api/external/events): leva ao escritório uma ferramenta sem
 // suporte próprio (ex.: o Grok), a partir de um script, de um hook ou de um wrapper.
 //
 //   node scripts/agent-event.mjs <evento> --tool <ferramenta> [opções]
@@ -18,8 +18,8 @@
 // Sem --session, a sessão é uma por ferramenta e pasta (`<ferramenta>:<cwd>`): os eventos mandados da mesma pasta
 // caem no mesmo personagem. Sem --cwd, vale a pasta atual. A porta é a de --port, HABBLAUD_PORT ou 4747.
 //
-// Regras: Node puro e sem dependências. Com o Habblaud fora do ar, avisa no stderr e sai com 0 (um hook nunca quebra
-// a ferramenta por causa do Habblaud); argumentos inválidos ou um evento recusado saem com 2.
+// Regras: Node puro e sem dependências. Com o Mundo dos Robôs fora do ar, avisa no stderr e sai com 0 (um hook nunca quebra
+// a ferramenta por causa do Mundo dos Robôs); argumentos inválidos ou um evento recusado saem com 2.
 import { createHash } from 'node:crypto';
 import { realpathSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -57,7 +57,7 @@ const USAGE = `Uso: node scripts/agent-event.mjs <${EVENTS.join('|')}> --tool <f
   --detail <texto>     activity: detalhe (comando, caminho...)
   --tool-name <nome>   activity: ferramenta no formato do Claude Code (Bash, Read, Edit...), com --input
   --input <json>       activity: a entrada dessa ferramenta, em JSON
-  --port <n>           porta do Habblaud (padrão: HABBLAUD_PORT ou ${DEFAULT_PORT})
+  --port <n>           porta do Mundo dos Robôs (padrão: HABBLAUD_PORT ou ${DEFAULT_PORT})
   -h, --help           mostra esta ajuda`;
 
 export class UsageError extends Error {}
@@ -110,7 +110,7 @@ export async function send(body, port, err = (m) => process.stderr.write(`${m}\n
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
   } catch (e) {
-    err(`habblaud: o Habblaud não respondeu em http://127.0.0.1:${port} (${e?.cause?.code ?? e?.name ?? e}); evento ignorado.`);
+    err(`habblaud: o Mundo dos Robôs não respondeu em http://127.0.0.1:${port} (${e?.cause?.code ?? e?.name ?? e}); evento ignorado.`);
     return 0;
   }
   if (res.ok) return 0;

@@ -1,4 +1,4 @@
-// Sobe (ou derruba) o Habblaud no Docker local. Roda no HOST, com tsx:
+// Sobe (ou derruba) o Mundo dos Robôs no Docker local. Roda no HOST, com tsx:
 //
 //   npm run docker:up                 # detecta as contas, gera o override, constrói e sobe
 //   npm run docker:up -- --no-build   # sobe sem reconstruir a imagem
@@ -29,12 +29,12 @@
 // 5. Diz no fim se o Habblaud World está ligado (HABBLAUD_WORLD_URL do ambiente ou do .env, conferida como o servidor
 //    confere) e para qual servidor; sem a variável, vem ligado apontando para server.habblaud.com ("(padrão)"), e
 //    HABBLAUD_WORLD=0 desliga tudo.
-// 6. Atualiza o mod do Habblaud nas contas onde ele JÁ está instalado com outra versão (depois de
-//    atualizar o Habblaud): relê o marketplace desta pasta e roda `claude plugin update` com o
+// 6. Atualiza o mod do Mundo dos Robôs nas contas onde ele JÁ está instalado com outra versão (depois de
+//    atualizar o Mundo dos Robôs): relê o marketplace desta pasta e roda `claude plugin update` com o
 //    CLAUDE_CONFIG_DIR de cada conta. Nunca instala sozinho; se o `claude` faltar ou falhar, é só um aviso. Numa
 //    conta com o mod e sem o plugin de mensagens (que veio depois), só dá a dica de rodar o npm run mod:install.
 //
-// Uso de 5h/semanal ao vivo: o mod do Habblaud (npm run mod:install; Claude Code 2.1.287+) ou, em
+// Uso de 5h/semanal ao vivo: o mod do Mundo dos Robôs (npm run mod:install; Claude Code 2.1.287+) ou, em
 // versões anteriores, o tap de statusline (npm run usage:install). Os dois gravam os números na pasta
 // montada em /usage. Sem eles, vale o cache do /usage lido das contas ao subir.
 import { spawnSync } from 'node:child_process';
@@ -60,7 +60,7 @@ const STATE_DIR = join(HOME, '.habblaud');
 const OVERRIDE_FILE = join(ROOT, 'docker-compose.override.yml');
 /** O .env desta pasta, que o Compose lê sozinho. */
 const ENV_FILE = join(ROOT, '.env');
-/** Uso capturado no host pelo mod do Habblaud ou pelo tap de statusline (scripts/statusline-tap.mjs). */
+/** Uso capturado no host pelo mod do Mundo dos Robôs ou pelo tap de statusline (scripts/statusline-tap.mjs). */
 const USAGE_DIR = process.env.HABBLAUD_USAGE_DIR?.trim() ? resolve(process.env.HABBLAUD_USAGE_DIR.trim()) : join(STATE_DIR, 'usage');
 const DEFAULT_PORT = 4747;
 const HEALTH_TIMEOUT_MS = 120_000;
@@ -75,7 +75,7 @@ const LEGACY_DOCKER = {
   image: `${LEGACY_NAME}:local`,
 } as const;
 
-const USAGE = tr('Uso: npm run docker:up [-- opções]\n\nOpções:\n  --no-build   sobe sem reconstruir a imagem\n  --no-mod     não instala o mod do Habblaud nas contas do Claude Code que ainda não o têm\n  --down       derruba o container (o mesmo que npm run docker:down)\n  -h, --help   mostra esta ajuda\n\nVariáveis: HABBLAUD_PORT (porta no host, padrão {0}), HABBLAUD_CLAUDE_DIRS\n(config dirs separados por vírgula, se as contas não estiverem em ~/.claude*), HABBLAUD_CODEX_DIRS\n(pastas do Codex, se não estiverem em ~/.codex* nem em CODEX_HOME) e HABBLAUD_CODEX=0 (sem o Codex; vale também só no .env).', [DEFAULT_PORT]);
+const USAGE = tr('Uso: npm run docker:up [-- opções]\n\nOpções:\n  --no-build   sobe sem reconstruir a imagem\n  --no-mod     não instala o mod do Mundo dos Robôs nas contas do Claude Code que ainda não o têm\n  --down       derruba o container (o mesmo que npm run docker:down)\n  -h, --help   mostra esta ajuda\n\nVariáveis: HABBLAUD_PORT (porta no host, padrão {0}), HABBLAUD_CLAUDE_DIRS\n(config dirs separados por vírgula, se as contas não estiverem em ~/.claude*), HABBLAUD_CODEX_DIRS\n(pastas do Codex, se não estiverem em ~/.codex* nem em CODEX_HOME) e HABBLAUD_CODEX=0 (sem o Codex; vale também só no .env).', [DEFAULT_PORT]);
 
 // ---------------------------------------------------------------------------------------------
 // Saída no terminal
@@ -108,7 +108,7 @@ export interface Options {
   down: boolean;
   build: boolean;
   help: boolean;
-  /** Instala o mod do Habblaud nas contas do Claude Code que ainda não o têm (false com --no-mod). */
+  /** Instala o mod do Mundo dos Robôs nas contas do Claude Code que ainda não o têm (false com --no-mod). */
   mod: boolean;
 }
 
@@ -176,7 +176,7 @@ export interface DockerState {
   legacyVolume: boolean;
   /** Imagem codetown:local. */
   legacyImage: boolean;
-  /** Volume de dados do Habblaud (habblaud_habblaud-data). */
+  /** Volume de dados do Mundo dos Robôs (habblaud_habblaud-data). */
   dataVolume: boolean;
 }
 
@@ -193,7 +193,7 @@ export interface UpPlan {
 }
 
 /**
- * Passos para subir o Habblaud. Antes, tira do caminho o container do CodeTown e a rede dele. Se o volume antigo
+ * Passos para subir o Mundo dos Robôs. Antes, tira do caminho o container do CodeTown e a rede dele. Se o volume antigo
  * existe e o novo ainda não, os dados são copiados: o Compose cria o volume (com os labels dele; um volume criado
  * à mão gera aviso e pedido para recriar) e o container, ainda parado; a cópia entra e só então ele sobe. O volume
  * antigo nunca é apagado aqui.
@@ -221,7 +221,7 @@ export function planUp(state: DockerState, build: boolean): UpPlan {
 
 /**
  * `docker run` descartável que copia o volume `from` (somente leitura) para `to` com a própria imagem do
- * Habblaud, como root (ela roda como `node`) e sem rede; a raiz de `to` fica com o dono e as permissões da de
+ * Mundo dos Robôs, como root (ela roda como `node`) e sem rede; a raiz de `to` fica com o dono e as permissões da de
  * `from`. O --rm leva junto o volume anônimo do VOLUME /data da imagem.
  */
 export function copyVolumeArgs(from: string, to: string, image: string = IMAGE): string[] {
@@ -384,7 +384,7 @@ function dockerQuiet(args: string[]): { ok: boolean; out: string; error: string 
   return { ok: res.status === 0, out: res.stdout ?? '', error };
 }
 
-/** O que já existe no Docker do CodeTown e do Habblaud (entrada de planUp). */
+/** O que já existe no Docker do CodeTown e do Mundo dos Robôs (entrada de planUp). */
 function inspectDocker(): DockerState {
   const exists = (kind: 'network' | 'volume' | 'image', name: string) => dockerQuiet([kind, 'inspect', name]).ok;
   // Só sai o container `codetown` que é mesmo do CodeTown: da imagem antiga ou do projeto antigo do Compose.
@@ -402,7 +402,7 @@ function inspectDocker(): DockerState {
   };
 }
 
-/** Copia os dados do volume do CodeTown para o do Habblaud. Falha é só um aviso: o escritório sobe sem eles. */
+/** Copia os dados do volume do CodeTown para o do Mundo dos Robôs. Falha é só um aviso: o escritório sobe sem eles. */
 function copyVolume(from: string, to: string): boolean {
   // O volume novo tem de vir do Compose: o `docker run -v` criaria um sem os labels dele.
   if (!dockerQuiet(['volume', 'inspect', to]).ok) {
@@ -504,11 +504,11 @@ async function up(opts: Options, port: number): Promise<void> {
   const baseUrl = `http://127.0.0.1:${port}`;
   const publicUrl = `http://localhost:${port}`;
 
-  // Porta ocupada por um Habblaud fora do Docker (npm run dev / npm start)?
+  // Porta ocupada por um Mundo dos Robôs fora do Docker (npm run dev / npm start)?
   const existing = await fetchHealth(baseUrl, 1_500);
   if (existing && !existing.docker) {
     fail(
-      tr('já existe um Habblaud rodando fora do Docker em {0} (npm run dev ou npm start?).\n', [publicUrl]) +
+      tr('já existe um Mundo dos Robôs rodando fora do Docker em {0} (npm run dev ou npm start?).\n', [publicUrl]) +
         tr(`Pare-o antes, ou use outra porta: HABBLAUD_PORT=4848 npm run docker:up`),
     );
   }
@@ -580,12 +580,12 @@ async function up(opts: Options, port: number): Promise<void> {
   const plan = planUp(inspectDocker(), opts.build);
   const { copyFailed } = runPlan(plan, port, opts.build);
 
-  say(tr('Aguardando o Habblaud responder em {0}…', [publicUrl]));
+  say(tr('Aguardando o Mundo dos Robôs responder em {0}…', [publicUrl]));
   const health = await waitHealthy(baseUrl);
-  if (!health) fail(tr('o Habblaud não respondeu em {0} s. Veja o que aconteceu com: npm run docker:logs', [HEALTH_TIMEOUT_MS / 1000]));
+  if (!health) fail(tr('o Mundo dos Robôs não respondeu em {0} s. Veja o que aconteceu com: npm run docker:logs', [HEALTH_TIMEOUT_MS / 1000]));
 
   console.log('');
-  say(tr('Habblaud{0} no ar: {1}', [health.version ? ` ${health.version}` : '', publicUrl]));
+  say(tr('Mundo dos Robôs{0} no ar: {1}', [health.version ? ` ${health.version}` : '', publicUrl]));
   for (const acc of accounts) {
     const src = health.sources?.find((s) => s.label === acc.id);
     if (!src) continue;
@@ -688,13 +688,13 @@ function statOk(path: string): boolean {
 /** Atualiza o mod de quem já instalou (ver mod-install.ts). Nada aqui derruba o docker:up. */
 /** Instala o mod (os três plugins) nas contas que ainda não o têm, pelo mesmo caminho do npm run mod:install. */
 async function installMods(dirs: string[]): Promise<void> {
-  say(tr('  Instalando o mod do Habblaud no Claude Code: uso de 5h/semanal ao vivo, responder e mandar mensagens pelo escritório (para pular: --no-mod).'));
+  say(tr('  Instalando o mod do Mundo dos Robôs no Claude Code: uso de 5h/semanal ao vivo, responder e mandar mensagens pelo escritório (para pular: --no-mod).'));
   try {
     const opts = { command: 'install' as const, dryRun: false, permissions: true, messages: true, accounts: dirs };
     const ctx = { env: process.env, home: HOME, now: new Date(), root: ROOT, version: readPackageVersion(ROOT), claude: makeClaudeRunner(), out: (l: string) => say(`    ${l}`) };
     if ((await runModInstall(opts, ctx)) !== 0) warn(tr('o mod não ficou instalado em todas as contas; veja acima ou rode npm run mod:install.'));
   } catch (err) {
-    warn(tr('não consegui instalar o mod do Habblaud ({0}); rode npm run mod:install.', [(err as Error).message]));
+    warn(tr('não consegui instalar o mod do Mundo dos Robôs ({0}); rode npm run mod:install.', [(err as Error).message]));
   }
 }
 
@@ -708,7 +708,7 @@ function updateMods(dirs: string[], accounts: DetectedAccount[]): Pick<ModUpdate
     }
     return mod;
   } catch (err) {
-    warn(tr('não consegui conferir o mod do Habblaud ({0}).', [(err as Error).message]));
+    warn(tr('não consegui conferir o mod do Mundo dos Robôs ({0}).', [(err as Error).message]));
     return { installed: false, unavailable: true, missing: [] };
   }
 }

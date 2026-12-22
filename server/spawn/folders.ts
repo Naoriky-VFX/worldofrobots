@@ -40,7 +40,7 @@ export function projectFolder(raw: string | undefined): string | undefined {
 const DRIVE_MOUNT = new RegExp(`^${WSL_MOUNTS}/[a-z](/|$)`, 'i');
 
 /**
- * Chave da pasta: `C:\x`, `c:\x` e `/mnt/c/x` são a mesma pasta (o Habblaud no WSL vê as salas do Windows pelo caminho
+ * Chave da pasta: `C:\x`, `c:\x` e `/mnt/c/x` são a mesma pasta (o Mundo dos Robôs no WSL vê as salas do Windows pelo caminho
  * montado, sources/watcher.ts, e o histórico guarda o cwd como o Claude Code do Windows gravou). Nas unidades do
  * Windows a maiúscula não diferencia; fora delas, sim.
  */

@@ -1,4 +1,4 @@
-// Agentes externos: ferramentas sem suporte próprio no Habblaud entram no escritório mandando eventos para
+// Agentes externos: ferramentas sem suporte próprio no Mundo dos Robôs entram no escritório mandando eventos para
 // POST /api/external/events (server/external/http.ts), de um script, de um hook ou de um wrapper
 // (scripts/agent-event.mjs faz isso pela linha de comando).
 //

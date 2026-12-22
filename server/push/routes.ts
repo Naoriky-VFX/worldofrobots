@@ -54,7 +54,7 @@ export function createPushRoutes(push: PushService): (req: IncomingMessage, res:
     const method = req.method ?? 'GET';
     if (!allowed) {
       req.resume();
-      sendJson(res, 403, { error: tr('notificações push só pela própria página do Habblaud') });
+      sendJson(res, 403, { error: tr('notificações push só pela própria página do Mundo dos Robôs') });
       return true;
     }
     const fail = (err: unknown) => {
@@ -120,7 +120,7 @@ export function createPushRoutes(push: PushService): (req: IncomingMessage, res:
             res.setHeader('Retry-After', String(wait));
             throw new HttpError(429, tr('espere {0} s antes de outro teste', [wait]));
           }
-          const r = await push.test(endpoint, { title: 'Habblaud', body: tr('Teste de notificação.') });
+          const r = await push.test(endpoint, { title: 'Mundo dos Robôs', body: tr('Teste de notificação.') });
           if (r.status === 404) throw new HttpError(404, tr('este aparelho não está inscrito'));
           // `r.error` traz até 300 octetos do corpo da resposta do servidor de push, que é texto de terceiros: o
           // mesmo crivo do log (`pushReason`, lista branca) vale aqui, porque o destino é uma tela nossa. O corpo

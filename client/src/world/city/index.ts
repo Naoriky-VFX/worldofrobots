@@ -72,7 +72,7 @@ export interface CitySceneOptions {
   options: () => WorldOptions;
   /** Margem coberta pela barra do topo (px CSS). */
   topInset: () => number;
-  /** Versão do Habblaud (o escritório da visita leva em `meta.version`). */
+  /** Versão do Mundo dos Robôs (o escritório da visita leva em `meta.version`). */
   version?: () => string;
 }
 
@@ -438,7 +438,7 @@ export function createCityScene(o: CitySceneOptions): CityScene {
 
   // ------------------------------------------------------------------ stream
 
-  const offline = () => tr('Sem conexão com o Habblaud World agora; o Habblaud tenta de novo sozinho.');
+  const offline = () => tr('Sem conexão com o Habblaud World agora; o Mundo dos Robôs tenta de novo sozinho.');
 
   const onStream = (ev: WorldStreamEvent) => {
     switch (ev.type) {

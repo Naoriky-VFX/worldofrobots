@@ -1,7 +1,7 @@
 // Hook do Codex (mod/habblaud-codex/hook.mjs) rodado como processo de verdade contra o servidor de teste (rotas de
 // verdade e uma fonte do Codex falsa): eventos de observação (sem saída), a conta pelo CODEX_HOME, pelo
 // transcript_path ou ~/.codex, a configuração em ~/.habblaud/codex-hook.json, e o PermissionRequest (aprovar, recusar,
-// terminal, tempo esgotado, Habblaud fora do ar). A chave local do hook (~/.habblaud/codex-hook.key, server/codex/key.ts):
+// terminal, tempo esgotado, Mundo dos Robôs fora do ar). A chave local do hook (~/.habblaud/codex-hook.key, server/codex/key.ts):
 // cada chamada leva nonce e prova, e só vale um 201 ou uma decisão com a prova do servidor; servidores falsos ("porta
 // ocupada", prova errada) nunca decidem, e sem chave o hook sai sem decidir. Também as rotas de permissão com a guarda
 // do hook do Codex (no Docker, de fora do loopback, só com prova). E o uso do plano: no SessionStart, Stop e SessionEnd o hook
@@ -25,7 +25,7 @@ import { CODEX_MAIN, CODEX_THREAD, hookJson, servePermissions, type PermissionSe
 setQuiet(true);
 
 const HOOK = resolve(__dirname, '../../mod/habblaud-codex/hook.mjs');
-/** Chave local do hook (sintética) e uma outra, de quem não é o Habblaud desta máquina. */
+/** Chave local do hook (sintética) e uma outra, de quem não é o Mundo dos Robôs desta máquina. */
 const KEY = Buffer.alloc(32, 7);
 const OTHER_KEY = Buffer.alloc(32, 8);
 /** Endereço do gateway do Docker: é de onde o hook (no host) chega ao container pela porta publicada. */
@@ -287,7 +287,7 @@ interface FakeHabblaud {
 }
 
 /**
- * Servidor que finge ser o Habblaud na porta do hook: evento 200 {ok}, registro 201 {id} e espera com `waitResult`
+ * Servidor que finge ser o Mundo dos Robôs na porta do hook: evento 200 {ok}, registro 201 {id} e espera com `waitResult`
  * (padrão: aprovado). `proveOn` = em que respostas vai a prova (padrão: todas), do jeito de `mode`.
  */
 async function fakeHabblaud(mode: ProofMode, opts: { proveOn?: FakeRoute[]; waitResult?: unknown } = {}): Promise<FakeHabblaud> {
@@ -423,7 +423,7 @@ describe('hook.mjs do Codex (processo)', () => {
     expect((live.calls[0].input.tool_response as { output: string }).output.length).toBe(8_000);
   });
 
-  it('PermissionRequest aprovado no Habblaud: manda o evento, registra e imprime allow (só isso)', async () => {
+  it('PermissionRequest aprovado no Mundo dos Robôs: manda o evento, registra e imprime allow (só isso)', async () => {
     srv = await serve();
     writeConfig({ port: srv.port, permissionTimeoutS: 30 });
     const run = runHook(JSON.stringify(permission()), { CODEX_HOME: codexHome });
@@ -446,7 +446,7 @@ describe('hook.mjs do Codex (processo)', () => {
     let run = runHook(JSON.stringify(permission()), { CODEX_HOME: codexHome });
     expect(srv.registry!.decide(await pendingId(srv), { behavior: 'deny', message: 'use pnpm' })).toBe('ok');
     let r = await run;
-    expect(JSON.parse(r.stdout)).toEqual({ hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'Recusado pelo usuário no Habblaud: use pnpm' } } });
+    expect(JSON.parse(r.stdout)).toEqual({ hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'Recusado pelo usuário no Mundo dos Robôs: use pnpm' } } });
     run = runHook(JSON.stringify(permission()), { CODEX_HOME: codexHome });
     srv.registry!.decide(await pendingId(srv), { behavior: 'terminal' });
     r = await run;
@@ -460,7 +460,7 @@ describe('hook.mjs do Codex (processo)', () => {
     expect(JSON.parse((await run).stdout).hookSpecificOutput.decision).toEqual({ behavior: 'allow' });
   });
 
-  it('Habblaud fora do ar, sem página aberta ou sessão desconhecida: sai rápido, sem decisão', async () => {
+  it('Mundo dos Robôs fora do ar, sem página aberta ou sessão desconhecida: sai rápido, sem decisão', async () => {
     writeConfig({ port: await deadPort() });
     let r = await runHook(JSON.stringify(permission()), { CODEX_HOME: codexHome });
     expect(r).toMatchObject({ code: 0, stdout: '' });
@@ -484,7 +484,7 @@ describe('hook.mjs do Codex (processo)', () => {
     expect(r.ms).toBeLessThan(10_000);
   }, 20_000);
 
-  it('stdin inválido ou evento que o Habblaud não usa: nada é mandado', async () => {
+  it('stdin inválido ou evento que o Mundo dos Robôs não usa: nada é mandado', async () => {
     srv = await serve();
     writeConfig({ port: srv.port });
     for (const stdin of ['', 'não é json', '[]', JSON.stringify({ hook_event_name: 'Stop' }), JSON.stringify(codexEvent('PreCompact', { trigger: 'auto' }))]) {
@@ -653,7 +653,7 @@ describe('hook.mjs do Codex: uso do plano lido no próprio Codex', () => {
     expect(codexCalls(bin).filter((c) => 'argv' in (c as object))).toEqual(events.map(() => ({ argv: ['app-server'], codexHome })));
   }, 30_000);
 
-  it('os outros eventos não leem o uso; com o Habblaud fora do ar, nem o app-server abre', async () => {
+  it('os outros eventos não leem o uso; com o Mundo dos Robôs fora do ar, nem o app-server abre', async () => {
     srv = await serve();
     writeConfig({ port: srv.port });
     const bin = fakeCodex();
@@ -825,7 +825,7 @@ describe('hook.mjs do Codex (funções)', () => {
     expect(hook.isMainSession(codexEvent('Stop', { agent_id: SUB_THREAD }))).toBe(false);
   });
 
-  it('permissionBody: provider codex, conta e só o que o Habblaud usa', () => {
+  it('permissionBody: provider codex, conta e só o que o Mundo dos Robôs usa', () => {
     const body = hook.permissionBody(permission({ agent_id: 'filho', agent_type: 'worker', tool_input: { command: 'y'.repeat(20_000) } }), '.codex', '/u/.codex', 25_000);
     expect(Object.keys(body).sort()).toEqual(['account', 'agent_id', 'agent_type', 'codexHome', 'cwd', 'provider', 'session_id', 'timeout_ms', 'tool_input', 'tool_name', 'turn_id']);
     expect(body).toMatchObject({ provider: 'codex', account: '.codex', codexHome: '/u/.codex', session_id: CODEX_THREAD, tool_name: 'Bash', timeout_ms: 25_000 });
@@ -845,7 +845,7 @@ describe('hook.mjs do Codex (funções)', () => {
     const allow = hook.decisionOutput({ status: 'decided', behavior: 'allow', suggestion: 0 });
     expect(allow).toEqual({ hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'allow' } } });
     expect(hook.decisionOutput({ status: 'decided', behavior: 'deny', interrupt: true })).toEqual({
-      hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'Recusado pelo usuário no Habblaud.' } },
+      hookSpecificOutput: { hookEventName: 'PermissionRequest', decision: { behavior: 'deny', message: 'Recusado pelo usuário no Mundo dos Robôs.' } },
     });
     expect(hook.decisionOutput({ status: 'decided', behavior: 'answer', answers: [] })).toBeUndefined();
     expect(hook.decisionOutput({ status: 'released', reason: 'terminal' })).toBeUndefined();

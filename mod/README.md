@@ -1,4 +1,4 @@
-# Plugins do Claude Code do Habblaud
+# Plugins do Claude Code do Mundo dos Robôs
 
 O repositório é também um marketplace de plugins do Claude Code: `.claude-plugin/marketplace.json` (na raiz)
 lista o marketplace `habblaud` com três plugins, um em cada pasta daqui: o mod `habblaud` (só observa),
@@ -22,22 +22,22 @@ instalação está no README principal.
   `npm run usage:install`: o seu statusline fica intocado. A conta é a pasta de `CLAUDE_CONFIG_DIR` (o primeiro
   item) ou `~/.claude` (`~` é o `HOME`; no Windows sem ele, o `USERPROFILE`). Valores iguais gravados há menos de
   10 s não são regravados; falha ao gravar = silêncio.
-- **"Precisa de você" embaixo do prompt:** a cada 5 s pergunta ao Habblaud local
+- **"Precisa de você" embaixo do prompt:** a cada 5 s pergunta ao Mundo dos Robôs local
   (`GET http://127.0.0.1:<HABBLAUD_PORT ou 4747>/api/mod/summary`) quem está esperando, já sem esta sessão e os
   subagentes dela, e mostra `🏢 Valentina precisa de você em loja-virtual` ou
   `🏢 2 precisam de você: Valentina (loja-virtual), Elias (app-mobile)` (até 3 nomes, depois "e mais N").
-  Ninguém esperando ou Habblaud fora do ar: a linha some; fora do ar, as perguntas passam a ser a cada 30 s até
+  Ninguém esperando ou Mundo dos Robôs fora do ar: a linha some; fora do ar, as perguntas passam a ser a cada 30 s até
   ele voltar. Só em sessões que desenham (no `claude -p` não pergunta nada).
 - **`/habblaud`:** resumo do escritório inteiro, respondido pelo próprio mod (não chama o modelo, não gasta uso):
 
   ```
-  Habblaud 0.3.0 em http://localhost:4747
+  Mundo dos Robôs 0.3.0 em http://localhost:4747
   7 agentes · 3 trabalhando · 2 precisam de você
   ✋ Valentina (loja-virtual): aprovar uma permissão · dá para responder pelo escritório
   ✋ Elias (app-mobile): responder no terminal
   ```
 
-  Fora do ar: `O Habblaud não respondeu em http://localhost:4747. Para subir: npm run docker:up na pasta do Habblaud.`
+  Fora do ar: `O Mundo dos Robôs não respondeu em http://localhost:4747. Para subir: npm run docker:up na pasta do Mundo dos Robôs.`
 
 Idioma dos avisos e do `/habblaud`: `HABBLAUD_LANG` no ambiente do Claude Code (`en`, `es`, `fr` ou `pt-BR`;
 sem configuração, português). O motivo da espera vem do servidor e segue o idioma dele.
@@ -57,20 +57,20 @@ carregar o módulo; nada fora desta lista é chamado):
 
 Em palavras: só observa (nenhum hook decide nada: não aprova ferramentas, não muda prompts, não lê mensagens),
 grava um único arquivo (o de uso), fala só com `127.0.0.1` e lê seis variáveis de ambiente. `$.clock.after` é o
-prazo de 2 s de cada pergunta ao Habblaud (`$.http.fetch` não aceita AbortSignal).
+prazo de 2 s de cada pergunta ao Mundo dos Robôs (`$.http.fetch` não aceita AbortSignal).
 
 ## `habblaud-permissoes` — responder permissões pelo escritório
 
 Um hook `PermissionRequest` comum (sem mod), em `habblaud-permissoes/hooks/hooks.json`:
 
 ```json
-{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"", "timeout": 86430, "statusMessage": "Aguardando resposta no Habblaud" }] }
+{ "matcher": "*", "hooks": [{ "type": "command", "command": "node \"${CLAUDE_PLUGIN_ROOT}/hooks/permission-hook.mjs\"", "timeout": 86430, "statusMessage": "Aguardando resposta no Mundo dos Robôs" }] }
 ```
 
 O script `hooks/permission-hook.mjs` é o mesmo que o `npm run hooks:install` instala (fonte única; Node puro, só
-`node:*`, porque o Claude Code copia apenas a pasta do plugin para o cache). Ele manda o pedido ao Habblaud local
+`node:*`, porque o Claude Code copia apenas a pasta do plugin para o cache). Ele manda o pedido ao Mundo dos Robôs local
 e espera a resposta por até 5 min; o diálogo continua no terminal e vale o que você responder primeiro. Sem o
-Habblaud no ar ou sem nenhuma página aberta, sai na hora. Porta: `HABBLAUD_PORT` (padrão 4747); espera:
+Mundo dos Robôs no ar ou sem nenhuma página aberta, sai na hora. Porta: `HABBLAUD_PORT` (padrão 4747); espera:
 `HABBLAUD_PERMISSION_TIMEOUT` (padrão 300 s, até 86400 s = 24 h; o tempo limite do hook no plugin é 86430 s). Para aprovar
 pelo celular longe do computador, ponha `"env": { "HABBLAUD_PERMISSION_TIMEOUT": "86400" }` no `settings.json` da
 conta: vale para as sessões abertas depois. Subagentes em segundo plano só mostram o diálogo quando o hook termina,
@@ -101,8 +101,8 @@ esquema do `hooks.json`).
   conhece é rejeitado e vira falha, com o motivo.
 - **Lista de comandos:** para o menu de comandos da caixa de mensagem, o plugin lê os comandos de barra que a sessão
   tem (`$.command.list()`: os do Claude Code, os de plugins, os seus e os de servidores MCP) e manda nome, descrição e
-  origem de cada um ao Habblaud, em `commands`, no corpo da pergunta pela caixa de entrada. A lista é relida a cada
-  minuto e só vai quando mudou ou quando o Habblaud a pede (`needCommands` na resposta). O Habblaud a guarda em
+  origem de cada um ao Mundo dos Robôs, em `commands`, no corpo da pergunta pela caixa de entrada. A lista é relida a cada
+  minuto e só vai quando mudou ou quando o Mundo dos Robôs a pede (`needCommands` na resposta). O Mundo dos Robôs a guarda em
   memória enquanto a sessão está presente e a entrega à página em `GET /api/messages/commands/:agentId`.
 - **Confirmação:** um `POST /api/mod/inbox/ack` com o resultado de cada uma (`{session, results: [{id, ok, error?}]}`).
   A espera por mensagem é de no máximo 2 s: passou disso, a sessão está ocupada, a mensagem está na fila dela e
@@ -130,11 +130,11 @@ Em palavras: um hook só (`session.start`, que liga o relógio das rodadas); as 
 `$.prompt.submit` das mensagens e o `$.command.run` das que são comandos de barra; da sessão, lê só a lista de
 comandos de barra (`$.command.list`), para o menu da caixa de mensagem; não lê a conversa, não grava
 arquivo nenhum, fala só com `127.0.0.1` e lê quatro variáveis de ambiente (a conta sai do `CLAUDE_CONFIG_DIR`, como
-no mod). `$.clock.after` é o prazo de 2 s de cada pedido ao Habblaud e de cada `$.prompt.submit` ou `$.command.run`.
+no mod). `$.clock.after` é o prazo de 2 s de cada pedido ao Mundo dos Robôs e de cada `$.prompt.submit` ou `$.command.run`.
 
-Porta: `HABBLAUD_PORT` (padrão 4747). Precisa do Claude Code 2.1.287+ e de um Habblaud com as mensagens ligadas: a
+Porta: `HABBLAUD_PORT` (padrão 4747). Precisa do Claude Code 2.1.287+ e de um Mundo dos Robôs com as mensagens ligadas: a
 mesma trava do terminal e das permissões (porta presa ao `127.0.0.1` e cabeçalho Host local) e `HABBLAUD_MENSAGENS`
-não desligado (`0`, `false`, `off` ou `no` desligam). Qualquer processo desta máquina que fale com o Habblaud
+não desligado (`0`, `false`, `off` ou `no` desligam). Qualquer processo desta máquina que fale com o Mundo dos Robôs
 consegue mandar uma mensagem às sessões com o plugin: por isso a trava local.
 
 ## Desenvolver

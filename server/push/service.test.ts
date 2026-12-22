@@ -168,17 +168,17 @@ describe('freios', () => {
     const svc = service({ fetch: api.fetch, now: () => t });
     svc.subscribe({ endpoint: ENDPOINT, keys: KEYS });
     svc.subscribe({ endpoint: 'https://web.push.apple.com/outro-aparelho', keys: KEYS });
-    expect((await svc.test(ENDPOINT, { title: 'Habblaud', body: 'Teste' })).sent).toBe(true);
+    expect((await svc.test(ENDPOINT, { title: 'Mundo dos Robôs', body: 'Teste' })).sent).toBe(true);
     expect(api.calls).toHaveLength(1);
     expect(api.calls[0].url).toBe(ENDPOINT);
-    expect((await svc.test(ENDPOINT, { title: 'Habblaud', body: 'Teste' })).status).toBe(429);
+    expect((await svc.test(ENDPOINT, { title: 'Mundo dos Robôs', body: 'Teste' })).status).toBe(429);
     t += TEST_MS + 1;
-    expect((await svc.test(ENDPOINT, { title: 'Habblaud', body: 'Teste' })).sent).toBe(true);
+    expect((await svc.test(ENDPOINT, { title: 'Mundo dos Robôs', body: 'Teste' })).sent).toBe(true);
   });
 
   it('teste para um aparelho que não está inscrito dá 404', async () => {
     const svc = service({ fetch: fakePush().fetch });
-    expect((await svc.test(ENDPOINT, { title: 'Habblaud', body: 'Teste' })).status).toBe(404);
+    expect((await svc.test(ENDPOINT, { title: 'Mundo dos Robôs', body: 'Teste' })).status).toBe(404);
   });
 });
 
@@ -304,7 +304,7 @@ describe('endpoint deformado e anfitrião fora da lista', () => {
     }) as unknown as typeof globalThis.fetch;
     const svc = service({ fetch });
     svc.subscribe({ endpoint: ENDPOINT, keys: KEYS });
-    const r = await svc.test(ENDPOINT, { title: 'Habblaud', body: 'Teste' });
+    const r = await svc.test(ENDPOINT, { title: 'Mundo dos Robôs', body: 'Teste' });
     expect(r.sent).toBe(false);
     expect(r.status).toBe(302);
     expect(calls).toHaveLength(1);

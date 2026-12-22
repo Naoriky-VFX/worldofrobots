@@ -1,7 +1,7 @@
 // Inscrições de push em disco: `<dataDir>/push-subscriptions.json`, modo 600, escrita atômica.
 //
 // O arquivo guarda o endereço do servidor de push de cada aparelho e as chaves que cifram o corpo. Quem tiver este
-// arquivo e a chave privada VAPID manda notificação para os aparelhos de quem roda o Habblaud: por isso 600, por isso
+// arquivo e a chave privada VAPID manda notificação para os aparelhos de quem roda o Mundo dos Robôs: por isso 600, por isso
 // nunca sai da pasta de dados, e por isso nenhum log imprime o endpoint inteiro (ver `endpointTag`).
 import { chmodSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';

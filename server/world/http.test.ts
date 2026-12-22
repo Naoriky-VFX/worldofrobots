@@ -58,7 +58,7 @@ afterEach(async () => {
   vi.restoreAllMocks();
 });
 
-/** A porta local do Habblaud (guard + API), com o mundo como no server/index.ts. */
+/** A porta local do Mundo dos Robôs (guard + API), com o mundo como no server/index.ts. */
 async function start(opts: { world?: 'off' | 'no-url' | 'on'; terminal?: boolean; meTtlMs?: number; uplink?: boolean } = {}): Promise<Harness> {
   const mode = opts.world ?? 'on';
   const tmp = tempDir();
@@ -229,7 +229,7 @@ describe('HABBLAUD_WORLD e HABBLAUD_WORLD_URL', () => {
     expect(p('ws://127.0.0.1:4848', { HABBLAUD_WORLD_DEV: '1' }).url).toBe('http://127.0.0.1:4848');
     expect(p('http://localhost:4848', {}, ['--dev']).url).toBeUndefined();
     expect(p('http://10.0.0.5:4848', {}, ['--dev']).url).toBeUndefined();
-    // O servidor do mundo no host, visto de dentro do container do Habblaud (docker-compose.yml: extra_hosts).
+    // O servidor do mundo no host, visto de dentro do container do Mundo dos Robôs (docker-compose.yml: extra_hosts).
     expect(p('http://host.docker.internal:4848', { HABBLAUD_WORLD_DEV: '1' }).url).toBe('http://host.docker.internal:4848');
     expect(p('ws://host.docker.internal:4848', {}, ['--dev']).url).toBe('http://host.docker.internal:4848');
     expect(p('http://host.docker.internal:4848').url).toBeUndefined();
@@ -545,7 +545,7 @@ describe('de ponta a ponta com o servidor do mundo de mentira', () => {
     expect([...s.world!.devices.keys()][0]).toBe(s.store.get()?.token);
   });
 
-  it('reinício do Habblaud: a sessão volta do world.json', async () => {
+  it('reinício do Mundo dos Robôs: a sessão volta do world.json', async () => {
     const s = await start();
     await call(s.base, 'POST', '/api/world/register', REGISTER);
     await call(s.base, 'POST', '/api/world/verify', { email: EMAIL, code: FAKE_CODE });

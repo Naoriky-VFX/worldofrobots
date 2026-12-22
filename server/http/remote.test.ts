@@ -375,7 +375,7 @@ async function start(allow: RemoteFeature[] = ['permissions'], opts: { trustProx
   });
   const page = (_req: http.IncomingMessage, res: http.ServerResponse) => {
     res.writeHead(200, { 'Content-Type': 'text/html' });
-    res.end('<!doctype html><title>Habblaud</title>');
+    res.end('<!doctype html><title>Mundo dos Robôs</title>');
   };
   const local = http.createServer((req, res) => {
     if (guard(req, res)) return;

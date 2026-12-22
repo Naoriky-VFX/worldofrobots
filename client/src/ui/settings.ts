@@ -182,7 +182,7 @@ export class SettingsPopover implements UiComponent {
       h('span', { class: 'ui-set__hint ui-set__hint--multiline' }, ...richHint(tr('{0}: mantém todas as áreas comuns. {1}: recepção e lounge com copa. {2}: mantém todas as áreas comuns e divide a sala de projetos em três cubículos.\nAo mudar o layout, a página será recarregada.'), [tr('Completo'), tr('Compacto'), tr('Individual')])),
     );
     this.soundGroup = new SoundSettingsGroup(ctx, sound);
-    // Notificações com o Habblaud fechado (Web Push): a seção se esconde sozinha sem PushManager ou sem /api/push.
+    // Notificações com o Mundo dos Robôs fechado (Web Push): a seção se esconde sozinha sem PushManager ou sem /api/push.
     this.pushGroup = new PushSettingsGroup(ctx);
     void this.pushGroup.load();
 
@@ -193,7 +193,7 @@ export class SettingsPopover implements UiComponent {
       (v) => pickLanguage(v),
     );
     this.language.row.append(
-      h('span', { class: 'ui-set__hint', text: tr('Os textos das atividades vêm do servidor: seguem HABBLAUD_LANG ou o idioma do sistema onde o Habblaud roda (o inglês, só com HABBLAUD_LANG=en).') }),
+      h('span', { class: 'ui-set__hint', text: tr('Os textos das atividades vêm do servidor: seguem HABBLAUD_LANG ou o idioma do sistema onde o Mundo dos Robôs roda (o inglês, só com HABBLAUD_LANG=en).') }),
     );
 
     this.demoGroup = h(

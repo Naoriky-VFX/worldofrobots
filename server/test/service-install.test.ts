@@ -35,7 +35,7 @@ describe('service-install.ts: buildUnit', () => {
       [
         '# habblaud: npm run service:install',
         '[Unit]',
-        'Description=Habblaud (escritório dos agentes) em http://localhost:4747',
+        'Description=Mundo dos Robôs (escritório dos agentes) em http://localhost:4747',
         'After=network.target',
         '',
         '[Service]',
@@ -56,7 +56,7 @@ describe('service-install.ts: buildUnit', () => {
   it('SVC-01: com --port a unit leva HABBLAUD_PORT e a porta na descrição', () => {
     const unit = buildUnit({ ...OPTS, port: 4851 });
     expect(unit).toContain('Environment="HABBLAUD_PORT=4851"\n');
-    expect(unit).toContain('Description=Habblaud (escritório dos agentes) em http://localhost:4851\n');
+    expect(unit).toContain('Description=Mundo dos Robôs (escritório dos agentes) em http://localhost:4851\n');
     expect(buildUnit(OPTS)).not.toContain('HABBLAUD_PORT');
   });
 
@@ -94,7 +94,7 @@ describe('service-install.ts: unitDir e marca', () => {
 describe('service-install.ts: planInstall', () => {
   const wanted = buildUnit(OPTS);
   const other = buildUnit({ ...OPTS, nodePath: '/outro/node' });
-  const manual = '[Unit]\nDescription=Habblaud\n[Service]\nExecStart=/usr/bin/node dist/server/index.js\n';
+  const manual = '[Unit]\nDescription=Mundo dos Robôs\n[Service]\nExecStart=/usr/bin/node dist/server/index.js\n';
 
   it('SVC-02: sem unit grava; unit igual não faz nada; unit nossa diferente atualiza', () => {
     expect(planInstall(undefined, wanted, false)).toEqual({ action: 'write', message: 'unit criada' });

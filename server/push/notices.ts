@@ -6,7 +6,7 @@
 import type { Notice } from '../../shared/types';
 import { tr } from '../../shared/i18n';
 
-/** Tipo que o Habblaud registra por padrão: alguém precisa de você. */
+/** Tipo que o Mundo dos Robôs registra por padrão: alguém precisa de você. */
 export const NEEDS_YOU = 'needs-you';
 
 export interface NoticePush {

@@ -7,7 +7,7 @@
 // (world-visita-painel.png). Durante a visita, nenhuma requisição a /api sai da página (o modo demonstração não tem
 // servidor; ao vivo, a cena só fala com /api/world/*). O social leve (Fase 5): a roda de cumprimentos com os balões
 // (world-social.png) e a praça de noite com o termômetro da meta e os fogos (world-praca.png, pelo botão de teste de
-// &fireworks=1). Sobe o Vite sozinho (ou usa --url de um Habblaud já rodando) e fotografa com o Chromium
+// &fireworks=1). Sobe o Vite sozinho (ou usa --url de um Mundo dos Robôs já rodando) e fotografa com o Chromium
 // headless do Playwright, sem tocar no navegador de quem roda.
 //
 // Uso: npm run shots:world [-- --url http://localhost:4747] [--out docs/screenshots] [--chromium /caminho/do/chrome]

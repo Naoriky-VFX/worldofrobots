@@ -279,7 +279,7 @@ export class PushService {
   }
 
   /**
-   * O push único de resumo: "{N} avisos novos no Habblaud", sem dizer de quem nem de quê. Chamado pelo temporizador
+   * O push único de resumo: "{N} avisos novos no Mundo dos Robôs", sem dizer de quem nem de quê. Chamado pelo temporizador
    * da rajada; exposto para o teste não ter de esperar 20 s.
    */
   async flushSummary(): Promise<void> {
@@ -304,7 +304,7 @@ export class PushService {
     this.lastSummaryAt = this.now();
     const subs = this.store.list().filter((s) => types.some((id) => (s.types[id] ?? this.types.get(id)?.enabled ?? false)));
     for (const sub of [...subs]) {
-      await this.deliver(sub, { title: tr('{0} avisos novos no Habblaud', [n]), url: '/?app=1', tag: SUMMARY_TOPIC }, { ttlS: 600, urgency: 'high', topic: SUMMARY_TOPIC });
+      await this.deliver(sub, { title: tr('{0} avisos novos no Mundo dos Robôs', [n]), url: '/?app=1', tag: SUMMARY_TOPIC }, { ttlS: 600, urgency: 'high', topic: SUMMARY_TOPIC });
     }
   }
 

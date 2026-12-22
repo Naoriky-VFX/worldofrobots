@@ -10,6 +10,8 @@ do meio (0.**3**.0).
 
 ## [Não lançado]
 
+- **Nome próprio na tela.** Avisos, menus, ajuda, notificações e os plugins do Claude Code dizem "Mundo dos Robôs"
+  (em inglês "World of Robots", em espanhol "Mundo de los Robots", em francês "Monde des Robots").
 - BSPA: quatro robôs, salas adicionais para equipes maiores e conexão local por eventos.
 - **Cidade Viva como mapa, em 3 temas.** O seletor no topo troca o mapa entre o Escritório, a Cidade 2D, a Cidade
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais

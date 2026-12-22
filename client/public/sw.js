@@ -1,11 +1,11 @@
-// Service worker do Habblaud: existe só para as notificações push. Não guarda nada em cache e não intercepta fetch —
+// Service worker do Mundo dos Robôs: existe só para as notificações push. Não guarda nada em cache e não intercepta fetch —
 // a página continua a vir do servidor como antes.
 //
 // JavaScript puro de propósito: este arquivo não passa pelo bundler (client/public vai inteiro para dist/client) e o
 // servidor o entrega com `no-cache` (server/http/static.ts), que é o que um service worker precisa para se atualizar.
 
 /** Texto de reserva se o corpo do push vier vazio ou ilegível (um push sem notificação faz o iOS cancelar a inscrição). */
-const FALLBACK = { title: 'Habblaud', body: '', url: '/?app=1', tag: 'habblaud' };
+const FALLBACK = { title: 'Mundo dos Robôs', body: '', url: '/?app=1', tag: 'habblaud' };
 
 /** Só caminho da própria origem: nada com esquema, nada começando por `//`. */
 function safePath(url) {

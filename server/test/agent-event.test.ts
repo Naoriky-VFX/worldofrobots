@@ -49,7 +49,7 @@ describe('agent-event: send', () => {
     expect(JSON.parse(String(calls[0].init.body))).toEqual(body);
   });
 
-  it('Habblaud fora do ar: avisa e sai com 0 (o hook nunca quebra a ferramenta)', async () => {
+  it('Mundo dos Robôs fora do ar: avisa e sai com 0 (o hook nunca quebra a ferramenta)', async () => {
     const errs: string[] = [];
     const code = await send(body, 4747, (m: string) => errs.push(m), async () => {
       throw Object.assign(new TypeError('fetch failed'), { cause: { code: 'ECONNREFUSED' } });

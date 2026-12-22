@@ -1,4 +1,4 @@
-// Rotas locais do Habblaud World (/api/world/*, server/world/http.ts): o que a página do Habblaud pede ao servidor
+// Rotas locais do Habblaud World (/api/world/*, server/world/http.ts): o que a página do Mundo dos Robôs pede ao servidor
 // local, que fala com o servidor do mundo por ela. Só na porta local, com Host local (nunca pela porta do celular), e
 // tudo o que age pela conta só com a trava do terminal (bind local). O token do dispositivo nunca chega aqui.
 //
@@ -167,7 +167,7 @@ export interface WorldBuildingStatus {
   lastAck?: { ok: boolean; error?: UplinkAckError };
   /**
    * O servidor do mundo fechou a conexão e o prédio parou: `banned`/`suspended` (conta), `update` (versão antiga: atualize),
-   * `other-device` (a conta conectou em outro lugar; volta com "Retomar" ou ao reabrir o Habblaud), `waiting`,
+   * `other-device` (a conta conectou em outro lugar; volta com "Retomar" ou ao reabrir o Mundo dos Robôs), `waiting`,
    * `no_player`, `unauthorized` (a conta mudou do outro lado; o estado daqui é atualizado).
    */
   stopped?: WorldBuildingStop;
@@ -182,7 +182,7 @@ export interface WorldBuildingStatus {
   unverified?: true;
   /** Likes recebidos hoje (veja WorldBuildingMeta.likesToday). */
   likesToday?: number;
-  /** Batidas na porta desde que este Habblaud abriu (veja WorldBuildingMeta.knocks). */
+  /** Batidas na porta desde que este Mundo dos Robôs abriu (veja WorldBuildingMeta.knocks). */
   knocks?: number;
   /** "Enquanto você estava fora" ainda não visto (↓ `away.summary` ou /v1/me): visitas, likes e carimbos, sem quem. */
   summary?: AwaySummary;
@@ -209,7 +209,7 @@ export interface WorldBuildingMeta {
   /** Likes recebidos hoje (↓ `likes.today` ou /v1/me; Fase 5): o chip "❤️ 3 hoje" da barra. */
   likesToday?: number;
   /**
-   * Batidas na porta desde que este Habblaud abriu (↓ `knock {}`, sem nome; só com `knocks` ligado na visibilidade):
+   * Batidas na porta desde que este Mundo dos Robôs abriu (↓ `knock {}`, sem nome; só com `knocks` ligado na visibilidade):
    * a página mostra o aviso quando o número sobe.
    */
   knocks?: number;
@@ -383,7 +383,7 @@ export interface WorldSceneSnapshot {
 
 /** GET /api/world/status (e a resposta de verify, login e logout). */
 export interface WorldStatus {
-  /** Dá para agir pela conta neste Habblaud (trava do terminal ligada: acesso só pelo próprio computador). */
+  /** Dá para agir pela conta neste Mundo dos Robôs (trava do terminal ligada: acesso só pelo próprio computador). */
   available: boolean;
   configured: boolean;
   state: WorldState;

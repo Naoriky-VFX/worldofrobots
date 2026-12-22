@@ -1,5 +1,5 @@
 // O exemplo da seção 3.3 do plano (docs/world/privacidade.md) contra o schema.json, com um validador mínimo próprio (o
-// Habblaud não tem dependências de runtime nem o Ajv; o servidor do mundo valida o mesmo arquivo com o Ajv), e as listas
+// Mundo dos Robôs não tem dependências de runtime nem o Ajv; o servidor do mundo valida o mesmo arquivo com o Ajv), e as listas
 // do protocolo conferidas contra o resto do código.
 import { describe, expect, it } from 'vitest';
 import * as appearance from '../appearance';
