@@ -1,4 +1,4 @@
-// Arte adaptada de projeto MIT (ver LICENSE-arte-original.txt) e personagens do Geralt.
+// Arte e personagens do Império do Geralt (Mundo dos Robôs).
 export const poses = {
   stand: [0, 2],
   walk: [2, 4],
