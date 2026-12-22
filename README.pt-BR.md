@@ -119,7 +119,7 @@ npm run build
 npm start
 ```
 
-Abra **http://localhost:4747** (a porta padrão; para trocar, use `MUNDO_PORT`). Depois, abra qualquer agente
+Abra no navegador o endereço que aparece no terminal. Depois, abra qualquer agente
 suportado num projeto e veja o robô dele chegar.
 
 **Opcional:**

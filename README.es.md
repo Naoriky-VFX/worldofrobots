@@ -121,7 +121,7 @@ npm run build
 npm start
 ```
 
-Abre **http://localhost:4747** (el puerto predeterminado; para cambiarlo, usa `MUNDO_PORT`). Después, abre
+Abre en el navegador la dirección que aparece en la terminal. Después, abre
 cualquier agente compatible en un proyecto y mira llegar a su robot.
 
 **Opcional:**
