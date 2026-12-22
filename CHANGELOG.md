@@ -12,6 +12,9 @@ O histórico anterior ao fork não faz parte deste repositório (veja o crédito
 
 ## [Não lançado]
 
+- **O mapa se renova sozinho:** a cada minuto o aplicativo confere se a cidade tem versão nova; tendo, ou com o mapa
+  aberto há mais de 3 horas, recarrega só o mapa numa hora calma (aba escondida ou sem mexer há 1 minuto) e volta a
+  seguir o robô que estava seguido. Acabou o F5 e a cidade que “se perdia” depois de horas aberta.
 - **Teleporte para o trabalho:** chegou trabalho e o robô está fora da mesa (no parque, num brinquedo, num ônibus ou
   preso no caminho)? Ele para, fala no balão que foi chamado, vira dados num feixe da cor dele e reaparece sentado na
   mesa com um raio caindo do céu, em uns 3 segundos. Vale para os agentes e para os robôs dos bots, nas 3 cidades. O

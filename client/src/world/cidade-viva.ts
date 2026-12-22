@@ -34,6 +34,10 @@ interface CidadeRobos {
 
 /** Quadros por segundo da cidade com a "Economia de energia" ligada (acima de ~11,5 o relógio da cidade não atrasa). */
 export const QUADROS_ECONOMIA_CIDADE = 12;
+/** Renovação sozinha do mapa: confere a versão a cada minuto, renova depois de 3 h aberto, só sem mexer há 1 min. */
+export const CONFERIR_CIDADE_MS = 60_000;
+export const RENOVAR_CIDADE_MS = 3 * 60 * 60_000;
+export const CALMO_CIDADE_MS = 60_000;
 
 /**
  * Luz da cidade para o "Ciclo dia/noite" das Configurações: sempre dia, sempre noite ou, no automático, pela hora
@@ -266,6 +270,48 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
   }, 60_000);
   desligar.push(() => clearInterval(relogio));
 
+  // Renovação sozinha (dono, 22/12): com a página aberta por horas a cidade "se perdia" (robôs presos no caminho), e a
+  // versão nova do mapa só entrava com F5. A cada minuto confere a etiqueta da página da cidade (ETag/Last-Modified,
+  // que o servidor manda sem cache): mudou, ou a cidade está aberta há mais de RENOVAR_CIDADE_MS, recarrega só o mapa,
+  // numa hora calma (aba escondida ou sem mexer há CALMO_CIDADE_MS), e volta a seguir o robô que estava seguido.
+  let carregadaEm = Date.now();
+  let ultimoGesto = Date.now();
+  let etiqueta: string | null = null;
+  let renovar = false;
+  const gesto = () => {
+    ultimoGesto = Date.now();
+  };
+  for (const ev of ['pointerdown', 'keydown', 'wheel'] as const) window.addEventListener(ev, gesto, { passive: true });
+  desligar.push(() => {
+    for (const ev of ['pointerdown', 'keydown', 'wheel'] as const) window.removeEventListener(ev, gesto);
+  });
+  const etiquetaDaCidade = async (): Promise<string | null> => {
+    try {
+      const r = await fetch(paginaDoTema(tema), { method: 'HEAD', cache: 'no-store' });
+      return r.ok ? r.headers.get('etag') || r.headers.get('last-modified') : null;
+    } catch {
+      return null;
+    }
+  };
+  const renovarCidade = () => {
+    renovar = false;
+    etiqueta = null;
+    carregadaEm = Date.now();
+    if (selection?.type === 'agent') pendente = selection.id;
+    frame.src = `${paginaDoTema(tema)}&r=${Date.now()}`;
+  };
+  const vigiaRenovar = setInterval(() => {
+    void (async () => {
+      const agora = await etiquetaDaCidade();
+      if (agora && etiqueta && agora !== etiqueta) renovar = true;
+      if (agora && !etiqueta) etiqueta = agora;
+      if (Date.now() - carregadaEm > RENOVAR_CIDADE_MS) renovar = true;
+      const calmo = document.visibilityState === 'hidden' || Date.now() - ultimoGesto > CALMO_CIDADE_MS;
+      if (renovar && calmo) renovarCidade();
+    })();
+  }, CONFERIR_CIDADE_MS);
+  desligar.push(() => clearInterval(vigiaRenovar));
+
   const seguir = (id: string) => {
     const p = ponte();
     if (p?.seguirAgente(id)) pendente = null;
@@ -295,6 +341,12 @@ export function createCidadeViva(lugar: HTMLElement, store: OfficeStore, tema: T
     // O navegador só libera o áudio depois de um gesto, e o clique dentro da cidade (iframe) não chega à janela do
     // aplicativo: repassa o aviso para os sons (ui/sound.ts) poderem tocar também quando só se clica no mapa.
     w.addEventListener('pointerdown', () => window.dispatchEvent(new Event('pointerdown')), { passive: true });
+    // Mexer no mapa (arrastar, zoom, teclado) também conta como "não é hora de renovar".
+    for (const ev of ['pointermove', 'keydown', 'wheel'] as const) w.addEventListener(ev, gesto, { passive: true });
+    carregadaEm = Date.now();
+    void etiquetaDaCidade().then((e) => {
+      if (e) etiqueta = e;
+    });
     // Página (re)carregada: tudo volta ao padrão da cidade, então reaplica.
     luzAplicada = null;
     falasAplicadas = null;
