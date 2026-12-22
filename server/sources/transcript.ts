@@ -9,6 +9,7 @@ import type { GitHubEvent } from '../../shared/github';
 import { detectGitHubNotification, detectGitHubResult, githubCallOf, type GitHubCall } from './github';
 import type { ShellStart } from './shells';
 import { LineBuffer, warnOversizedLine } from './tail';
+import { toolPaths } from '../model/workdir';
 
 // ------------------------------------------------------------------ tarefas
 
@@ -140,7 +141,9 @@ export type TranscriptSignal =
   /** Fim de turno ou interrupção: nenhum comando em primeiro plano segue rodando. */
   | { type: 'turnEnd' }
   /** Evento do GitHub (PR, merge, push, CI, release) no resultado de uma ferramenta; ver github.ts. */
-  | { type: 'github'; event: GitHubEvent; toolUseId: string };
+  | { type: 'github'; event: GitHubEvent; toolUseId: string }
+  /** (Mundo dos Robôs) Caminhos absolutos usados numa ferramenta: dizem em qual projeto o agente trabalha. */
+  | { type: 'paths'; paths: string[] };
 
 /** Sinais que interessam ao rastreador de shells (inclusive no começo do arquivo, lido em segundo plano). */
 const SHELL_SIGNALS = new Set<TranscriptSignal['type']>(['shellStart', 'shellResult', 'notification', 'stopped', 'turnEnd']);
@@ -546,6 +549,8 @@ class LineParser {
     this.push(describeTool(name, input), { suffix, tool: name, toolUseId: id, msgId });
     const gh = githubCallOf(name, input);
     if (gh) remember(s.github, id, gh, 64);
+    const paths = toolPaths(name, input);
+    if (paths.length) this.out.signals.push({ type: 'paths', paths });
 
     switch (name) {
       case 'Agent':

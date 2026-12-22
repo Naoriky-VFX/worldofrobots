@@ -632,6 +632,10 @@ export class ClaudeWatcher implements AgentSource {
         // Só o que chega ao vivo anima a sala; a carga inicial (boot, sessão retomada) vai para o histórico.
         this.opts.office.githubEvent(owner, sig.event, { key: sig.toolUseId, at, live });
         return;
+      case 'paths':
+        // (Mundo dos Robôs) Subagente: vai para a sala do projeto onde trabalha (o principal fica na do cwd dele).
+        if (owner !== t.key) this.opts.office.noteWorkPaths(owner, sig.paths, officeCwd(t.entry, this.opts.platform ?? process.platform));
+        return;
       default:
         return;
     }
@@ -791,7 +795,10 @@ export class ClaudeWatcher implements AgentSource {
       return;
     }
     const spawn = meta?.toolUseId ? t.spawns.get(meta.toolUseId) : undefined;
-    const parentId = spawn && spawn.owner !== t.key && office.has(spawn.owner) && !office.isSubDone(spawn.owner) ? spawn.owner : t.key;
+    // Sem o Agent no transcript (fora da janela lida), o meta.json diz quem criou: parentAgentId (2º nível).
+    const metaParent = meta?.parentAgentId ? `${t.sessionId}:${meta.parentAgentId}` : undefined;
+    const owner = spawn?.owner ?? metaParent;
+    const parentId = owner && owner !== t.key && office.has(owner) && !office.isSubDone(owner) ? owner : t.key;
     const journalLabel = file.runId ? this.journal(t, file.runId).get(file.agentId)?.label : undefined;
     const title = meta?.description ?? spawn?.description ?? journalLabel;
     const background = meta?.requestShape ? meta.requestShape !== 'foreground' || !!spawn?.background : !!spawn?.background;

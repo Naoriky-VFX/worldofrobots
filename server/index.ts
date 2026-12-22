@@ -60,7 +60,7 @@ import { CopilotWatcher, pastaCopilot } from './sources/copilot/watcher';
 import { HermesWatcher, bancoHermes } from './sources/hermes/watcher';
 import { KiroWatcher, bancoKiro } from './sources/kiro/watcher';
 import { BotsHub } from './bots/hub';
-import { GeraltAdaptador } from './bots/geralt';
+import { GeraltAdaptador, TURMA_GERALT } from './bots/geralt';
 import { createBuildReader } from './build';
 import { UpdateChecker } from './updates/checker';
 import { UpdateApplier } from './updates/apply';
@@ -149,7 +149,8 @@ const office = new Office({
   messages: config.messages ? () => late.messages?.reachable() ?? new Set() : undefined,
   ptys: () => (late.ptys ? { status: late.ptys.status(), list: late.ptys.list() } : { status: { enabled: false, reason: late.ptyOff ?? tr('desligado') }, list: [] }),
   updates: () => updates.status(),
-  reservedNames: () => late.bots?.reservedNames() ?? [],
+  // Os nomes da turma do Geralt ficam reservados desde o início (o bot conecta depois dos agentes no boot).
+  reservedNames: () => [...Object.values(TURMA_GERALT).map((t) => t.nome), ...(late.bots?.reservedNames() ?? [])],
   // A visibilidade que vale é a escolha do dono (compartilhamento), ou o que o bot pediu.
   familias: (list) => (late.bots?.familias(list) ?? []).map((f) => ({ ...f, visivel: compartilhamento.visivel(f) })),
 });

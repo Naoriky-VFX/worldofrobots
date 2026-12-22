@@ -68,44 +68,42 @@ describe('sala de quem lançou (launchedBy)', () => {
   });
 });
 
-describe('nome do subagente a partir do tipo', () => {
-  it('o tipo vira o nome do personagem', () => {
-    const { addSub, nameOf } = makeOffice();
-    addSub('s1:a', 'code-reviewer');
-    addSub('s1:b', 'revisor');
-    expect(nameOf('s1:a')).toBe('Code Reviewer');
-    expect(nameOf('s1:b')).toBe('Revisor');
-  });
-
-  it('dois do mesmo tipo ao mesmo tempo: sufixo numérico, como no sorteio', () => {
-    const { addSub, nameOf } = makeOffice();
-    addSub('s1:a', 'revisor');
-    addSub('s1:b', 'revisor');
-    addSub('s1:c', 'revisor');
-    expect([nameOf('s1:a'), nameOf('s1:b'), nameOf('s1:c')]).toEqual(['Revisor', 'Revisor 2', 'Revisor 3']);
-  });
-
-  it('o nome do tipo não rouba um nome já em uso no escritório', () => {
+describe('nome de pessoa para todo subagente (o tipo fica como função)', () => {
+  it('subagente novo ganha nome de pessoa da lista, mesmo com tipo; o tipo vira a função', () => {
     const { office, addSub, nameOf } = makeOffice();
-    const taken = nameOf('acc:1');
-    expect(inPool(taken)).toBe(true);
-    addSub('s1:a', taken.toLowerCase());
-    expect(nameOf('s1:a')).toBe(`${taken} 2`);
-    expect(office.get('acc:1')!.name).toBe(taken);
-  });
-
-  it('sem tipo, continua o sorteio de sempre', () => {
-    const { addSub, nameOf } = makeOffice();
-    addSub('s1:a');
-    expect(inPool(nameOf('s1:a'))).toBe(true);
-  });
-
-  it('tipo que não dá nome válido cai no sorteio', () => {
-    const { addSub, nameOf } = makeOffice();
-    addSub('s1:a', '---');
-    addSub('s1:b', 'um-tipo-com-nome-exageradamente-comprido');
+    addSub('s1:a', 'general-purpose');
+    addSub('s1:b', 'Explore');
     expect(inPool(nameOf('s1:a'))).toBe(true);
     expect(inPool(nameOf('s1:b'))).toBe(true);
+    expect(nameOf('s1:a')).not.toMatch(/general|purpose/i);
+    expect(office.get('s1:b')!.role).toBe('Explore');
+  });
+
+  it('vários do mesmo tipo ao mesmo tempo: nomes diferentes entre si e do principal', () => {
+    const { addSub, nameOf } = makeOffice();
+    const ids = ['s1:a', 's1:b', 's1:c', 's1:d'];
+    for (const id of ids) addSub(id, 'general-purpose');
+    const all = [nameOf('acc:1'), ...ids.map(nameOf)].map((n) => nameKey(n));
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('o nome fica gravado: depois de reiniciar (NameStore novo do mesmo arquivo) volta igual', async () => {
+    const { mkdtempSync } = await import('node:fs');
+    const { tmpdir } = await import('node:os');
+    const { join } = await import('node:path');
+    const file = join(mkdtempSync(join(tmpdir(), 'nomes-')), 'names.json');
+    const mk = () => {
+      const names = new NameStore(file);
+      names.load();
+      const o = new Office({ names, version: 't', startedAt: 0, accounts: () => [], sources: () => [], accountName: () => undefined, now: () => 0 });
+      o.addMain({ id: 'acc:1', account: 'acc', sessionId: 's1', cwd: '/p/a', role: 'x', startedAt: 0, status: 'working' });
+      o.addSub({ id: 's1:a', parentId: 'acc:1', sessionId: 's1', role: 'Explore', subagentType: 'Explore', background: false, startedAt: 0 });
+      return { names, o };
+    };
+    const a = mk();
+    const first = a.o.get('s1:a')!.name;
+    a.names.flush();
+    expect(mk().o.get('s1:a')!.name).toBe(first);
   });
 });
 

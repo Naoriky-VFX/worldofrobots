@@ -75,7 +75,7 @@ const cadastro = [
   ],
   [
     'memoria',
-    'Lucas',
+    'Bigode',
     'Memória e estudo',
     'memoria-estudo',
     '#ffca05',
@@ -87,7 +87,7 @@ const cadastro = [
   ],
   [
     'pesquisa',
-    'Marina',
+    'Med',
     'Pesquisa',
     'pesquisa',
     '#24df7c',
@@ -136,7 +136,7 @@ const cadastro = [
   ],
   [
     'saida',
-    'Rafaela',
+    'Efenex',
     'Fala',
     'fala',
     '#ff9380',
@@ -160,7 +160,7 @@ const cadastro = [
   ],
   [
     'regras',
-    'Paula',
+    'Naoriky',
     'Regras e notas',
     'regras-notas',
     '#9cb8d3',

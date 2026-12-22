@@ -316,7 +316,8 @@ describe('parseLine — sinais de subagentes', () => {
       ...L.forkStart('fk1', 'toolu_fk', 'Desenhe as poses novas', { agentId: 'fk1' }),
       L.assistant([L.tool('r1', 'Read', { file_path: '/projetos/demo/a.ts' })], { agentId: 'fk1' }),
     ]);
-    expect(r.flatMap((x) => x.signals)).toEqual([]);
+    // Só o caminho do Read (sala por pasta); nenhum spawn nem término.
+    expect(r.flatMap((x) => x.signals)).toEqual([{ type: 'paths', paths: ['/projetos/demo/a.ts'] }]);
     expect(acts(r).map((a) => [a.activity.kind, a.activity.text])).toEqual([
       ['prompt', expect.stringContaining('Desenhe as poses novas')],
       ['read', 'Lendo a.ts'],

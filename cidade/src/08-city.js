@@ -9,29 +9,42 @@ function lotXY(bot,i){
  return row<6?[s*(71+14*(j%2)),-34.918+12*row]:[(bot?39:-23)+i%2*14,-163-12*(row-6)]
 }
 function colorFor(s){let n=0;for(let c of s)n=(n*33+c.charCodeAt(0))>>>0;return confetti[n%confetti.length]}
-function lotFor(key,title,bot=false,cor='',wing=0){
- let l=lots.find(l=>l.key===key&&l.bot===bot);
- if(l&&!l.used&&lots.some(q=>q!==l&&q.bot===bot&&q.slot===l.slot&&q.used)){lots.splice(lots.indexOf(l),1);l=null}
- if(!l){
-  let i=0;while(lots.some(l=>l.bot===bot&&l.slot===i&&l.used))i++;
-  const [x,z]=lotXY(bot,i);l={slot:i,key,bot,x,z,wing};lots.push(l)
+// (Mundo dos Robôs) Lotes por salão (08-salao.js): um salão ocupa 1 lote ou filas inteiras de 2, e todos os lotes dele
+// apontam para o mesmo `hall` (desenhado uma vez, pelo primeiro lote).
+const halls=new Map;
+function plantar(pedidos){
+ const antes=new Map([...halls].map(([k,h])=>[k,{bot:h.bot,slots:h.slots}]));
+ const pos=salaoAlocar(pedidos,antes),velho=JSON.stringify([...halls.values()].map(h=>[h.key,h.bot,h.slots,h.title,h.c]));
+ lots.length=0;halls.clear();
+ for(const p of pedidos){
+  const slots=pos.get(p.key),r=salaoRetangulo(slots.map(s=>lotXY(p.bot,s))),c=p.cor||colorFor(p.key);
+  const h={key:p.key,bot:p.bot,slots,title:p.title,c,...r};h.mesas=salaoMesas(h);halls.set(p.key,h);
+  slots.forEach((s,i)=>{const [x,z]=lotXY(p.bot,s);lots.push({slot:s,key:p.key,bot:p.bot,x,z,used:true,title:p.title,c,hall:h,first:i===0})})
  }
- const c=cor||colorFor(key);
- if(!l.used||l.title!==title||l.c!==c)plotsChanged=true;
- Object.assign(l,{used:true,title,c});return l
+ if(JSON.stringify([...halls.values()].map(h=>[h.key,h.bot,h.slots,h.title,h.c]))!==velho)plotsChanged=true
+}
+function lotFor(key,title,bot=false,cor=''){
+ // Modo demonstração: um lote a mais, os outros ficam onde estão.
+ const pedidos=[...halls.values()].filter(h=>h.key!==key).map(h=>({key:h.key,bot:h.bot,lotes:h.slots.length,title:h.title,cor:h.c}));
+ pedidos.push({key,bot,lotes:1,title,cor});plantar(pedidos);return lots.find(l=>l.key===key)
 }
 function labelAt(text,x,y,z,c,kind='place'){titles.push({text,x,y,z,c,kind})}
-function campusBlock(x,z,c){
- cutaway(x,z,11.927,8.952,2.966,tint(c,DARK,.414),c,tint(c,WHITE,.607),TILE);
- picture(x,2.073,z-3.967,2.664,1.339,10,CREAM);
- for(let i of sides){
-  windowPanel(x+3.51*i,2.07,z-3.916,2.882,1.572);
-  pot(x+i*5.169,.298,z+3.421,.913);
-  lamp(x+4*i,z+4.918,.764);
+function campusBlock(x,z,c,h={w:11.927,d:8.952,cols:1,filas:1,x:0,z:0,mesas:null}){
+ const w=h.w,d=h.d;
+ cutaway(x,z,w,d,2.966,tint(c,DARK,.414),c,tint(c,WHITE,.607),TILE);
+ for(let k=0;k<h.cols;k++){
+  const cx=x-(h.cols-1)*7+k*14;
+  picture(cx,2.073,z-d/2+.509,2.664,1.339,10,CREAM);
+  for(let i of sides)windowPanel(cx+3.51*i,2.07,z-d/2+.56,2.882,1.572);
  }
- for(let k=0;k<6;k++){
-  const u=x+[-3.512,0,3.512][k%3],v=z-2.548+3.631*floor(k/3);
-  desk(u,v,2.284,1.35,.285,'efa76b');pc(u,1.205,v-.212,k%2?6:7,.937);
+ for(let i of sides){
+  pot(x+i*(w/2-.795),.298,z+d/2-1.055,.913);
+  lamp(x+(w/2-1.964)*i,z+d/2+.442,.764);
+ }
+ const mesas=h.mesas||salaoMesas({x:0,z:0,w,d,cols:1,filas:1});
+ for(const m of mesas){
+  const u=x+m.x-h.x,v=z+m.z-h.z-1.151;
+  desk(u,v,2.284,1.35,.285,'efa76b');pc(u,1.205,v-.212,(m.c+m.f)%2?6:7,.937);
   stool(u,v+1.151,.703,c)
  }
 }
@@ -63,7 +76,8 @@ function govBuildings(){
   const l=lots.find(q=>q.used&&q.bot===bot&&q.slot===slot);
   const [x,z]=lotXY(bot,slot);
   if(l){
-   group(x,0,z,0,()=>campusBlock(0,0,l.c));labelAt(l.title,x,3.996,z-4.021,l.c,'building')
+   const h=l.hall;
+   if(l.first){group(h.x,0,h.z,0,()=>campusBlock(0,0,l.c,h));labelAt(l.title,h.x,3.996,h.z-h.d/2+.455,l.c,'building')}
   }else{
    pad(x,.081,z,11.707,.151,8.647,'f5dda3',.627);pad(x,.17,z,11.234,.059,8.209,'8dce48',.637,PITCH);
    for(let j of sides)for(let k of sides)cyl(x+j*5.195,.541,z+k*3.55,.11,.75,WOOD,WOODMAT);
@@ -262,7 +276,7 @@ function creatures(t,feed=0,pat=0){
 function buildCity(){
  seed=91487;batch=fixed;fixed.clear();titles.length=0;
  ground();govBuildings();shops();zoo();parks();arcadeCampus();fields();golf();aquatic();
- for(let [name,x,y,z,c] of [['Sede sul',-45.89,7.998,-37,TEAL],['Projetos',-16,4,-39,TEAL],['Galeria',15.149,8.541,-37,LILAC],['Novos bots',46,4.7,-39.063,MINT],['Zoológico',-45.3,4,-8.335,'ffc747'],['Comércio',-20,4.44,-8.46,'ffa481'],['Praça',-2.664,4.074,-5.844,ICE],['Parque',26.627,8.432,-4.97,'ff96ce'],['Montanha-russa',45,6.714,-7.667,'ffba7b'],['Esportes',-46,3.019,20.135,'b3f785'],['Arcade',-15.484,5.664,19.791,PINK],['Golfe',18.217,2.99,22.171,'b1fa7f'],['Clube aquático',43.66,4.071,18.661,'92faff']])labelAt(name,x,y,z,c);
+ for(let [name,x,y,z,c] of [['Neurônia IA',-45.89,7.998,-37,TEAL],['Robótica Aurora',-16,4,-39,TEAL],['Sinapse Labs',15.149,8.541,-37,LILAC],['AutoMente Automação',46,4.7,-39.063,MINT],['Zoológico',-45.3,4,-8.335,'ffc747'],['Comércio',-20,4.44,-8.46,'ffa481'],['Praça',-2.664,4.074,-5.844,ICE],['Parque',26.627,8.432,-4.97,'ff96ce'],['Montanha-russa',45,6.714,-7.667,'ffba7b'],['Esportes',-46,3.019,20.135,'b3f785'],['Arcade',-15.484,5.664,19.791,PINK],['Golfe',18.217,2.99,22.171,'b1fa7f'],['Clube aquático',43.66,4.071,18.661,'92faff']])labelAt(name,x,y,z,c);
  newDistricts();mapBarriers();oldDistricts();revision++;plotsChanged=false
 }
 

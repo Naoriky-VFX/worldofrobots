@@ -12,6 +12,28 @@ O histórico anterior ao fork não faz parte deste repositório (veja o crédito
 
 ## [Não lançado]
 
+- **Cada subagente na sala do projeto onde trabalha:** o subagente (e o ajudante dele, de 2º nível) vai para a sala da
+  pasta em que está mexendo de verdade, descoberta pelos caminhos que ele usa (arquivos lidos e editados, buscas,
+  `cd` e caminhos nos comandos). O projeto é a pasta logo abaixo da pasta-mãe da conversa que o criou. Vale a maioria
+  dos últimos caminhos, com folga para não pular de sala a cada arquivo; pastas temporárias, de backup e dos próprios
+  agentes não contam. Sem saber, ele fica na sala de quem o criou, como antes. A conversa principal continua na sala
+  da pasta dela.
+- **Salão que cresce com a equipe:** acima de 6 agentes a sala ocupa os lotes vizinhos e vira um salão só, sem parede
+  no meio e com o nome uma vez (12 = 2 lotes lado a lado, 24 = bloco de 4, 36 = 6). Acabaram as salas "Nome · 2",
+  "· 3" espalhadas. O coordenador senta na mesa da frente, no meio, e os ajudantes em volta. Cabem 30 agentes ou mais
+  num projeto; se a área encher, o salão vai inteiro para a área seguinte. Quando a equipe diminui, o salão encolhe.
+  Nas 3 cidades.
+- **Sem lotes vazios do Geralt:** quem já tem lugar no prédio próprio (o Geralt no Império) não ganha lote, e lote
+  vazio fica sem nome.
+- **Empresas fictícias nas placas:** "Sede sul" virou **Neurônia IA**, "Projetos" **Robótica Aurora**, "Galeria"
+  (a área de trabalho do Geralt) **Sinapse Labs** e "Novos bots" **AutoMente Automação**, iguais nos 4 idiomas.
+- **Todo subagente ganha nome de pessoa:** em vez de "General Purpose 2", "3", "4", cada subagente (Claude Code,
+  Codex e as outras fontes) ganha um nome da lista, único entre os vivos e gravado, igual depois de reiniciar. O tipo
+  ("Explore", "General Purpose") e a tarefa continuam no cartão e na lista como função.
+- **Nomes novos no Geralt:** Pesquisa agora é **Med**, Memória **Bigode**, Fala **Efenex** e Regras **Naoriky**.
+- **Nome fixo por conversa:** o arquivo local `apelidos.json` na pasta de dados (fora do GitHub) fixa o nome do robô
+  de uma sessão: `{ "sessoes": { "<id da sessão>": "Nome" } }`. Vale depois de reiniciar o servidor.
+
 - **Touca de Natal e chapéu de bruxa na cabeça:** nos mapas 2D (pixel e Cartoon) os chapéus de época caíam na cara
   dos robôs; agora ficam em cima da cabeça e do tamanho dela. O 3D já estava certo.
 

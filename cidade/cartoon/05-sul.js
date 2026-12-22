@@ -96,12 +96,15 @@ function projects(){
   if(j===2){E(x,Y(-22.333),2.36,1.719,'#237972',snow,.122);starlet(x,Y(-22.333),1.11,gold,null,5)}
  }
  for(let bot of [false,true])for(let slot=0;slot<max(4,2*(2+extraRows()));slot++){
-  let [x,z]=lotXY(bot,slot);if(!seen(x,z,7,10))continue;
+  let [x,z]=lotXY(bot,slot);
   const l=lots.find(q=>q.used&&q.bot===bot&&q.slot===slot),c=l?hexa(l.c):bot?pink:sea;
   if(l){
-   roomFloor(x,z,11.927,8.952,c,mix2(c,snow,.71),l.title);
-   for(let j=0;j<6;j++)terminal(x+(j%3-1)*3.512,Y(z-2.548+3.631*floor(j/3)),.916,c)
+   // (Mundo dos Robôs) Salão: desenhado uma vez, pelo primeiro lote (08-salao.js).
+   const h=l.hall;if(!l.first||!seen(h.x,h.z,h.w/2+1,h.d/2+1))continue;
+   roomFloor(h.x,h.z,h.w,h.d,c,mix2(c,snow,.71),l.title);
+   for(const m of h.mesas)terminal(m.x,Y(m.z-1.151),.916,c)
   }else{
+   if(!seen(x,z,7,10))continue;
    paving(x,z,11.8,8.73,'#ffdf9c');let y=Y(z);
    R(x-5.54,y-2.873,11.08,5.746,.586,'#76cc72',leaf,.061);
    g.setLineDash([.41,.29]);R(x-5.14,y-2.55,10.28,5.1,.384,null,snow,.102);g.setLineDash([]);

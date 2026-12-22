@@ -18,6 +18,8 @@ export interface SubagentMeta {
   description?: string;
   toolUseId?: string;
   spawnDepth?: number;
+  /** Subagente que criou este (2º nível em diante); ausente = criado pelo agente principal. */
+  parentAgentId?: string;
   requestShape?: string;
   workflowPhase?: string;
   /** O Claude Code grava "finished": true quando o subagente para; some quando ele é retomado (SendMessage). */
@@ -86,6 +88,8 @@ export function parseSubagentMeta(raw: string): SubagentMeta | undefined {
     if (description) meta.description = description;
     if (toolUseId) meta.toolUseId = toolUseId;
     if (typeof j.spawnDepth === 'number') meta.spawnDepth = j.spawnDepth;
+    const parentAgentId = str(j.parentAgentId);
+    if (parentAgentId) meta.parentAgentId = parentAgentId;
     if (requestShape) meta.requestShape = requestShape;
     if (workflowPhase) meta.workflowPhase = workflowPhase;
     if (j.finished === true) meta.finished = true;

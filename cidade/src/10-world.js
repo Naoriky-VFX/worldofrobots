@@ -107,7 +107,7 @@ function team(a){
 function liveSnapshot(snapshot){
  if(!snapshot||!Array.isArray(snapshot.rooms)||!Array.isArray(snapshot.agents))return false;
  const switched=demo;
- if(demo){sessions=[];clients.clear();characters.length=0;lots.length=0;demo=false;plotsChanged=true}
+ if(demo){sessions=[];clients.clear();characters.length=0;lots.length=0;halls.clear();demo=false;plotsChanged=true}
  const prev=new Map(characters.map(r=>[r.key,r])),families=new Map((Array.isArray(snapshot.familias)?snapshot.familias:[]).filter(f=>f&&f.tipo==='bot').map(f=>[f.roomId,f]));
  const byRoom=new Map(),keys=new Set,agents=[],used=new Map(),now=worldTime;
  for(const a of snapshot.agents){
@@ -117,23 +117,26 @@ function liveSnapshot(snapshot){
  for(let r of locals)if(r.job&&!keys.has(r.job))releaseJob(r);
  const rooms=new Map(snapshot.rooms.filter(r=>r&&typeof r.id==='string').map(r=>[r.id,r]));
  for(const [id,list] of byRoom)if(!rooms.has(id))rooms.set(id,{id,name:'Equipe'});
- for(const [id,rm] of rooms){
-  const f=families.get(id),bot=!!f||String(id).startsWith('bot:')||!!byRoom.get(id)?.some(a=>a.familia&&a.familia!=='bspa');
-  const team=byRoom.get(id)||[],title=plain(f?.nome,plain(rm.name,bot?'Bot':'Projeto'));
-  team.sort((a,b)=>a.id.localeCompare(b.id));
-  for(let i=0;i<max(1,team.length);i+=6){
-   const w=floor(i/6),key=JSON.stringify([id,bot,w]);
-   used.set(key,{bot,title:title+(w?' · '+(w+1):''),cor:safeHex(f?.cor,''),w,team:team.slice(i,i+6)})
-  }
+ // (Mundo dos Robôs) Uma sala = um salão que cresce com a equipe (08-salao.js), sem "Nome · 2". Quem já tem lugar marcado
+ // no prédio próprio (o Geralt no Império) não ganha lote, e sala sem ninguém não ocupa lote (o lote vazio fica sem nome).
+ const geraltDe=a=>a.id.startsWith('bot:geralt:')?idsGeralt.indexOf(a.id.split(':')[2]):-1;
+ const ehBot=id=>!!families.get(id)||String(id).startsWith('bot:')||!!byRoom.get(id)?.some(a=>a.familia&&a.familia!=='bspa');
+ const pedidos=[];
+ for(const e of salaoEquipes(rooms,byRoom,ehBot,a=>geraltDe(a)>=0)){
+  const f=families.get(e.id),rm=rooms.get(e.id),title=plain(f?.nome,plain(rm.name,e.bot?'Bot':'Projeto'));
+  const key=JSON.stringify([e.id,e.bot]);
+  used.set(key,{bot:e.bot,title,cor:safeHex(f?.cor,''),team:e.time,campus:e.campus,semLote:!!e.semLote});
+  if(!e.semLote)pedidos.push({key,bot:e.bot,lotes:salaoLotes(e.time.length),title,cor:safeHex(f?.cor,'')})
  }
- for(let l of lots)if(!used.has(l.key)&&l.used){l.used=false;plotsChanged=true}
+ plantar(pedidos);
  const cast=[];
  for(const [key,o] of used){
-  const l=lotFor(key,o.title,o.bot,o.cor,o.w);
-  o.team.forEach((a,k)=>{
-   const ger=a.id.startsWith('bot:geralt:')?idsGeralt.indexOf(a.id.split(':')[2]):-1;
-   const h=ger>=0?ger+5:o.bot?5+(k+o.w*6)%17:team(a),base=roster[h];
-   let desk=ger>=0?campusSeat(true,G.postos[ger]):deskOf(l,k);
+  const hall=halls.get(key);
+  [...o.team,...o.campus].forEach((a,k)=>{
+   const ger=geraltDe(a);
+   const h=ger>=0?ger+5:o.bot?5+k%17:team(a),base=roster[h];
+   const m=hall&&hall.mesas[k%hall.mesas.length];
+   let desk=ger>=0?campusSeat(true,G.postos[ger]):motion(m.x,.491,m.z,PI,'type',{sit:true});
    let r=prev.get(a.id)||memoryWork.get(a.id);
    if(r&&r.job!==a.id&&r.uid)r=null;
    if(!r&&ger<0&&(!switched||a.id.startsWith('bot:geralt:')))r=hire(a.id,a.name,a.funcao||'Agente',o.title,desk,now,o.bot);
@@ -142,7 +145,7 @@ function liveSnapshot(snapshot){
    if(r.desk&&(r.desk.x!==desk.x||r.desk.z!==desk.z)&&!sessions.some(q=>q.pair.includes(r))){
     r.returning={at:now,route:makePath('desk',r.last||r.desk,'desk',desk,k%2,r)}
    }
-   Object.assign(r,{id:cast.length,name:plain(a.name,ger>=0||!o.bot?base[0]:'Robô'),family:o.title,role:plain(a.funcao,ger>=0||!o.bot?base[1]:'Bot de IA'),token:plain(a.objeto,ger>=0||!o.bot?base[3]:'nenhum'),col:safeHex(a.botCor,o.bot?safeHex(o.cor,base[2]):base[2]),bot:o.bot,look:a.look==='f'?'f':'m',status:plain(a.status,'idle'),desk});
+   Object.assign(r,{id:cast.length,name:plain(a.name,ger>=0||!o.bot?base[0]:'Robô'),family:o.title,role:plain(a.funcao||(o.bot?'':[a.role,a.title].filter(v=>typeof v==='string'&&v.trim()).join(' · ')),ger>=0||!o.bot?base[1]:'Bot de IA'),token:plain(a.objeto,ger>=0||!o.bot?base[3]:'nenhum'),col:safeHex(a.botCor,o.bot?safeHex(o.cor,base[2]):base[2]),bot:o.bot,look:a.look==='f'?'f':'m',status:plain(a.status,'idle'),desk});
    if(r.uid){r.jobTitle=r.name;r.name=r.nick+' · '+r.name}
    cast.push(r)
   })
@@ -150,7 +153,7 @@ function liveSnapshot(snapshot){
  const h=prev.get('anfitriao')||host();h.id=cast.length;h.desk=motion(-5.433,.188,5.201,.344,'stand');h.status='idle';cast.push(h);
  for(const q of [...sessions])if(q.pair.some(r=>!cast.includes(r)&&!r.uid))goHome(q,now);
  characters.length=0;for(const r of cast)characters.push(r);
- lots.splice(0,lots.length,...lots.filter(l=>l.used));if(switched)placeExtras(now);else attachResidents();
+ if(switched)placeExtras(now);else attachResidents();
  if(plotsChanged){
   buildCity();
   for(const r of cast)if(r.returning&&r.desk){

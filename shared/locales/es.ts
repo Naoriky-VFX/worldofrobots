@@ -2118,6 +2118,7 @@ export const ES: Readonly<Record<string, string>> = {
   "esperado um objeto JSON ({})": "se esperaba un objeto JSON ({})",
 
   // server/model/names.ts
+  "apelidos.json ilegível ({0}).": "apelidos.json ilegible ({0}).",
   "names.json ilegível ({0}); começando do zero.": "names.json ilegible ({0}); empezando de cero.",
   "Não foi possível gravar {0} ({1}); os nomes valem só nesta execução.": "No se pudo guardar {0} ({1}); los nombres valen solo en esta ejecución.",
 

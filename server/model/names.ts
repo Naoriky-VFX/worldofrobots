@@ -2,7 +2,7 @@
 // entre reinícios do servidor, e o personagem escolhido para cada projeto (sala) no editor (ver Office.setCharacter),
 // com a sessão dona dele, para que um reinício não o entregue a outra sessão aberta.
 import { mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname } from 'node:path';
+import { dirname, join } from 'node:path';
 import { parseAppearanceParts, parseCharacterName, parseSeed, type AppearanceParts } from '../../shared/appearance';
 import { pickName, type PersonName } from '../../shared/names';
 import { errMsg, log } from '../log';
@@ -70,6 +70,8 @@ const MAX_AGE_MS = 60 * 24 * 3_600_000;
 export class NameStore {
   private names = new Map<string, StoredName>();
   private rooms = new Map<string, StoredCharacter>();
+  /** Nomes fixos do dono (apelidos.json, ao lado do names.json): sessão -> nome. Ganham do sorteio e do personagem. */
+  private fixedNames = new Map<string, PersonName>();
   private timer: ReturnType<typeof setTimeout> | null = null;
   private readonly now: () => number;
 
@@ -83,6 +85,7 @@ export class NameStore {
 
   load(): void {
     if (!this.file) return;
+    this.loadFixed(join(dirname(this.file), 'apelidos.json'));
     try {
       const j = JSON.parse(readFileSync(this.file, 'utf8')) as Partial<NamesFile>;
       for (const [key, v] of Object.entries(j.names ?? {})) {
@@ -110,6 +113,34 @@ export class NameStore {
     } catch (err) {
       if ((err as NodeJS.ErrnoException).code !== 'ENOENT') log.warn(tr('names.json ilegível ({0}); começando do zero.', [errMsg(err)]));
     }
+  }
+
+  /**
+   * (Mundo dos Robôs) Nomes fixos escolhidos pelo dono, num arquivo local que nunca vai para o GitHub
+   * (<pasta de dados>/apelidos.json). Lido ao subir o servidor:
+   *   { "sessoes": { "<sessionId>": "Claudinho", "<outra>": { "nome": "Ana", "look": "f" } } }
+   */
+  loadFixed(file: string): void {
+    try {
+      const j = JSON.parse(readFileSync(file, 'utf8')) as { sessoes?: Record<string, unknown> };
+      for (const [key, v] of Object.entries(j.sessoes ?? {})) {
+        const raw = typeof v === 'string' ? { nome: v } : (v as { nome?: unknown; look?: unknown } | null);
+        const name = parseCharacterName(raw?.nome);
+        if (!name || !key) continue;
+        this.fixedNames.set(key, { name, look: raw?.look === 'f' ? 'f' : 'm' });
+      }
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code !== 'ENOENT') log.warn(tr('apelidos.json ilegível ({0}).', [errMsg(err)]));
+    }
+  }
+
+  /** Nome fixo do dono para a sessão `key`, se houver (fica gravado também no names.json). */
+  fixed(key: string): PersonName | undefined {
+    const f = this.fixedNames.get(key);
+    if (!f) return undefined;
+    const stored = this.names.get(key);
+    if (stored?.name !== f.name || stored.look !== f.look) this.remember(key, f, stored?.seed !== undefined ? { seed: stored.seed, parts: stored.parts } : undefined);
+    return { ...f };
   }
 
   /** Nome de `key`: o persistido, se não colidir com `used`; senão um novo do pool. */

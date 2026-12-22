@@ -24,6 +24,7 @@ Cidade|City|Ciudad|Ville
 Engenhocas|Gizmos|Artilugios|Bidules
 Império do Geralt|Geralt's Empire|Imperio de Geralt|Empire de Geralt
 Projetos|Projects|Proyectos|Projets
+Robótica Aurora|Robótica Aurora|Robótica Aurora|Robótica Aurora
 Comércio|Shops|Comercio|Commerces
 Praça|Square|Plaza|Place
 Parque|Park|Parque|Parc
@@ -31,8 +32,8 @@ Montanha-russa|Roller coaster|Montaña rusa|Montagnes russes
 Esportes|Sports|Deportes|Sports
 Golfe|Golf|Golf|Golf
 Piscina|Pool|Piscina|Piscine
-Sede sul|South HQ|Sede sur|Siège sud
-Galeria|Gallery|Galería|Galerie
+Neurônia IA|Neurônia IA|Neurônia IA|Neurônia IA
+Sinapse Labs|Sinapse Labs|Sinapse Labs|Sinapse Labs
 Roda-gigante|Ferris wheel|Noria|Grande roue
 Bairros|Districts|Barrios|Quartiers
 Centro|Downtown|Centro|Centre-ville
@@ -40,7 +41,7 @@ Aeroporto|Airport|Aeropuerto|Aéroport
 Porto|Harbor|Puerto|Port
 Pesca oeste|West fishing|Pesca oeste|Pêche ouest
 Pesca leste|East fishing|Pesca este|Pêche est
-Novos bots|New bots|Nuevos bots|Nouveaux bots
+AutoMente Automação|AutoMente Automação|AutoMente Automação|AutoMente Automação
 Zoológico|Zoo|Zoológico|Zoo
 Shopping|Mall|Centro comercial|Centre commercial
 Padaria|Bakery|Panadería|Boulangerie

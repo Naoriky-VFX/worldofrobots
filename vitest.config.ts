@@ -12,7 +12,7 @@ const DATA_DIR = mkdtempSync(join(tmpdir(), 'mundo-dos-robos-vitest-'));
 
 export default defineConfig({
   test: {
-    include: ['server/**/*.test.ts', 'shared/**/*.test.ts', 'client/src/**/*.test.ts'],
+    include: ['server/**/*.test.ts', 'shared/**/*.test.ts', 'client/src/**/*.test.ts', 'cidade/*.test.ts'],
     environment: 'node',
     env: { MUNDO_DATA_DIR: DATA_DIR, MUNDO_USAGE_DIR: join(DATA_DIR, 'usage') },
   },

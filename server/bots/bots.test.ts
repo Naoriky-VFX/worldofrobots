@@ -231,10 +231,10 @@ describe('adaptador do Geralt', () => {
     expect(t.office.get('bot:geralt:pesquisa')?.status).toBe('idle');
     fila = [{ no: 'pesquisa', o_que: 'pesquisou', quando: 'x' }, { no: 'nao-existe', o_que: 'x' }];
     await g.tick();
-    const marina = t.office.get('bot:geralt:pesquisa')!;
-    expect(marina.name).toBe('Marina');
-    expect(marina.status).toBe('working');
-    expect(marina.activity?.text).toBe('pesquisou');
+    const med = t.office.get('bot:geralt:pesquisa')!;
+    expect(med.name).toBe('Med');
+    expect(med.status).toBe('working');
+    expect(med.activity?.text).toBe('pesquisou');
     fila = [{ no: 'pesquisa', o_que: 'pesquisou', fim: true }];
     await g.tick();
     expect(t.office.get('bot:geralt:pesquisa')!.status).toBe('idle');

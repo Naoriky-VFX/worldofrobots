@@ -30,11 +30,11 @@ import { nameKey, type AppearanceParts } from '../../shared/appearance';
 import { DemoSimulator } from '../../shared/demo/simulator';
 import { describeGitHubEvent, githubEventKey, RoomEffects, type GitHubEvent } from '../../shared/github';
 import { hash32 } from '../../shared/hash';
-import { nameFromType, uniqueName } from '../../shared/names';
 import { applyPermission } from '../permissions/registry';
 import type { NameStore, StoredCharacter } from './names';
 import { ROOM_NAME_MAX } from './room-aliases';
 import { normalizeCwd, roomDisplayNames, SlotAllocator } from './rooms';
+import { projectOfPath, projectsParent, WorkdirVotes } from './workdir';
 import { tr } from '../../shared/i18n';
 
 export const OFFLINE_GRACE_MS = 20_000;
@@ -227,6 +227,8 @@ export class Office {
   /** (Mundo dos Robôs) Salas que são prédios de bot: família e nome exibido. */
   private readonly roomFamilias = new Map<string, { familia: string; nome: string }>();
   private slots = new SlotAllocator(SLOT_COOLDOWN_MS);
+  /** (Mundo dos Robôs) Projeto onde cada subagente trabalha, escolhido pelos caminhos das ferramentas (workdir.ts). */
+  private workdirs = new Map<string, WorkdirVotes>();
   private roomNames = new Map<string, string>();
   private feed: FeedItem[] = [];
   private pendingFeed: FeedItem[] = [];
@@ -364,10 +366,12 @@ export class Office {
     }
     const roomId = this.launcherRoom(p.launchedBy) ?? normalizeCwd(p.cwd);
     this.ensureRoom(roomId, now);
-    const chosen = p.pessoa ? undefined : this.roomCharacter(roomId, p.id, p.sessionId);
+    // (Mundo dos Robôs) Nome fixo do dono para a sessão (apelidos.json): ganha do personagem da sala e do sorteio.
+    const fixedName = p.pessoa ? undefined : this.deps.names.fixed?.(p.sessionId);
+    const chosen = p.pessoa || fixedName ? undefined : this.roomCharacter(roomId, p.id, p.sessionId);
     // A mesma sessão retomada noutro processo (ex.: "Assumir aqui") mantém o nome, mesmo com o processo antigo
     // ainda saindo do escritório.
-    const person = p.pessoa ?? chosen ?? this.deps.names.assign(p.sessionId, this.takenNames(undefined, p.sessionId));
+    const person = p.pessoa ?? fixedName ?? chosen ?? this.deps.names.assign(p.sessionId, this.takenNames(undefined, p.sessionId));
     // A aparência também é da sessão (e não do processo): reaberta com --resume, a conversa volta com o mesmo visual.
     const saved = chosen || p.pessoa ? undefined : this.deps.names.appearance(p.sessionId);
     const info: AgentInfo = {
@@ -454,6 +458,7 @@ export class Office {
       const r = this.agents.get(member);
       if (r) r.info.roomId = roomId;
     }
+    this.applyWorkRooms();
     this.dropEmptyRooms();
     this.notice('arrive', id, 'info', tr('🚚 {0} foi para {1}', [rec.info.name, this.roomName(roomId)]), roomId);
     this.markDirty();
@@ -689,10 +694,10 @@ export class Office {
       return true;
     }
     const taken = this.takenNames();
-    // Com tipo, o personagem chama-se pelo tipo ("code-reviewer" → "Code Reviewer"), e dois do mesmo
-    // tipo ao mesmo tempo ficam "Code Reviewer" e "Code Reviewer 2". Sem tipo, continua o sorteio.
-    const typed = p.subagentType ? nameFromType(p.subagentType) : null;
-    const person = typed ? { name: uniqueName(typed.name, taken), look: typed.look } : this.deps.names.assign(p.id, taken);
+    // (Mundo dos Robôs) Todo subagente ganha nome de pessoa, como as conversas principais: único entre os vivos e
+    // gravado no names.json pelo id dele (volta igual depois de reiniciar ou de um SendMessage). O tipo
+    // ("General Purpose", "Explore") fica como função (role) e a descrição como tarefa (title), nunca como nome.
+    const person = this.deps.names.assign(p.id, taken);
     const info: AgentInfo = {
       id: p.id,
       kind: 'sub',
@@ -719,6 +724,64 @@ export class Office {
     this.agents.set(p.id, { info, history: [], turnStart: now });
     this.markDirty();
     return true;
+  }
+
+  /**
+   * (Mundo dos Robôs) O subagente usou estes caminhos nas ferramentas. `sessionCwd` = cwd da sessão dele, cuja pasta-mãe
+   * é a pasta dos projetos. Pela maioria recente (com histerese) ele vai para a sala do projeto onde trabalha de verdade;
+   * sem saber, fica na sala de quem o criou. Os ajudantes dele sem projeto próprio vão junto.
+   */
+  noteWorkPaths(id: string, paths: readonly string[], sessionCwd: string): void {
+    const rec = this.agents.get(id);
+    if (!rec || rec.info.kind !== 'sub' || !paths.length) return;
+    const parent = projectsParent(sessionCwd);
+    if (!parent) return;
+    const projects = paths.map((p) => projectOfPath(p, parent)).filter((p): p is string => !!p);
+    if (!projects.length) return;
+    let votes = this.workdirs.get(id);
+    if (!votes) this.workdirs.set(id, (votes = new WorkdirVotes()));
+    if (!votes.add(projects) || !votes.current) return;
+    if (this.applyWorkRooms(sessionCwd)) {
+      this.dropEmptyRooms();
+      this.markDirty();
+    }
+  }
+
+  /** Id da sala do projeto: a sala que já existe para a mesma pasta (sem diferenciar caixa, barra nem acento), senão nova. */
+  private projectRoomId(project: string, sessionCwd?: string): string {
+    const k = (p: string) => p.normalize('NFC').replace(/\\/g, '/').replace(/\/+$/, '').toLowerCase();
+    const want = k(project);
+    for (const id of this.rooms.keys()) if (k(id) === want) return id;
+    // Mesmo jeito de escrever do cwd da sessão (o Claude grava D:\x\y no Windows).
+    const winStyle = (sessionCwd ?? '').includes('\\') || /^[A-Za-z]:/.test(project);
+    return normalizeCwd(winStyle ? project.replace(/\//g, '\\') : project);
+  }
+
+  /**
+   * Põe cada subagente na sala certa: a do projeto dele, senão a de quem o criou (de cima para baixo na árvore).
+   * Devolve true se alguém mudou de sala.
+   */
+  private applyWorkRooms(sessionCwd?: string): boolean {
+    let moved = false;
+    const now = this.now();
+    const done = new Set<string>();
+    const place = (rec: AgentRecord, depth: number): void => {
+      const info = rec.info;
+      if (done.has(info.id) || depth > 16) return;
+      done.add(info.id);
+      if (info.kind !== 'sub') return;
+      const parent = info.parentId ? this.agents.get(info.parentId) : undefined;
+      if (parent && parent.info.kind === 'sub') place(parent, depth + 1);
+      const project = this.workdirs.get(info.id)?.current;
+      let roomId = project ? this.projectRoomId(project, sessionCwd) : parent?.info.roomId;
+      if (!roomId || roomId === info.roomId) return;
+      if (project) this.ensureRoom(roomId, now);
+      info.roomId = roomId;
+      moved = true;
+      if (project && !this.booting) this.notice('arrive', info.id, 'info', tr('🚚 {0} foi para {1}', [info.name, this.roomName(roomId)]), roomId);
+    };
+    for (const rec of this.agents.values()) place(rec, 0);
+    return moved;
   }
 
   completeSub(id: string, opts: { notify?: boolean } = {}): void {
@@ -1057,6 +1120,7 @@ export class Office {
     for (const [id, rec] of this.agents) {
       if (rec.removeAt !== undefined && now >= rec.removeAt) {
         this.agents.delete(id);
+        this.workdirs.delete(id);
         removed = true;
       }
     }

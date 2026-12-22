@@ -2,7 +2,29 @@
 
 Onde paramos, para continuar na próxima sessão. A visão inteira do projeto está em [VISAO-MUNDO-DOS-ROBOS.md](VISAO-MUNDO-DOS-ROBOS.md).
 
-## Pausa de 22/12/2026 (a mais recente: comece por aqui)
+## Correção de 22/12/2026 (tarde): salas por pasta, salão que cresce (a mais recente: comece por aqui)
+
+- **Sala = pasta onde o subagente trabalha** (`server/model/workdir.ts`): o transcript solta o sinal `paths` com os
+  caminhos absolutos de cada ferramenta (Read/Edit/Write/Glob/Grep, `cd` e caminhos no Bash/PowerShell). O projeto é o
+  1º nível abaixo da pasta-mãe do cwd da sessão. Maioria dos últimos 12 caminhos: 2 votos para sair da sala de quem
+  criou; para trocar de novo, 4 votos e folga de 2. temp, scratchpad, AppData, `.claude*`, BACKUPS e node_modules não
+  contam. O ajudante sem caminho próprio segue quem o criou; o `parentAgentId` do meta.json liga o 2º nível quando o
+  Agent não está na janela lida. A conversa principal não muda.
+- **Salão que cresce** (`cidade/src/08-salao.js`, desenho em `08-city.js` e `cartoon/05-sul.js`): até 6 = 1 lote;
+  acima, filas inteiras de 2 lotes (12 = 2, 18 e 24 = 4, 30 e 36 = 6). Áreas sem rua no meio: A (filas 0-1), B (filas
+  2-7, lateral), C (cada fila do norte). Coordenador na mesa da frente, no meio; ajudantes em volta (`salaoOrdem`).
+- **Geralt sem lote** (`salaoEquipes`): robô com lugar no Império não ganha lote; sala sem ninguém não ocupa lote.
+- **Placas:** Neurônia IA (ex-Sede sul), Robótica Aurora (ex-Projetos), Sinapse Labs (ex-Galeria, área de trabalho
+  do Geralt) e AutoMente Automação (ex-Novos bots). Os atalhos de câmera "Projetos" e "Bots" ficaram com o nome antigo.
+- **Geralt:** Med (pesquisa), Bigode (memória), Efenex (saída), Naoriky (regras).
+- **Subagente com nome de pessoa:** `Office.addSub` sempre sorteia pelo `NameStore` (chave = id do subagente); o tipo
+  fica em `role` e a descrição em `title`.
+- **Nome fixo por sessão:** `~/.mundo-dos-robos/apelidos.json` (local, fora do GitHub). A conversa principal do dono
+  está lá como "Claudinho".
+- Testes: `server/model/workdir.test.ts` e `cidade/salao.test.ts` (o vitest agora inclui `cidade/*.test.ts`).
+- **Pergunta em aberto do coordenador:** tornar o cabeçalho "Geralt 17" clicável (câmera no Império + cartão do Geralt).
+
+## Pausa de 22/12/2026
 
 ### Pronto (21 e 22/12, tudo no GitHub, último commit d575875)
 
