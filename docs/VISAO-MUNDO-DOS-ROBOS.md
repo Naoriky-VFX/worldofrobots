@@ -6,7 +6,7 @@ Aprovado em conversa com o dono (Naoriky) em 20/12/2026. Este documento guia tod
 Seus agentes e bots de IA trabalham em todos os seus projetos ao mesmo tempo, e se divertem num mundo cheio de brinquedos quando param.
 
 ## Ponto de partida
-- Cópia do Escritório BSPA (`PROJETO BSPA/escritorio/mundo-dos-robos-bspa`), feita em 20/12/2026. Ele vem do **mundo-dos-robos** (licença MIT, de Márcio Junior). A licença e o crédito ficam sempre no projeto.
+- Cópia do Escritório BSPA, feita em 20/12/2026. O aviso da licença MIT de origem fica no arquivo LICENSE.
 - O escritório antigo (bspa.programer.site, porta 4747) e a página de robôs do Geralt **continuam no ar** até este mundo ficar pronto e aprovado.
 - Pasta e git próprios. O projeto BSPA (público) continua sendo só o método e o kit.
 

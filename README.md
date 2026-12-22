@@ -228,7 +228,3 @@ The city lives in `cidade/` and is assembled by `npm run build:cidade`. New vers
 
 [MIT](LICENSE). This project is not affiliated with Anthropic, OpenAI, Google, GitHub or any of the other agent makers
 mentioned; the names are trademarks of their owners and appear here only to say what World of Robots works with.
-
----
-
-<sub>Initially based on [Habblaud](https://github.com/marmottajr/habblaud), by Márcio Junior (MIT).</sub>

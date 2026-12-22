@@ -227,7 +227,3 @@ escreva a seção no `CHANGELOG.md` e rode `npm run release`.
 [MIT](LICENSE). Este projeto não é afiliado à Anthropic, OpenAI, Google, GitHub nem a nenhum dos outros fabricantes
 de agentes citados; os nomes são marcas dos seus donos e aparecem aqui só para dizer com o que o Mundo dos Robôs
 funciona.
-
----
-
-<sub>Baseado inicialmente no [Habblaud](https://github.com/marmottajr/habblaud), de Márcio Junior (MIT).</sub>

@@ -233,7 +233,3 @@ dans `package.json`, écrivez sa section dans `CHANGELOG.md` et lancez `npm run 
 [MIT](LICENSE). Ce projet n'est affilié ni à Anthropic, ni à OpenAI, ni à Google, ni à GitHub, ni à aucun des autres
 éditeurs d'agents cités ; les noms sont des marques de leurs propriétaires et n'apparaissent ici que pour indiquer avec
 quoi le Monde des Robots fonctionne.
-
----
-
-<sub>Initialement basé sur [Habblaud](https://github.com/marmottajr/habblaud), de Márcio Junior (MIT).</sub>
