@@ -44,7 +44,7 @@ export interface UiPrefs {
 }
 
 export type VisualMapa = 'escritorio' | 'cidade-2d' | 'cidade-cartoon' | 'cidade-3d';
-export const VISUAIS_MAPA: readonly VisualMapa[] = ['escritorio', 'cidade-2d', 'cidade-cartoon', 'cidade-3d'];
+export const VISUAIS_MAPA: readonly VisualMapa[] = ['cidade-cartoon', 'cidade-2d', 'cidade-3d', 'escritorio'];
 
 export const DEFAULT_PREFS: UiPrefs = {
   showNames: DEFAULT_WORLD_OPTIONS.showNames,
@@ -66,7 +66,7 @@ export const DEFAULT_PREFS: UiPrefs = {
   dismissedAgents: [],
   worldVisitNotify: true,
   familia: 'mundo',
-  visual: 'escritorio',
+  visual: 'cidade-cartoon',
 };
 
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;

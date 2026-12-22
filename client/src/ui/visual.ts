@@ -9,7 +9,7 @@ import { tr } from '../../../shared/i18n';
 export const FOCO_KEY = 'habblaud:foco-ao-trocar-visual';
 
 export function nomeDoVisual(v: VisualMapa): string {
-  return v === 'escritorio' ? tr('Escritório') : v === 'cidade-2d' ? tr('Cidade 2D') : v === 'cidade-cartoon' ? tr('Cidade Cartoon HD') : tr('Cidade 3D');
+  return v === 'escritorio' ? tr('Escritório clássico') : v === 'cidade-2d' ? tr('Cidade 2D') : v === 'cidade-cartoon' ? tr('Cidade Cartoon HD') : tr('Cidade 3D');
 }
 
 export class VisualSwitcher implements UiComponent {

@@ -15,6 +15,11 @@ do meio (0.**3**.0).
   Cartoon HD e a Cidade 3D (a cidade do ChatGPT em `cidade/`, montada por `npm run build:cidade`). Os agentes reais
   assumem o emprego de um morador; o cartão do agente, a lista, a atividade e as contas continuam por cima. Clicar num
   agente faz a câmera da cidade segui-lo, e a troca de tema volta seguindo o mesmo agente.
+- **No ar na porta 4748.** `servico-mundo-dos-robos.bat` liga o Mundo dos Robôs com o Windows (atalho escondido na
+  Inicialização), com dados próprios em `~/.mundo-dos-robos`, e volta sozinho se cair. O escritório antigo da
+  porta 4747 continua igual.
+- **Cidade Cartoon como visual padrão.** O seletor mostra as 3 cidades primeiro; o escritório antigo fica por último,
+  como "Escritório clássico".
 - **Cada agente com a sua cor.** DeepSeek Harness (anil), Kilo Code (amarelo), Cline (branco), Roo Code (rosa),
   GitHub Copilot (verde-limão), Hermes (vermelho) e Kiro (magenta) ganham carcaça própria e uma das 5 cabeças, no
   escritório e nos 3 temas da Cidade Viva; os subagentes ficam com a cabeça pequena na cor do agente. Tabela única

@@ -3832,6 +3832,7 @@ export const ES: Readonly<Record<string, string>> = {
   "Antigravity: não deu para ler a conversa {0} ({1}).": "Antigravity: no se pudo leer la conversación {0} ({1}).",
   "Antigravity: evento recusado ({0}).": "Antigravity: evento rechazado ({0}).",
   "Antigravity: leitor desligado, este Node não tem node:sqlite ({0}).": "Antigravity: lector apagado, este Node no tiene node:sqlite ({0}).",
+  "Escritório clássico": "Oficina clásica",
   "Cidade 2D": "Ciudad 2D",
   "Cidade Cartoon HD": "Ciudad Cartoon HD",
   "Cidade 3D": "Ciudad 3D",
