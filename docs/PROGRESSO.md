@@ -30,6 +30,7 @@ Onde paramos, para continuar na próxima sessão. A visão inteira do projeto es
 
 ### ⭐ PRIMEIRA COISA AO VOLTAR
 
+0. Perguntar ao dono se o teleporte, a renovação sozinha do mapa e a touca de Natal (commits a4b3e2c, 0d64e05, f1c1b47) ficaram bons no mapa dele.
 1. Perguntar ao dono se o modo visitante (http://localhost:4749/) ficou bom nas 3 cidades (2D, Cartoon, 3D), sem botões de dono.
 2. Revisar os interruptores "visitantes veem" das famílias. A regra antiga dizia que o BSPA começa público, e essa família agora é Engenhocas.
 
