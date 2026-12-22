@@ -3,6 +3,23 @@ dist/
 .DS_Store
 *.log
 .env
+
+# Chaves e senhas ficam só no computador, nunca no GitHub (projeto público)
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+secrets.json
+secrets.*.json
+credentials*.json
+.credentials*
+auth.json
+.local_secret
+*.secret
+push-vapid.json
 docker-compose.override.yml
 scripts/assets/.cache/
 
