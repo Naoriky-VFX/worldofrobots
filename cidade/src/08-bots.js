@@ -4,7 +4,7 @@ const roster=[["Claude","Líder · Estrela","#F2A65A","estrela"],
 ["Antigravity","Antena suspensa","#A98BFF","flutua"],
 ["Ajudante","Corpo compacto","#9DB3C6","mini"],
 ["OpenCode","Duas antenas","#4FA3FF","dupla"],
-["Theo","Percepção","#00CFEA","antena"],
+["Heitor","Percepção","#00CFEA","antena"],
 ["Rafael Lucas","Interpretação","#397CFF","cartoes"],
 ["Leandro","Juiz de cena","#CD8856","claquete"],
 ["Bianca","Iniciativa","#9EDD21","seta"],
@@ -19,7 +19,7 @@ const roster=[["Claude","Líder · Estrela","#F2A65A","estrela"],
 ["Efenex","Fala","#FF9380","microfone"],
 ["Yuri","Reflexão noturna","#858DFB","lua"],
 ["Naoriky","Regras e notas","#9CB8D3","fichario"],
-["Heitor","Etnografia","#D97706","lupa"],
+["Theo","Etnografia","#D97706","lupa"],
 ["Caio","Aprender com a galera","#14B8A6","caderninho"]];
 const characters=roster.map(([name,role,col,token],id)=>({id,name,role,col,token,point:ZERO,label:ZERO,action:'',speech:'',family:id<5?'BSPA':'Geralt'}));
 const clients=new Map();

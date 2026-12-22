@@ -3,7 +3,7 @@
 const cadastro = [
   [
     'entrada',
-    'Theo',
+    'Heitor',
     'Percepção',
     'percepcao',
     '#00cfea',

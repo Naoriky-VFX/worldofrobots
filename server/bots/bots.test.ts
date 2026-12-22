@@ -72,7 +72,7 @@ describe('central dos bots', () => {
   it('famílias no snapshot: o BSPA sempre primeiro, depois os bots na ordem em que chegaram, com contagem', () => {
     const t = setup();
     t.hub.ola(FIN);
-    t.hub.ola({ ...FIN, bot: 'geralt', nome: 'Geralt', visivel: 'publico', robos: [{ id: 'entrada', nome: 'Theo', look: 'm', funcao: 'Percepção' }] });
+    t.hub.ola({ ...FIN, bot: 'geralt', nome: 'Geralt', visivel: 'publico', robos: [{ id: 'entrada', nome: 'Heitor', look: 'm', funcao: 'Percepção' }] });
     t.hub.evento({ bot: 'financeiro', robo: 'atendimento', evento: 'trabalhando' });
     const f = t.snap().familias!;
     expect(f.map((x) => x.id)).toEqual(['bspa', 'financeiro', 'geralt']);
@@ -205,7 +205,7 @@ describe('adaptador do Geralt', () => {
     const o = olaDoMapa(MAPA)!;
     expect(o).toMatchObject({ bot: 'geralt', nome: 'Geralt', visivel: 'publico' });
     expect(o.robos.map((r) => r.id)).toEqual(['entrada', 'pesquisa', 'novo-no']);
-    expect(o.robos[0]).toMatchObject({ nome: 'Theo', funcao: 'Percepção', objeto: TURMA_GERALT.entrada.objeto, cor: TURMA_GERALT.entrada.cor });
+    expect(o.robos[0]).toMatchObject({ nome: 'Heitor', funcao: 'Percepção', objeto: TURMA_GERALT.entrada.objeto, cor: TURMA_GERALT.entrada.cor });
     expect(o.robos[2]).toMatchObject({ nome: 'Nina', cor: '#123456', objeto: 'nenhum' });
   });
 
@@ -226,7 +226,7 @@ describe('adaptador do Geralt', () => {
     }) as unknown as typeof fetch;
     const g = new GeraltAdaptador({ live: t.hub, fetch: fakeFetch, auto: false, now: () => 0 });
     await g.tick();
-    expect(t.office.get('bot:geralt:entrada')?.name).toBe('Theo');
+    expect(t.office.get('bot:geralt:entrada')?.name).toBe('Heitor');
     // O que aconteceu antes de conectar não aparece.
     expect(t.office.get('bot:geralt:pesquisa')?.status).toBe('idle');
     fila = [{ no: 'pesquisa', o_que: 'pesquisou', quando: 'x' }, { no: 'nao-existe', o_que: 'x' }];

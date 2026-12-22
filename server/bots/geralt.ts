@@ -17,7 +17,7 @@ const COR_GERALT = '#66f9da';
 
 /** A turma do Geralt (os nomes e as cores moram no site dele, static/admin/robos/estudio/equipe.js). */
 export const TURMA_GERALT: Readonly<Record<string, { nome: string; look: 'f' | 'm'; cor: string; objeto: ObjetoRoboId }>> = {
-  entrada: { nome: 'Theo', look: 'm', cor: '#00cfea', objeto: 'antena' },
+  entrada: { nome: 'Heitor', look: 'm', cor: '#00cfea', objeto: 'antena' },
   interpretacao: { nome: 'Rafael Lucas', look: 'm', cor: '#397cff', objeto: 'cartoes' },
   cena: { nome: 'Leandro', look: 'm', cor: '#cd8856', objeto: 'claquete' },
   iniciativa: { nome: 'Bianca', look: 'f', cor: '#9edd21', objeto: 'seta' },
@@ -32,7 +32,7 @@ export const TURMA_GERALT: Readonly<Record<string, { nome: string; look: 'f' | '
   saida: { nome: 'Efenex', look: 'm', cor: '#ff9380', objeto: 'microfone' },
   reflexao: { nome: 'Yuri', look: 'm', cor: '#858dfb', objeto: 'lua' },
   regras: { nome: 'Naoriky', look: 'm', cor: '#9cb8d3', objeto: 'fichario' },
-  etnografia: { nome: 'Heitor', look: 'm', cor: '#d97706', objeto: 'lupa' },
+  etnografia: { nome: 'Theo', look: 'm', cor: '#d97706', objeto: 'lupa' },
   aprender: { nome: 'Caio', look: 'm', cor: '#14b8a6', objeto: 'caderninho' },
 };
 
