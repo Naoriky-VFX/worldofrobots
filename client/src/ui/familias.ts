@@ -1,4 +1,4 @@
-// (Mundo dos Robôs) Botões de família no canto direito da barra do topo: [Mundo] [Agentes de IA] [Geralt] [bot novo…].
+// (Mundo dos Robôs) Botões de família no canto direito da barra do topo: [Mundo] [Engenhocas] [Geralt] [bot novo…].
 // Vêm de OfficeSnapshot.familias: um bot que se conecta ganha o botão sozinho e já entra no Mundo. Escolher uma família
 // filtra a lista lateral, o feed e os contadores e leva a câmera até o prédio dela; "Mundo" mostra todas.
 // Bot desligado: botão cinza (continua clicável). Família só do dono (visivel: 'dono') não aparece para visitantes.

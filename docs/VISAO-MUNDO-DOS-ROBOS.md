@@ -38,7 +38,7 @@ Uma cidade só, que se navega arrastando com o mouse e usando zoom, com três ba
 - Cada brinquedo tem **lotação**, e as partidas têm **fila e vez**: quem esperou mais joga primeiro.
 
 ## Botões (canto superior direito)
-`[ Mundo ] [ Agentes de IA ] [ Geralt ] [ Financeiro … ]`
+`[ Mundo ] [ Engenhocas ] [ Geralt ] [ Financeiro … ]`
 
 - **Botão de família:** mostra tudo daquela família (menus, números, lista e atividade), e a câmera vai até o bairro ou o prédio dela. Cada família ganha as melhorias da outra:
   - o BSPA ganha Tour, botões por sala, controle de nomes, Pausar e a câmera que acompanha a ação;
@@ -94,7 +94,7 @@ Uma cidade só, que se navega arrastando com o mouse e usando zoom, com três ba
 ## Ondas (nada fica de fora; só a ordem)
 1. **Onda 1:**
    - visual novo (pacote do ChatGPT, etapa A);
-   - botões Mundo, Agentes de IA e Geralt;
+   - botões Mundo, Engenhocas e Geralt;
    - família Geralt dentro do mundo, pelo adaptador;
    - conector, com o **financeiro entrando sozinho**.
 2. **Onda 2:** alerta de bot caído e link do cliente.

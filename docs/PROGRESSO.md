@@ -6,7 +6,7 @@ Onde paramos, para continuar na próxima sessão. A visão inteira do projeto es
 
 ### Pronto (último commit: 506f750, já no GitHub)
 
-- **Botões das famílias** no alto: `Mundo | Agentes de IA | Geralt | …`. Cada botão mostra quantos robôs a família tem, e um ponto verde quando alguém está trabalhando. No celular os botões viram uma lista de escolha. O mapa escurece as salas das outras famílias.
+- **Botões das famílias** no alto: `Mundo | Engenhocas | Geralt | …`. Cada botão mostra quantos robôs a família tem, e um ponto verde quando alguém está trabalhando. No celular os botões viram uma lista de escolha. O mapa escurece as salas das outras famílias.
 - **Tour e Nomes:** o Tour leva a câmera de robô em robô (primeiro quem está trabalhando), e Nomes liga e desliga os nomes.
 - **Robôs de bot:** não têm terminal, mensagem, edição de personagem nem botão de dispensar.
 - **Conector no bot do financeiro** (projeto de cliente, autorizado pelo dono):
