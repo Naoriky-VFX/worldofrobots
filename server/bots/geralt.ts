@@ -18,11 +18,11 @@ const COR_GERALT = '#66f9da';
 /** A turma do Geralt (os nomes e as cores moram no site dele, static/admin/robos/estudio/equipe.js). */
 export const TURMA_GERALT: Readonly<Record<string, { nome: string; look: 'f' | 'm'; cor: string; objeto: ObjetoRoboId }>> = {
   entrada: { nome: 'Theo', look: 'm', cor: '#00cfea', objeto: 'antena' },
-  interpretacao: { nome: 'Vitória', look: 'f', cor: '#397cff', objeto: 'cartoes' },
+  interpretacao: { nome: 'Rafael Lucas', look: 'm', cor: '#397cff', objeto: 'cartoes' },
   cena: { nome: 'Leandro', look: 'm', cor: '#cd8856', objeto: 'claquete' },
   iniciativa: { nome: 'Bianca', look: 'f', cor: '#9edd21', objeto: 'seta' },
   conversa: { nome: 'Elias', look: 'm', cor: '#ac65ff', objeto: 'balao' },
-  emocoes: { nome: 'Fabiana', look: 'f', cor: '#ff459b', objeto: 'coracao' },
+  emocoes: { nome: 'Raka Docinho', look: 'f', cor: '#ff459b', objeto: 'coracao' },
   memoria: { nome: 'Bigode', look: 'm', cor: '#ffca05', objeto: 'livro' },
   pesquisa: { nome: 'Med', look: 'm', cor: '#24df7c', objeto: 'lupa' },
   horadrim: { nome: 'Wagner', look: 'm', cor: '#ff3b51', objeto: 'carimbo' },

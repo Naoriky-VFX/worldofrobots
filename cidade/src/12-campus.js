@@ -109,7 +109,7 @@ function origPerson(c,cache,b,t){
  else{
   const s=actorSprite(r,{...p,pose:b.pose,hand:p.hand??0,hit:p.hit||0},t);
   if(!cache.temp)cache.temp=madeCanvas(38,46);
-  const ctx=cache.temp.getContext('2d');ctx.putImageData(s,0,0);
+  const ctx=cache.temp.getContext('2d',{willReadFrequently:true});ctx.putImageData(s,0,0);
   if(p.mood==='bravo'){ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#ff2419aa';ctx.fillRect(0,0,38,46);ctx.globalCompositeOperation='source-over'}
   c.drawImage(cache.temp,round(b.x-25),round(b.y-54),50,61);
   if(b.j)cache.ator({...b,j:null},b.j?.reacao==='raiva'&&b.j.ganhou!==r.key&&!b.j.gestos?null:b.j,()=>{});
@@ -123,7 +123,7 @@ function steam2d(c,x,y,t,s){
   c.fillStyle='#bed0e5';let d=4+9*v;c.fillRect(round(u-d/2),round(a),d,d);c.fillStyle='#fbffff';c.fillRect(round(u-d/2+1),round(a)-2,d-2,d-2)}
  c.restore()
 }
-function overlayMaps(c,x,y,k,w,h,t){
+function overlayMapsDireto(c,x,y,k,w,h,t){
  if(!atlasGeralt)return;
  const top=y+origem*pyS*k,scale=k/UX;
  if(top>=h||top+988*scale<0)return;
@@ -213,4 +213,29 @@ function glints(c,p,estado){const gold="#ffd683",mint="#66ffeb";
   }
   glow(443, 125, 22, 22, '#ffb469', 0.35);
   for (const x of [196, 364]) glow(x, 297, 21, 19, x === 196 ? '#f166b4' : '#ffb058', 0.18);
+}
+
+// (Mundo dos Robôs) O Império do Geralt e as Engenhocas (mapas antigos por cima do 2D) são desenhados com milhares de
+// retângulos por quadro. De longe (o campus pequeno na tela) isso era quase metade do tempo do quadro: aí eles vão para
+// uma tela auxiliar, redesenhada a 15 quadros por segundo ou logo que a câmera muda; nos outros quadros a mesma imagem
+// é copiada pixel a pixel. De perto, redesenha a cada quadro como antes.
+const overlayFolha={cv:null,chave:'',t:-1,ret:null};
+function overlayMaps(c,x,y,k,w,h,t){
+ if(!atlasGeralt)return;
+ const top=y+origem*pyS*k,scale=k/UX;
+ if(top>=h||top+988*scale<0)return;
+ const l0=x+eixo(false,0)*k,l1=x+eixo(true,0)*k,rx=max(0,floor(min(l0,l1))-2),ry=max(0,floor(top)-2);
+ const rw=min(w,Math.ceil(max(l0,l1)+1992*scale)+2)-rx,rh=min(h,Math.ceil(top+912*scale)+2)-ry;
+ if(rw<=0||rh<=0)return;
+ const f=overlayFolha;
+ if(!f.cv)f.cv=madeCanvas(1,1);
+ if(f.cv.width!==w||f.cv.height!==h){f.cv.width=w;f.cv.height=h;f.chave=''}
+ const chave=[x,y,k,w,h].join(),longe=scale<.35;
+ if(!longe||chave!==f.chave||t<f.t||t-f.t>=1/15){
+  const q=f.cv.getContext('2d');
+  if(f.ret)q.clearRect(...f.ret);
+  q.save();q.beginPath();q.rect(rx,ry,rw,rh);q.clip();overlayMapsDireto(q,x,y,k,w,h,t);q.restore();
+  f.chave=chave;f.t=t;f.ret=[rx,ry,rw,rh]
+ }
+ const [a,b,cw,ch]=f.ret;c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(f.cv,a,b,cw,ch,a,b,cw,ch);c.restore()
 }

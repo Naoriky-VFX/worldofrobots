@@ -2,7 +2,7 @@
 // As máscaras de profundidade permitem que um personagem passe por trás de um tronco ou mergulhe.
 const PXANGLE=.802,pyS=sin(PXANGLE),pyC=cos(PXANGLE);
 const madeCanvas=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c};
-const spriteCache=new Map();
+const spriteCache=new Map(),SPRITES_MAX=2048;
 function actorSprite(r,p,t){
  let dir=abs(cos(p.a))>.653?(cos(p.a)>0?'down':'up'):sin(p.a)<0?'left':'right';
  let pose=({throw:p.arms>.35?'cheer':'swim',block:p.arms>.32?'raise_hand':'swim',dive:'cheer',ready:'stretch',feed:'raise_hand',pet:'groom',show:'groom',golf:'play'})[p.pose]||p.pose;
@@ -13,8 +13,10 @@ function actorSprite(r,p,t){
  const frame=pose==='tennis'?+(p.hit>.63):pose==='kick'?p.hit>.672?2:floor(t*6)%2:floor(p.step!==undefined?p.step*2/PI:(t+r.id*.373)*(pose==='walk'?7.5:pose==='dance'?6:4.23))%pixelRig.POSE_FRAMES[pose];
  if(!Number.isFinite(frame))throw Error('Pose sem quadros: '+pose);
  const key=[r.key,r.skin,r.suit,r.col,p.football?p.kit:'',r.token,pose,dir,frame,seated,held,r.look].join('|');
- if(spriteCache.has(key))return spriteCache.get(key);
- const cn=madeCanvas(38,46),c=cn.getContext('2d'),x=19,y=41;
+ // (Mundo dos Robôs) Cache com o mais usado por último: com 150+ robôs na tela o limite antigo (580, e aí apagava tudo)
+ // fazia o cache esvaziar sem parar e cada quadro voltava a desenhar e ler (getImageData) uns 15 bonecos.
+ const hit=spriteCache.get(key);if(hit){spriteCache.delete(key);spriteCache.set(key,hit);return hit}
+ const cn=madeCanvas(38,46),c=cn.getContext('2d',{willReadFrequently:true}),x=19,y=41;
  if(r.host){
   let gest=({ride:'cheer',dance:'cheer',tennis:'play',swim:'walk',kick:'run'})[pose]||pose;
   desenharGeralt(c,x,y,dir,gest,frame,1,p.mood==='bravo');
@@ -32,7 +34,8 @@ function actorSprite(r,p,t){
   roupa(c,{cor:r.col},x,y+delta,dir,pose==='dance'?'stand':pose,frame,1,fantasias[r.suit]);
  }
  const img=c.getImageData(0,0,cn.width,cn.height);
- if(spriteCache.size>580)spriteCache.clear();spriteCache.set(key,img);return img
+ if(spriteCache.size>=SPRITES_MAX){let n=SPRITES_MAX>>3;for(const k of spriteCache.keys()){spriteCache.delete(k);if(--n<=0)break}}
+ spriteCache.set(key,img);return img
 }
 function bufferPlane(w,h){
  const img={w,h,color:new Uint32Array(w*h),depth:new Float32Array(w*h)};
@@ -95,6 +98,7 @@ function raster2D(buf,parts,S,xx,yy){
    let R=A[off+16]*255,G=A[off+17]*255,B=A[off+18]*255,mat=A[off+15],r=A[off+3],base=Z*pyC+Y*pyS;
    if(mat===SEA){continue}
    if(mat===STICKER){R=63;G=129;B=171}
+   const textura=mat===PITCH||mat===TILE||mat===STONE||mat===WATER||mat===WOODMAT||mat===LAWN||mat===STRIPE,claro=argb(.88*R,.91*G,.94*B);
    const lx=(-.43*a+.74*b+.44*c)/scaleX,ly=(-.43*d+.74*e+.44*f)/scaleY,lz=(-.43*g+.74*l+.44*m)/scaleZ;
    for(let i=0,j=0;i<V.length;i+=8,j++){
     let x=V[i],y=V[i+1],z=V[i+2];
@@ -120,10 +124,12 @@ function raster2D(buf,parts,S,xx,yy){
       let z=l0+s*l1+t*l2;
       if(z<D[index]-.0001)continue;
       D[index]=z;
+      // (Mundo dos Robôs) Textura e listras só para os materiais que têm (o resultado é o mesmo, sem contas à toa).
+      if(!textura){C[index]=shade;continue}
       const gx=ix+xx,gy=iy+yy,tx=floor(gx*grain/S),ty=floor(gy*grain/S);
       const pattern=mat===PITCH&&floor(gx/(S*1.241))%2===0||mat===TILE&&(tx%14===0||ty%9===0)||mat===STONE&&(ty%9===0||(tx+floor(ty/9)*7)%15===0)||mat===WATER&&abs((ty*31+tx*7)%113)<4||mat===WOODMAT&&ty%6===0||mat===LAWN&&abs((tx*31+ty*17)%117)<4;
       if(mat===STRIPE&&floor(atan2(ix-u,iy-v)*3.823)%2===0)C[index]=0xfff9ffff;
-      else C[index]=pattern?argb(.88*R,.91*G,.94*B):shade
+      else C[index]=pattern?claro:shade
      }
     }
    }
@@ -162,6 +168,12 @@ function finishPlane(buf,S,xx,yy){
 
  }
 }
+// (Mundo dos Robôs) O zoom ainda está indo para o alvo, ou o dedo/mouse/teclado está movendo o mapa.
+function camAndando(c){
+ if(typeof target==='undefined'||!target||!target.w||!c.w)return false;
+ // Seguir um robô também move a câmera, mas devagar: esse caso refaz o recorte como antes (só zoom, arrasto e setas contam).
+ return abs(c.w-target.w)>target.w*.003||(typeof touches!=='undefined'&&touches.size>0)||(typeof keys!=='undefined'&&keys.size>0)
+}
 class PixelCity{
  constructor(c){this.screen=c;this.g=c.getContext('2d');this.rev=-1;this.layer=madeCanvas(1,1)}
  resize(w,h){if(w!==this.screen.width||h!==this.screen.height){this.screen.width=w;this.screen.height=h}}
@@ -196,18 +208,27 @@ class PixelCity{
    const s=prev&&prev.S>=factor*.999&&prev.S<=want*1.042?prev.S:want;
    const a=floor((cam.x-cam.w*.5)*s),b=floor((cam.z*pyS-cam.y*pyC-cam.w/aspect*.5)*s);
    const dw=Math.ceil(cam.w*s),dh=Math.ceil(cam.w*s/aspect);
-   if(!prev||prev.S!==s||a<prev.x0+2||b<prev.y0+2||a+dw+2>prev.x0+prev.base.w||b+dh+2>prev.y0+prev.base.h){
-    const w=128*Math.ceil((dw+max(196,.235*dw))/128),h=128*Math.ceil((dh+max(184,.235*dh))/128);
-    const x0=a-floor((w-dw)/2),y0=b-floor((h-dh)/2);
-    const base=prev&&prev.base.w===w&&prev.base.h===h?prev.base:bufferPlane(w,h);
-    base.color.fill(0);base.depth.fill(-999);
-    // Os blocos históricos são desenhados por cima em sua própria resolução.
-    const inside=!!atlasGeralt&&y0/s>origem*pyS+.25&&(y0+h)/s<origem*pyS+45.3&&
-      (x0/s>1.5&&(x0+w)/s<100.5||x0/s>-100.5&&(x0+w)/s< -1.5);
-    if(!inside){raster2D(base,fixed,s,x0,y0);finishPlane(base,s,x0,y0)}
-    this.tile={base,S:s,x0,y0}
+   // (Mundo dos Robôs) Câmera em movimento (zoom, arrasto): refazer o recorte de alta resolução custa centenas de ms
+   // na CPU e travava o zoom. Enquanto ela anda, reusa o recorte que já existe (ampliado, se cobrir a tela) ou o mapa
+   // inteiro; o recorte nítido é refeito quando a câmera para.
+   const cobre=q=>{if(!q)return false;const k=q.S,u=floor((cam.x-cam.w*.5)*k),v=floor((cam.z*pyS-cam.y*pyC-cam.w/aspect*.5)*k);
+    return u>=q.x0&&v>=q.y0&&u+Math.ceil(cam.w*k)<=q.x0+q.base.w&&v+Math.ceil(cam.w*k/aspect)<=q.y0+q.base.h};
+   const precisa=!prev||prev.S!==s||a<prev.x0+2||b<prev.y0+2||a+dw+2>prev.x0+prev.base.w||b+dh+2>prev.y0+prev.base.h;
+   if(precisa&&camAndando(cam))area=cobre(prev)&&prev.S>=factor*.45?prev:this;
+   else{
+    if(precisa){
+     const w=128*Math.ceil((dw+max(196,.235*dw))/128),h=128*Math.ceil((dh+max(184,.235*dh))/128);
+     const x0=a-floor((w-dw)/2),y0=b-floor((h-dh)/2);
+     const base=prev&&prev.base.w===w&&prev.base.h===h?prev.base:bufferPlane(w,h);
+     base.color.fill(0);base.depth.fill(-999);
+     // Os blocos históricos são desenhados por cima em sua própria resolução.
+     const inside=!!atlasGeralt&&y0/s>origem*pyS+.25&&(y0+h)/s<origem*pyS+45.3&&
+       (x0/s>1.5&&(x0+w)/s<100.5||x0/s>-100.5&&(x0+w)/s< -1.5);
+     if(!inside){raster2D(base,fixed,s,x0,y0);finishPlane(base,s,x0,y0)}
+     this.tile={base,S:s,x0,y0}
+    }
+    area=this.tile
    }
-   area=this.tile
   }
 
   const {base,S,x0,y0}=area;
@@ -217,7 +238,13 @@ class PixelCity{
    this.layer.width=w;this.layer.height=h;this.ctx=this.layer.getContext('2d');this.image=this.ctx.createImageData(w,h);
    this.frame={w,h,color:new Uint32Array(this.image.data.buffer),depth:new Float32Array(w*h)}
   }
-  const f=this.frame,layer=this.layer;
+  const f=this.frame,layer=this.layer,vector=[];
+  // (Mundo dos Robôs) Visão geral (a cidade inteira na tela): montar a camada (cópia do mapa, peças que se mexem e
+  // ~150 robôs) custa mais que o quadro inteiro do 3D, e de tão longe o movimento é menor que um pixel. Com a câmera
+  // parada ela é remontada a 30 quadros por segundo e reaproveitada nos outros; de perto, todo quadro, como antes.
+  const chaveQ=[x,y,w,h,S,dx,dy].join(),pular=area===this.wide&&chaveQ===this.chaveQ&&t>=this.tQ&&t-this.tQ<1/30;
+  if(!pular){this.chaveQ=chaveQ;this.tQ=t}
+  if(!pular){
   for(let j=0;j<h;j++){
    let i=(j+dy)*base.w+dx,n=min(w,base.w-dx);
    if(n<w||j+dy>=base.h){f.color.fill(0,j*w,(j+1)*w);f.depth.fill(-999,j*w,(j+1)*w)}
@@ -225,7 +252,7 @@ class PixelCity{
   }
   raster2D(f,live,S,x,y);
   this.ctx.putImageData(this.image,0,0);
-  const ct=this.ctx;ct.imageSmoothingEnabled=false;const vector=[];
+  const ct=this.ctx;ct.imageSmoothingEnabled=false;
   for(const [r,p] of poses.slice().sort((a,b)=>a[1].z-b[1].z)){
    if(p.hidden||atlasGeralt&&inOldMap(p))continue;
    const u=round(p.x*S-x),v=round((p.z*pyS-p.y*pyC)*S-y);
@@ -233,7 +260,7 @@ class PixelCity{
    if(highRes&&W/cam.w>=6){vector.push([r,p,p.x*S-x,(p.z*pyS-p.y*pyC)*S-y]);continue}
    const sprite=actorSprite(r,p,t),scale=(p.size||.711)*S/14.7,deep=p.z*pyC+p.y*pyS,sw=round(38*scale),sh=round(46*scale),left=u-round(sw/2),top=v-round(41*scale);
    if(!this.patch)this.patch=madeCanvas(38,46);
-   const patchCtx=this.patch.getContext('2d');
+   const patchCtx=this.patch.getContext('2d',{willReadFrequently:true});
    if(!this.mask)this.mask=patchCtx.createImageData(38,46);
    this.mask.data.set(sprite.data);
    if(p.mood==='bravo')for(let k=0;k<this.mask.data.length;k+=4){const a=this.mask.data;a[k]=a[k]*.32+170;a[k+1]=a[k+1]*.21;a[k+2]=a[k+2]*.245}
@@ -263,6 +290,7 @@ class PixelCity{
    }
    if(p.mood==='bravo')steam2d(ct,u,v,t,scale*.72);
    if(p.mood==='feliz'&&p.fx!==undefined)for(let i=0;i<20;i++){let v0=(p.fx*.716+i*.159)%1;ct.fillStyle='#'+confetti[i%6];ct.fillRect(u+(i%2?1:-1)*(.42+.99*v0)*S,v-(1.93+arc(v0)*.67-v0)*S,max(1,.114*S),max(1,.221*S))}
+  }
   }
   const zoom=W/(cam.w*S);g.fillStyle='#1f9fb4';g.fillRect(0,0,W,H);g.imageSmoothingEnabled=zoom<.995;g.imageSmoothingQuality='low';
   g.drawImage(layer,(x-xx)*zoom,(y-yy)*zoom,w*zoom,h*zoom);

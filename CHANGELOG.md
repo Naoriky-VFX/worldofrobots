@@ -12,6 +12,14 @@ O histórico anterior ao fork não faz parte deste repositório (veja o crédito
 
 ## [Não lançado]
 
+- **Cidade 2D e Cartoon mais leves, sem perder qualidade:** mesma resolução, nitidez, detalhe e animações. No 2D
+  com 30 agentes, a cidade vista de longe parada foi de ~10 para ~95 quadros por segundo e o zoom de ~8 para ~100
+  (o maior tranco caiu de 388 para 57 ms). O 2D parou de redesenhar a imagem de alta resolução a cada passo do zoom
+  (usa a que já tem enquanto a câmera anda e refaz nítida quando para), guarda os bonecos já desenhados em vez de
+  jogar tudo fora a cada 580, desenha os mapas antigos do Geralt e das Engenhocas uma vez e reaproveita, e de longe
+  atualiza as animações 30 vezes por segundo. O Cartoon não refaz mais o fundo inteiro a cada passo do zoom.
+- **Mais nomes no Geralt:** Interpretação agora é **Rafael Lucas** e Emoções **Raka Docinho**.
+
 - **Cada subagente na sala do projeto onde trabalha:** o subagente (e o ajudante dele, de 2º nível) vai para a sala da
   pasta em que está mexendo de verdade, descoberta pelos caminhos que ele usa (arquivos lidos e editados, buscas,
   `cd` e caminhos nos comandos). O projeto é a pasta logo abaixo da pasta-mãe da conversa que o criou. Vale a maioria

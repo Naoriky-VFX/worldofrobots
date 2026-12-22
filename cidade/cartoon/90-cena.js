@@ -87,10 +87,16 @@ return class CartoonCity extends PixelCity{
   const {screen,g:ctx}=this,W=screen.width,H=screen.height,S=W/cam.w,aspect=W/H;
   const X=cam.x-W/(2*S),v=V(cam.z,cam.y),Z=v-H/(2*S);
   t=seconds;night=sky*.5;
-  let work=this.cache,valid=work&&work.rev===revision&&work.k>=S*.999&&work.k<S*1.55&&X>=work.x&&Z>=work.z&&X+W/S<work.x+work.w&&Z+H/S<work.z+work.h;
+  let work=this.cache;
+  const cobre=work&&work.rev===revision&&X>=work.x&&Z>=work.z&&X+W/S<work.x+work.w&&Z+H/S<work.z+work.h;
+  // (Mundo dos Robôs) Durante o zoom o cenário inteiro era redesenhado a cada passo (travava). Enquanto o zoom anda, o
+  // cenário que já está pronto é reusado em escala (se cobrir a tela); o nítido é refeito quando o zoom para.
+  const valid=cobre&&(work.k>=S*.999&&work.k<S*1.55||camAndando(cam)&&work.k>=S*.45);
   if(!valid){
-   const ratio=min(1.163,sqrt(4020000/(W*H))),s=S*ratio;
-   const w=Math.ceil(W*ratio*1.244),h=Math.ceil(H*ratio*1.25);
+   // Com o zoom andando, o cenário provisório cobre 2,2 vezes a tela (sem passar do número de pixels do normal), para os
+   // próximos passos do zoom o reusarem em vez de redesenhar tudo de novo; parado, volta o nítido de sempre.
+   const andando=camAndando(cam),folga=andando?2.2:1,ratio=min(1.163,sqrt(4020000/(W*H)))/(andando?1.76:1),s=S*ratio;
+   const w=Math.ceil(W*ratio*1.244*folga),h=Math.ceil(H*ratio*1.25*folga);
    const buf=work?.cv||madeCanvas(w,h);
    if(buf.width!==w||buf.height!==h){buf.width=w;buf.height=h}
    work=this.cache={x:cam.x-w*.5/s,z:v-h*.5/s,w:w/s,h:h/s,k:s,cv:buf,rev:revision};

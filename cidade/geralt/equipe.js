@@ -15,7 +15,7 @@ const cadastro = [
   ],
   [
     'interpretacao',
-    'Vitória',
+    'Rafael Lucas',
     'Interpretação',
     'interpretacao',
     '#397cff',
@@ -63,7 +63,7 @@ const cadastro = [
   ],
   [
     'emocoes',
-    'Fabiana',
+    'Raka Docinho',
     'Emoções',
     'emocoes',
     '#ff459b',

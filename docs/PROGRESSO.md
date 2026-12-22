@@ -2,7 +2,26 @@
 
 Onde paramos, para continuar na próxima sessão. A visão inteira do projeto está em [VISAO-MUNDO-DOS-ROBOS.md](VISAO-MUNDO-DOS-ROBOS.md).
 
-## Correção de 22/12/2026 (tarde): salas por pasta, salão que cresce (a mais recente: comece por aqui)
+## Otimização de 22/12/2026 (noite): 2D e Cartoon mais leves (a mais recente: comece por aqui)
+
+- **Causas medidas** (Edge headless, perfil de CPU, contagem de chamadas de canvas):
+  1. 2D no zoom: cada passo de escala refazia o tile de alta resolução na CPU (`raster2D` = 64-68% do perfil, quadros
+     de até 388 ms). Agora (`12-pixel.js`, `camAndando`) com a câmera em zoom/arrasto usa o tile que já cobre a vista;
+     refaz nítido quando para. Seguir robô não conta como andar.
+  2. 2D parado de longe: `spriteCache` com limite 580 e limpeza total (7-15 `getImageData` por quadro); virou LRU de
+     2048. `overlayMaps` (mapas antigos do Geralt/Engenhocas) fazia ~33 mil `fillRect` por quadro; agora desenha numa
+     folha do tamanho da tela e só refaz quando a vista muda ou a cada 1/15 s de longe (`12-campus.js`). De longe o
+     composto do 2D se refaz a 30 Hz. `raster2D` pula o padrão de textura quando o material não tem.
+  3. Cartoon: o cache do fundo era descartado a cada passo de zoom; agora vale durante o movimento com folga maior e se
+     refaz nítido ao parar (`cartoon/90-cena.js`).
+- Resultado com 30 agentes: 2D parado de longe 10,3 → 95,2 fps; zoom 8 → 102 fps (máx. 388 → 57 ms); Cartoon zoom
+  máx. 149 → 118 ms. Memória após GC: 2D 141 → 150 MB, Cartoon e 3D iguais.
+- **Limite que sobrou:** o 2D continua desenhado na CPU e na vista Projetos ainda gasta ~10 ms por quadro (3D ~4 ms).
+  O Cartoon ainda tem um tranco ao parar o zoom (refaz o fundo nítido).
+- **Geralt:** Rafael Lucas (interpretação) e Raka Docinho (emoções), trocados pelo coordenador. Theo → "Heitor"
+  espera o dono.
+
+## Correção de 22/12/2026 (tarde): salas por pasta, salão que cresce
 
 - **Sala = pasta onde o subagente trabalha** (`server/model/workdir.ts`): o transcript solta o sinal `paths` com os
   caminhos absolutos de cada ferramenta (Read/Edit/Write/Glob/Grep, `cd` e caminhos no Bash/PowerShell). O projeto é o
