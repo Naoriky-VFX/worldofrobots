@@ -15,6 +15,6 @@ function bundle(pixel,view=true){
 module.exports=bundle;
 if(require.main===module)for(const pixel of [true,false]){
  const name=pixel?'2D':'3D',js=bundle(pixel);new Function(js);
- let doc=ler('pagina.html').replaceAll('%%MODO%%',name).replace('</head>',()=>'<!-- Créditos da base\n'+read('LICENSE')+'\n-->\n</head>').replace('/* ESTILOS */',()=>ler('ilha.css')).replace('/* APLICATIVO */',()=>js);
+ let doc=ler('pagina.html').replaceAll('%%MODO%%',name).replace('</head>',()=>'<!-- Licenças\n'+(read('LICENSE')+'\n'+read('../docs/LICENCAS-DE-TERCEIROS.md')).replace(/--+/g,'-')+'\n-->\n</head>').replace('/* ESTILOS */',()=>ler('ilha.css')).replace('/* APLICATIVO */',()=>js);
  fs.writeFileSync(path.join(__dirname,'Cidade-Viva-'+name+'.html'),doc);console.log(name,Buffer.byteLength(doc))
 }
