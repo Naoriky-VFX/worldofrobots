@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import type { ExternalEvent, ExternalLive } from '../external/source';
 import { CopilotWatcher, campoYaml, modeloCopilot } from './watcher';
 
-const CWD = 'C:\\Users\\danie\\Desktop\\GERENCIADOR UDEMY';
+const CWD = 'C:\\Users\\fulano\\Desktop\\GERENCIADOR UDEMY';
 let pastas: string[] = [];
 afterEach(() => {
   for (const p of pastas) rmSync(p, { recursive: true, force: true });

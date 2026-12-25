@@ -9,7 +9,7 @@ import { ClineWatcher, TarefasWatcher, entradaClaude, nomeClaude } from './watch
 
 const { DatabaseSync } = await import('node:sqlite');
 const abrir: AbrirBanco = (f) => new DatabaseSync(f, { readOnly: true });
-const CWD = 'c:\\Users\\danie\\Desktop\\GERENCIADOR';
+const CWD = 'c:\\Users\\fulano\\Desktop\\GERENCIADOR';
 
 let pastas: string[] = [];
 afterEach(() => {
